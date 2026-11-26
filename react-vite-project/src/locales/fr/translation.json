@@ -69,6 +69,9 @@
     "cancel": "Annuler",
     "submit": "Soumettre",
     "errors": {
+      "heures_max": "Entre 0 et {{max}} heures par semaine.",
+      "debut_quart": "Indiquez l’heure de début.",
+      "fin_quart": "Indiquez l’heure de fin du quart.",
       "select_company": "Veuillez sélectionner un employeur",
       "select_student": "Veuillez sélectionner un étudiant",
       "title_required": "Veuillez entrer le titre de l'offre.",
@@ -1095,6 +1098,8 @@
   },
   "evaluation_milieu": {
     "title": "Évaluation du milieu de stage",
+    "add_shift": "Ajouter une disponibilité",
+    "remove_shift": "Retirer la disponibilité {{numero}}",
     "sections": {
       "internship_info": "1. Informations sur le stage",
       "supervisor": "2. Superviseur en entreprise",

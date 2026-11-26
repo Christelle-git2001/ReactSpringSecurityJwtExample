@@ -69,6 +69,9 @@
     "cancel": "Cancel",
     "submit": "Submit",
     "errors": {
+      "heures_max": "Between 0 and {{max}} hours per week.",
+      "debut_quart": "Enter the start time.",
+      "fin_quart": "Enter the shift end time.",
       "select_company": "Please select a company",
       "select_student": "Please select a student",
       "title_required": "Please enter the offer title.",
