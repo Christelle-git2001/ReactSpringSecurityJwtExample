@@ -158,6 +158,26 @@ describe("Consultation des nouvelles offres", () => {
         expect(marquerNotificationLue).not.toHaveBeenCalled();
     });
 
+    it("affiche les indicateurs des offres, candidatures, entrevues et contrats", async () => {
+        obtenirCandidaturesEtudiant.mockResolvedValue([
+            { id: 101, offreId: 1, statut: "CONTRAT_CREE" },
+            { id: 102, offreId: 2, statut: "SOUMISE" },
+        ]);
+        obtenirToutesConvocations.mockResolvedValue([
+            { id: 201, candidatureId: 102, statut: "A_CONFIRMER" },
+            { id: 202, candidatureId: 103, statut: "REFUSEE" },
+        ]);
+
+        afficherAccueil();
+
+        await waitFor(() => {
+            expect(screen.getByText("etudiant.dashboard.offers").parentElement).toHaveTextContent("2");
+            expect(screen.getByText("etudiant.dashboard.applications").parentElement).toHaveTextContent("2");
+            expect(screen.getByText("etudiant.dashboard.interviews").parentElement).toHaveTextContent("1");
+            expect(screen.getByText("etudiant.dashboard.contracts").parentElement).toHaveTextContent("1");
+        });
+    });
+
     it("reouvre le meme PDF apres fermeture par le fond du modal", async () => {
         afficherAccueil();
         await screen.findByText("offre.new");

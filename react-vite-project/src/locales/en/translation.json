@@ -296,6 +296,12 @@
   },
   "etudiant": {
     "assigned_professor": "Assigned professor",
+    "dashboard": {
+      "offers": "Internship offers",
+      "applications": "Applications",
+      "interviews": "Interviews",
+      "contracts": "Contracts"
+    },
     "card": {
       "account": "Manage your personal information, update your profile, and view your account details. ",
       "view_offers": "Explore available internship offers, filter by title, location and view detailed information about each offer.",

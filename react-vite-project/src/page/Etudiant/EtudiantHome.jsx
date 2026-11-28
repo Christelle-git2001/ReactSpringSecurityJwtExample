@@ -20,6 +20,8 @@ import { getCandidatureStatus, OPTIONS_STATUT_CANDIDATURE } from "../../utils/ca
 import { getStatusConfig } from "../../utils/getStatusConfig.jsx";
 import WelcomeMessage from "../../component/Design/WelcomeMessage.jsx";
 import { HiAcademicCap } from "react-icons/hi";
+import DashboardSummaryCard from "../../component/Design/Dashboard/DashboardSummaryCard.jsx";
+import { FaBriefcase, FaCalendarAlt, FaFileAlt, FaPenNib } from "react-icons/fa";
 
 
 const EtudiantHome = ({ user }) => {
@@ -213,6 +215,37 @@ const EtudiantHome = ({ user }) => {
 
             <div className="w-full max-w-7xl space-y-4 mb-6 mt-6">
                 <StatutEtudiant user={user} candidatures={candidatures} loading={chargementCandidatures} />
+
+                <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <DashboardSummaryCard
+                        icon={<FaBriefcase className="size-5" />}
+                        value={isInitialLoading && hasDepartment ? "—" : offres.length}
+                        label={t("etudiant.dashboard.offers")}
+                        tone="green"
+                        className="w-full"
+                    />
+                    <DashboardSummaryCard
+                        icon={<FaFileAlt className="size-5" />}
+                        value={chargementCandidatures ? "—" : candidatures.length}
+                        label={t("etudiant.dashboard.applications")}
+                        tone="blue"
+                        className="w-full"
+                    />
+                    <DashboardSummaryCard
+                        icon={<FaCalendarAlt className="size-5" />}
+                        value={chargementCandidatures ? "—" : convocations.filter((convocation) => convocation.statut !== "REFUSEE").length}
+                        label={t("etudiant.dashboard.interviews")}
+                        tone="cyan"
+                        className="w-full"
+                    />
+                    <DashboardSummaryCard
+                        icon={<FaPenNib className="size-5" />}
+                        value={chargementCandidatures ? "—" : candidatures.filter((candidature) => ["CONTRAT_CREE", "CONTRAT_SIGNE"].includes(candidature.statut)).length}
+                        label={t("etudiant.dashboard.contracts")}
+                        tone="purple"
+                        className="w-full"
+                    />
+                </div>
 
                 {user?.professeurNom && (
                     <section aria-label={t("etudiant.assigned_professor")} className="flex items-center gap-3 rounded-2xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50 via-white to-violet-50 px-4 py-3 text-[#043462] shadow-sm">
