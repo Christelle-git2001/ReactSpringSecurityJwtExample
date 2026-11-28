@@ -7,8 +7,6 @@ import Button from "../Design/Button.jsx";
 import ConfirmationRefusConvocationModal from "./ConfirmationRefusConvocationModal.jsx";
 import EmptyContentMessage from "../Design/EmptyContentMessage.jsx";
 import CandidatureTimeline from "./CandidatureTimeline.jsx";
-import { FiLock } from "react-icons/fi";
-import ActionsDesactivees from "./ActionsDesactivees.jsx";
 import { actionsCandidatureDesactivees } from "../../utils/candidatureActions.js";
 import DecisionStageModal from "./DecisionStageModal.jsx";
 import Agenda from "../Entrevue/Agenda.jsx";
@@ -284,7 +282,6 @@ function MesCandidatures({ candidatures: candidaturesProp, onCandidaturesChange,
                                                 </div>
 
                                                 <div className="ml-auto flex shrink-0 flex-col items-end gap-2">
-                                                {actionsDesactivees && <span className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-700"><FiLock aria-hidden="true" />{t("candidature.actions_disabled")}</span>}
                                                 {!["ENTREVUE_PLANIFIEE", "A_CONFIRMER"].includes(c.statutFiltre) && <span className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-sm font-semibold ${actionsDesactivees ? "bg-slate-200 text-slate-600 border-slate-300" : statutConfig.className}`}>
                                                     {c.statut === "CONFIRMEE" && <FaCheckCircle aria-hidden="true" />}
                                                     {statutConfig.label}
@@ -366,7 +363,6 @@ function MesCandidatures({ candidatures: candidaturesProp, onCandidaturesChange,
                                             )}
 
                                             </fieldset>
-                                            {actionsDesactivees && <div className="mx-4 mb-3"><ActionsDesactivees candidature={candidature} /></div>}
                                             </div>
 
                                             <details ref={element => {
@@ -379,7 +375,7 @@ function MesCandidatures({ candidatures: candidaturesProp, onCandidaturesChange,
                                                 <div className="collapse-content overflow-x-auto px-4">
                                                     {candidature ? (
                                                         <div className="min-w-max py-2">
-                                                            <CandidatureTimeline statut={candidature.statut} statutEntrevue={c.statut} contratSigne={candidature.contratSigne} afficherRetenue={false} regrouperEntrevue afficherSignature />
+                                                            <CandidatureTimeline statut={candidature.statut} statutEntrevue={c.statut} motifRefus={candidature.motifRefus} contratSigne={candidature.contratSigne} afficherRetenue={false} regrouperEntrevue afficherSignature />
 
                                                         </div>
                                                     ) : (

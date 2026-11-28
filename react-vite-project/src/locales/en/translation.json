@@ -297,9 +297,33 @@
   "etudiant": {
     "assigned_professor": "Assigned professor",
     "dashboard": {
+      "newOffers": "New offers",
       "offers": "Internship offers",
       "applications": "Applications",
       "interviews": "Interviews",
+      "contracts": "Contracts",
+      "stagesToAccept": "Internships to accept",
+      "noNewOffers": "No new offers since your last visit."
+    },
+    "timeline": {
+      "title": "My application progress",
+      "cvMissing": "Resume not uploaded",
+      "cvLoading": "Loading resume",
+      "cvUnavailable": "Resume status unavailable",
+      "cvPending": "Resume awaiting approval",
+      "cvApproved": "Resume approved",
+      "cvRefused": "Resume refused",
+      "completed": "Completed",
+      "pending": "Pending",
+      "notStarted": "Upcoming",
+      "refusedState": "Rejected",
+      "loading": "Loading",
+      "submitted": "Submitted applications",
+      "interviews": "Interviews",
+      "applicationsAccepted": "Accepted applications",
+      "applicationsRefused": "Rejected applications",
+      "offersDeclined": "Declined offers",
+      "offersAccepted": "Accepted offers",
       "contracts": "Contracts"
     },
     "card": {
@@ -556,7 +580,7 @@
     }
   },
   "candidature": {
-    "offer_declined_description": "This application is no longer available for this offer. You can still view it.",
+    "offer_declined_description": "The student declined the internship offer. The application remains available for review.",
     "application_status": "Application status",
     "active_applications": "Active applications",
     "view_contract": "View contract",
@@ -921,7 +945,7 @@
     "refuse_title": "Decline this internship?",
     "accept_description": "Your status will change to “Internship found” and the contract will be created automatically for signatures.",
     "refuse_description": "This offer will be declined and your reserved place will be released. You can continue your internship search.",
-    "lock_warning": "After confirmation, actions on your other applications and interviews will be disabled. You will still be able to view your information and sign the selected internship contract.",
+    "lock_warning": "After confirmation, this will be your final internship choice and you will not be able to continue your other applications or interviews. You can still view your record and sign the selected internship contract.",
     "refused_by_student": "Internship declined by the student.",
     "refused_notification_title": "A student declined the internship",
     "refused_notification_description": "{{ETUDIANT_NOM}} declined the internship {{OFFRE_TITRE}}. A place is available again."
