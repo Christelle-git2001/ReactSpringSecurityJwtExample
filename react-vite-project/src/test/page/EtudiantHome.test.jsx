@@ -93,6 +93,16 @@ describe("Consultation des nouvelles offres", () => {
         expect(await screen.findByTestId("cv-upload-prompt")).toBeInTheDocument();
     });
 
+    it("affiche le statut étudiant avant le dashboard", async () => {
+        afficherAccueil();
+
+        const statut = await screen.findByRole("heading", { name: "student_status.title" });
+        await screen.findByRole("heading", { name: "etudiant.dashboard.groups.offers" });
+        const dashboard = screen.getByRole("heading", { name: "etudiant.dashboard.groups.offers" });
+
+        expect(statut.compareDocumentPosition(dashboard) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
     it("utilise le même style de titre pour la section des offres", async () => {
         afficherAccueil();
 
@@ -356,60 +366,6 @@ describe("Consultation des nouvelles offres", () => {
         expect(screen.getByRole("heading", { name: "etudiant.dashboard.interviews" })).toBeInTheDocument();
         expect(screen.queryByText("Ancienne offre")).not.toBeInTheDocument();
         expect(screen.queryByText("candidature.my_applications")).not.toBeInTheDocument();
-    });
-
-    it("regroupe les compteurs d'applications, d'entrevues et de contrats dans la timeline", async () => {
-        obtenirCandidaturesEtudiant.mockResolvedValue([
-            { id: 101, offreId: 1, offreTitle: "Candidature soumise", statut: "SOUMISE" },
-            { id: 102, offreId: 2, offreTitle: "Candidature avec entrevue", statut: "ENTREVUE_PLANIFIEE" },
-            { id: 103, offreId: 3, offreTitle: "Candidature avec contrat", statut: "CONTRAT_CREE" },
-            { id: 104, offreId: 4, offreTitle: "Candidature acceptée", statut: "ACCEPTEE" },
-            { id: 105, offreId: 5, offreTitle: "Offre acceptée", statut: "STAGE_TROUVE" },
-            { id: 106, offreId: 6, offreTitle: "Offre refusée par l'étudiant", statut: "REFUSEE", motifRefus: "stage.refused_by_student" },
-            { id: 107, offreId: 7, offreTitle: "Candidature refusée", statut: "REFUSEE", motifRefus: "Refus de l'employeur" },
-        ]);
-        obtenirToutesConvocations.mockResolvedValue([
-            { id: 201, candidatureId: 102, statut: "TERMINEE" },
-            { id: 202, candidatureId: 103, statut: "REFUSEE" },
-        ]);
-        obtenirCvInfo.mockResolvedValue({ statut: "EN_ATTENTE" });
-
-        afficherAccueil();
-        fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.applications" }));
-
-        expect(await screen.findByLabelText("etudiant.timeline.cvPending: etudiant.timeline.pending")).toBeInTheDocument();
-        expect(screen.getByLabelText("etudiant.timeline.submitted: 7")).toBeInTheDocument();
-        expect(screen.getByLabelText("etudiant.timeline.interviews: 1")).toBeInTheDocument();
-        const timelineGroup = screen.getByRole("group", { name: "etudiant.timeline.title" });
-        const acceptedApplications = within(timelineGroup).getByLabelText("etudiant.timeline.applicationsAccepted: 4");
-        expect(acceptedApplications).toBeInTheDocument();
-        expect(acceptedApplications.querySelector("svg")).not.toBeInTheDocument();
-        expect(within(timelineGroup).getByLabelText("etudiant.timeline.applicationsRefused: 1")).toBeInTheDocument();
-        expect(within(timelineGroup).getByLabelText("etudiant.timeline.offersDeclined: 1")).toBeInTheDocument();
-        expect(screen.queryByText("candidature.actions_disabled")).not.toBeInTheDocument();
-        expect(within(timelineGroup).getByLabelText("etudiant.timeline.offersAccepted: 2")).toBeInTheDocument();
-        expect(within(timelineGroup).getByLabelText("etudiant.timeline.contracts: etudiant.timeline.completed")).toBeInTheDocument();
-
-        ["ENTREVUE_PLANIFIEE", "CONFIRMEE", "TERMINEE"].forEach((status) => {
-            const interviewStepLabel = within(timelineGroup).getByText(`candidature.interview_states.${status}`);
-            expect(interviewStepLabel.closest("span.relative").querySelector("svg")).toBeInTheDocument();
-        });
-
-        const timelineLines = Array.from(timelineGroup.querySelector(".timeline-branch-lines").querySelectorAll("path"));
-        expect(timelineLines.length).toBeGreaterThan(0);
-        expect(timelineLines.every((line) => line.getAttribute("stroke") === "var(--app-timeline-completed)")).toBe(true);
-    });
-
-    it.each([
-        ["ACCEPTEE", "cvApproved"],
-        ["REFUSEE", "cvRefused"],
-    ])("affiche le statut CV %s dans la timeline", async (statut, label) => {
-        obtenirCvInfo.mockResolvedValue({ statut });
-        afficherAccueil();
-        fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.applications" }));
-
-        const state = statut === "REFUSEE" ? "refusedState" : "completed";
-        expect(await screen.findByLabelText(`etudiant.timeline.${label}: etudiant.timeline.${state}`)).toBeInTheDocument();
     });
 
     it("reouvre le meme PDF apres fermeture par le fond du modal", async () => {

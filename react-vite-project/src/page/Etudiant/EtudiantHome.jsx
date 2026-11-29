@@ -16,6 +16,7 @@ import { useNotificationTrigger } from "../../component/Notification/UtilNotific
 import Sort from "../../component/Design/Sort.jsx";
 import { actionsCandidatureDesactivees } from "../../utils/candidatureActions.js";
 import WelcomeMessage from "../../component/Design/WelcomeMessage.jsx";
+import StatutEtudiant from "../../component/Candidature/StatutEtudiant.jsx";
 import DashboardSummaryCard from "../../component/Design/Dashboard/DashboardSummaryCard.jsx";
 import DashboardSection from "../../component/Design/Dashboard/DashboardSection.jsx";
 import { FaBell, FaBriefcase, FaCalendarAlt, FaCheckCircle, FaClock, FaFileAlt, FaPenNib } from "react-icons/fa";
@@ -437,6 +438,14 @@ const EtudiantHome = ({ user }) => {
             <CvOnLandingPage />
 
             <WelcomeMessage user={user}/>
+
+            <div className="w-full max-w-7xl mt-6">
+                <StatutEtudiant
+                    user={user}
+                    candidatures={candidatures}
+                    loading={chargementCandidatures}
+                />
+            </div>
 
             <div className="w-full max-w-7xl space-y-4 mb-6 mt-6">
                 <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-2">

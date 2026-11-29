@@ -16,13 +16,19 @@ export const PDFContent = ({ cvUrlAAffiche, enablePageScroll = false }) => {
     useEffect(() => {
         const updateWidth = () => {
             if (containerRef.current) {
-                setContainerWidth(containerRef.current.clientWidth - 32);
+                setContainerWidth(Math.max(containerRef.current.clientWidth - 32, 1));
             }
         };
 
         updateWidth();
-        window.addEventListener('resize', updateWidth);
-        return () => window.removeEventListener('resize', updateWidth);
+        if (typeof ResizeObserver !== "undefined" && containerRef.current) {
+            const observer = new ResizeObserver(updateWidth);
+            observer.observe(containerRef.current);
+            return () => observer.disconnect();
+        }
+
+        window.addEventListener("resize", updateWidth);
+        return () => window.removeEventListener("resize", updateWidth);
     }, []);
 
     const onDocumentLoadSuccess = ({ numPages }) => {
@@ -45,7 +51,7 @@ export const PDFContent = ({ cvUrlAAffiche, enablePageScroll = false }) => {
                         pageNumber={pageNumber}
                         renderTextLayer={false}
                         renderAnnotationLayer={false}
-                        width={containerWidth ? Math.min(containerWidth, 1000) : 800}
+                        width={containerWidth ?? 800}
                     />
                 </Document>
             </div>
