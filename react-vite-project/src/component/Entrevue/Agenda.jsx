@@ -9,7 +9,7 @@ import { getCandidaturesEmployeur } from "../../api/employeur.jsx";
 import "./Agenda.css";
 import "cally";
 
-function Agenda({ entrevuesList = [], candidaturesList = [], selectedDate, onDateSelect, onDecision, compact = false, onViewCandidature, onRespondToInvitation, ouvrirConvocationId, onCloseResponseModal }) {
+function Agenda({ title, entrevuesList = [], candidaturesList = [], selectedDate, onDateSelect, onDecision, compact = false, onViewCandidature, onRespondToInvitation, ouvrirConvocationId, onCloseResponseModal }) {
     const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const calendarRef = useRef(null);
@@ -116,7 +116,7 @@ function Agenda({ entrevuesList = [], candidaturesList = [], selectedDate, onDat
                 <div>
                     <h2 className="flex items-center gap-2 text-xl font-bold text-[#043462]">
                         <FiCalendar aria-hidden="true" />
-                        {t("agenda.title")}
+                        {title ?? t("agenda.title")}
                     </h2>
                 </div>
                 <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#043462] text-white">
@@ -152,7 +152,7 @@ function Agenda({ entrevuesList = [], candidaturesList = [], selectedDate, onDat
                         </div>
                     </div>
 
-                    <div className="space-y-2 text-xs text-[#043462]">
+                    <div className={`space-y-2 text-xs text-[#043462] ${compact ? "mx-auto w-full max-w-[440px]" : ""}`}>
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                                 <span className="inline-flex items-center gap-2">

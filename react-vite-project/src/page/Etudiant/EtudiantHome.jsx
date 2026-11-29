@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
+import CvOnLandingPage from "../../component/CV/CvOnLandingPage.jsx";
 import OffreEtudiantCard from "../../component/Design/Cards/OffreEtudiantCard.jsx";
 import EmptyContentMessage from "../../component/Design/EmptyContentMessage.jsx";
 import PageSeparator from "../../component/Design/PageSeparator.jsx";
@@ -433,6 +434,7 @@ const EtudiantHome = ({ user }) => {
                 pdfUrl={previewUrl}
                 onClose={fermerApercu}
             />
+            <CvOnLandingPage />
 
             <WelcomeMessage user={user}/>
 
@@ -456,6 +458,7 @@ const EtudiantHome = ({ user }) => {
                 <div className="w-full max-w-7xl">
                     <DashboardSection
                         title={t(`etudiant.dashboard.${activeMetric}`)}
+                        titleClassName="text-xl"
                         headerAction={
                             <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-[#043462]">
                                 {activeMetric === "newOffers" ? nombreNouvellesOffres : offres.length}
@@ -471,6 +474,7 @@ const EtudiantHome = ({ user }) => {
                 <div className="w-full max-w-7xl">
                     <Agenda
                         compact
+                        title={t(`etudiant.dashboard.${activeMetric}`)}
                         entrevuesList={activeMetric === "interviewsToConfirm" ? entrevuesAAConfirmerPourAgenda : entrevuesPourAgenda}
                         candidaturesList={candidatures}
                         onViewCandidature={() => handleMetricClick("applications")}
@@ -496,7 +500,8 @@ const EtudiantHome = ({ user }) => {
                             />
                         </>
                     )}
-                    <MesCandidatures candidatures={candidaturesAffichees} onCandidaturesChange={actualiserCandidatures}
+                    <MesCandidatures title={t(`etudiant.dashboard.${activeMetric}`)}
+                                     candidatures={candidaturesAffichees} onCandidaturesChange={actualiserCandidatures}
                                      convocations={convocations} onConvocationsChange={setConvocations}
                                      offres={offres} loading={chargementCandidatures} />
                 </div>

@@ -78,8 +78,8 @@ function CandidatureTimeline({ statut, statutEntrevue, motifRefus, afficherReten
                         <li key={step.key}>
                             {index !== 0 && (
                                 <hr
-                                    style={{ backgroundColor: completed ? "#99F0EF" : undefined }}
-                                    className={completed ? "!bg-[#99F0EF]" : "bg-gray-200"}
+                                    style={{ backgroundColor: completed ? "var(--app-timeline-completed)" : undefined }}
+                                    className={completed ? "bg-[#99F0EF]" : "bg-gray-200"}
                                 />
                             )}
 
@@ -110,8 +110,8 @@ function CandidatureTimeline({ statut, statutEntrevue, motifRefus, afficherReten
 
                             {index < etapesVisibles.length - 1 && (
                                 <hr
-                                    style={{ backgroundColor: completed ? "#99F0EF" : undefined }}
-                                    className={completed ? "!bg-[#99F0EF]" : "bg-gray-200"}
+                                    style={{ backgroundColor: completed ? "var(--app-timeline-completed)" : undefined }}
+                                    className={completed ? "bg-[#99F0EF]" : "bg-gray-200"}
                                 />
                             )}
                         </li>

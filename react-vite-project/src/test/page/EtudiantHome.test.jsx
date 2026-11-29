@@ -6,9 +6,10 @@ import { obtenirOffrePDF } from "../../api/employeur.jsx";
 import { getNotifications, marquerNotificationLue } from "../../api/notification.jsx";
 
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "fr" } }) }));
-jest.mock("../../component/CV/CvOnLandingPage.jsx", () => () => null);
-jest.mock("../../component/Entrevue/Agenda.jsx", () => ({ entrevuesList = [], onRespondToInvitation, ouvrirConvocationId }) => (
+jest.mock("../../component/CV/CvOnLandingPage.jsx", () => () => <div data-testid="cv-upload-prompt" />);
+jest.mock("../../component/Entrevue/Agenda.jsx", () => ({ title, entrevuesList = [], onRespondToInvitation, ouvrirConvocationId }) => (
     <div data-testid="interview-agenda">
+        {title && <h2>{title}</h2>}
         {entrevuesList.map(interview => (
             <span
                 key={interview.id}
@@ -85,6 +86,19 @@ describe("Consultation des nouvelles offres", () => {
     });
 
     afterEach(() => jest.restoreAllMocks());
+
+    it("affiche le composant de téléversement du CV sur l'accueil étudiant", async () => {
+        afficherAccueil();
+
+        expect(await screen.findByTestId("cv-upload-prompt")).toBeInTheDocument();
+    });
+
+    it("utilise le même style de titre pour la section des offres", async () => {
+        afficherAccueil();
+
+        expect(await screen.findByRole("heading", { name: "etudiant.dashboard.offers" }))
+            .toHaveClass("text-xl", "font-bold", "text-[#043462]");
+    });
 
     it.each(["actions.view", "actions.download"])(
         "enregistre la consultation via %s et la conserve à la reconnexion",
@@ -251,13 +265,21 @@ describe("Consultation des nouvelles offres", () => {
         afficherAccueil();
         await screen.findByText("Ancienne offre");
         fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.interviewsToConfirm" }));
+        expect(screen.getByRole("heading", { name: "etudiant.dashboard.interviewsToConfirm" })).toBeInTheDocument();
         expect(screen.getByTestId("interview-agenda")).toHaveTextContent("201");
         expect(screen.getByTestId("interview-agenda")).not.toHaveTextContent("202");
         expect(screen.queryByText("Ancienne offre")).not.toBeInTheDocument();
 
         fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.contractsToSign" }));
         expect(await screen.findByText("Contrat à signer")).toBeInTheDocument();
+        expect(screen.getByText("etudiant.dashboard.contractsToSign (1)")).toBeInTheDocument();
         expect(screen.queryByText("Contrat déjà signé")).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.stagesToAccept" }));
+        expect(await screen.findByText("etudiant.dashboard.stagesToAccept (0)")).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.contracts" }));
+        expect(await screen.findByText("etudiant.dashboard.contracts (2)")).toBeInTheDocument();
     });
 
     it("répond à une convocation depuis l'agenda et actualise les ressources", async () => {
@@ -311,6 +333,7 @@ describe("Consultation des nouvelles offres", () => {
 
         fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.applications" }));
         expect(await screen.findByText("Candidature existante")).toBeInTheDocument();
+        expect(screen.getByText("etudiant.dashboard.applications (1)")).toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.newOffers" }));
 
         expect(await screen.findByText("Offre récente")).toBeInTheDocument();
@@ -330,6 +353,7 @@ describe("Consultation des nouvelles offres", () => {
         fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.interviews" }));
 
         expect(screen.getByTestId("interview-agenda")).toHaveTextContent("201");
+        expect(screen.getByRole("heading", { name: "etudiant.dashboard.interviews" })).toBeInTheDocument();
         expect(screen.queryByText("Ancienne offre")).not.toBeInTheDocument();
         expect(screen.queryByText("candidature.my_applications")).not.toBeInTheDocument();
     });
@@ -373,7 +397,7 @@ describe("Consultation des nouvelles offres", () => {
 
         const timelineLines = Array.from(timelineGroup.querySelector(".timeline-branch-lines").querySelectorAll("path"));
         expect(timelineLines.length).toBeGreaterThan(0);
-        expect(timelineLines.every((line) => line.getAttribute("stroke") === "#99F0EF")).toBe(true);
+        expect(timelineLines.every((line) => line.getAttribute("stroke") === "var(--app-timeline-completed)")).toBe(true);
     });
 
     it.each([

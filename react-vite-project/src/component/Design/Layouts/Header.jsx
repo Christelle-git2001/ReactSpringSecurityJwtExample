@@ -64,7 +64,7 @@ function Header({ sidebarOpen, user }) {
     const tooltipText = sidebarOpen ? t("sidebar.collapse") : t("sidebar.expand");
 
     return (
-        <nav className="navbar w-full bg-gradient-to-r from-[#043462] via-[#2F4A7A] to-[#6C4CCF] justify-between px-2 sm:px-3">
+        <nav className="navbar app-navbar w-full bg-gradient-to-r from-[#043462] via-[#2F4A7A] to-[#6C4CCF] justify-between px-2 sm:px-3">
 
             <div className="navbar-start w-auto flex items-center gap-1.5 sm:gap-3">
                 <label

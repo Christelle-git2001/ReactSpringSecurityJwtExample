@@ -20,7 +20,7 @@ const FORMAT_KEYS = {
     PRESENTIEL: "entrevue.mode_onsite_title",
 };
 
-function MesCandidatures({ candidatures: candidaturesProp, onCandidaturesChange, loading: loadingProp = false, convocations: convocationsProp, onConvocationsChange, filters, offres = [], selectedActions = "TOUS" }) {
+function MesCandidatures({ title, candidatures: candidaturesProp, onCandidaturesChange, loading: loadingProp = false, convocations: convocationsProp, onConvocationsChange, filters, offres = [], selectedActions = "TOUS" }) {
     const { t, i18n } = useTranslation();
     const location = useLocation();
     const navigate = useNavigate();
@@ -156,7 +156,7 @@ function MesCandidatures({ candidatures: candidaturesProp, onCandidaturesChange,
             <details open={candidaturesOuvertes} onToggle={event => setCandidaturesOuvertes(event.currentTarget.open)}
                      className="collapse collapse-arrow overflow-visible transition-none bg-transparent">
                 <summary className="collapse-title px-0 text-xl font-bold text-[#043462]">
-                    {t("candidature.my_applications")} ({filtres.itemsFiltres.length})
+                    {title ?? t("candidature.my_applications")} ({filtres.itemsFiltres.length})
                 </summary>
                 <div className="collapse-content overflow-visible transition-none px-0">
                     <div className="my-4 h-px w-full bg-[#043462]" aria-hidden="true" />

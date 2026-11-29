@@ -217,7 +217,7 @@ function TimelineEtudiant({ candidatures = [], convocations = [], cvInfo, loadin
                                 key={index}
                                 d={line.path}
                                 fill="none"
-                                stroke={line.active ? "#99F0EF" : "#D1D5DB"}
+                                stroke={line.active ? "var(--app-timeline-completed)" : "#D1D5DB"}
                                 strokeWidth="2"
                                 strokeLinecap="round"
                             />
