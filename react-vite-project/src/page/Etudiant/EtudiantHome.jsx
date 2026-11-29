@@ -6,7 +6,7 @@ import EmptyContentMessage from "../../component/Design/EmptyContentMessage.jsx"
 import PageSeparator from "../../component/Design/PageSeparator.jsx";
 import TimelineEtudiant from "../../component/Candidature/TimelineEtudiant.jsx";
 import PdfPreviewDialog from "../../component/PDF/PdfPreviewDialog.jsx";
-import { obtenirCandidaturesEtudiant, obtenirCvInfo, obtenirOffres, obtenirToutesConvocations } from "../../api/etudiant.jsx";
+import { accepterConvocation, obtenirCandidaturesEtudiant, obtenirCvInfo, obtenirOffres, obtenirToutesConvocations, refuserConvocation } from "../../api/etudiant.jsx";
 import { getDepartmentKey } from "../../utils/departementConverter.js";
 import { getNotifications, marquerNotificationLue } from "../../api/notification.jsx";
 import MesCandidatures from "../../component/Candidature/MesCandidatures.jsx";
@@ -17,7 +17,7 @@ import { actionsCandidatureDesactivees } from "../../utils/candidatureActions.js
 import WelcomeMessage from "../../component/Design/WelcomeMessage.jsx";
 import DashboardSummaryCard from "../../component/Design/Dashboard/DashboardSummaryCard.jsx";
 import DashboardSection from "../../component/Design/Dashboard/DashboardSection.jsx";
-import { FaBell, FaBriefcase, FaCalendarAlt, FaCheckCircle, FaFileAlt, FaPenNib } from "react-icons/fa";
+import { FaBell, FaBriefcase, FaCalendarAlt, FaCheckCircle, FaClock, FaFileAlt, FaPenNib } from "react-icons/fa";
 
 
 const EtudiantHome = ({ user }) => {
@@ -38,6 +38,7 @@ const EtudiantHome = ({ user }) => {
     const [idsPostules, setIdsPostules] = useState([]);
     const [candidatures, setCandidatures] = useState([]);
     const [convocations, setConvocations] = useState([]);
+    const [entrevueIdARepondre, setEntrevueIdARepondre] = useState(null);
     const [chargementCandidatures, setChargementCandidatures] = useState(true);
     const [cvInfo, setCvInfo] = useState(null);
     const [chargementCv, setChargementCv] = useState(true);
@@ -102,13 +103,29 @@ const EtudiantHome = ({ user }) => {
 
     useEffect(() => {
         if (location.state?.offreId) setActiveMetric("offers");
-        else if (location.state?.candidatureId || location.state?.id) setActiveMetric("applications");
+        else if (location.state?.entrevueId) setActiveMetric("interviews");
+        else if (location.state?.candidatureId) setActiveMetric("applications");
     }, [location.key]);
 
     const actualiserCandidatures = useCallback((liste) => {
         setCandidatures(liste);
         setIdsPostules(liste.map(c => c.offreId));
     }, []);
+
+    const repondreAConvocation = useCallback(async (entrevue, decision, motifRefus) => {
+        if (decision === "ACCEPTER") {
+            await accepterConvocation(entrevue.id);
+        } else {
+            await refuserConvocation(entrevue.id, motifRefus);
+        }
+        triggerNotifications();
+        const [liste, entrevues] = await Promise.all([
+            obtenirCandidaturesEtudiant(),
+            obtenirToutesConvocations(),
+        ]);
+        actualiserCandidatures(liste ?? []);
+        setConvocations(entrevues ?? []);
+    }, [actualiserCandidatures, triggerNotifications]);
 
     const chargerNotificationsOffres = useCallback(async () => {
         if (!user?.id) {
@@ -183,6 +200,24 @@ const EtudiantHome = ({ user }) => {
         });
     }, [location.state, location.pathname, isInitialLoading, activeMetric, offres, navigate, ouvrirOffreParId]);
 
+    useEffect(() => {
+        const entrevueId = location.state?.entrevueId;
+        if (!entrevueId || chargementCandidatures || activeMetric !== "interviews") return undefined;
+
+        const convocation = convocations.find((item) => String(item.id) === String(entrevueId));
+        if (convocation?.statut === "A_CONFIRMER") {
+            setEntrevueIdARepondre(entrevueId);
+        }
+
+        const frame = requestAnimationFrame(() => {
+            document.getElementById(`entrevue-${entrevueId}`)?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+            navigate(location.pathname, { replace: true, state: null });
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [location.state, location.pathname, chargementCandidatures, activeMetric, convocations, navigate]);
+
+    const fermerModalConvocation = useCallback(() => setEntrevueIdARepondre(null), []);
+
     const chargerOffres = useCallback(async () => {
         if (!user?.department) return;
 
@@ -223,14 +258,25 @@ const EtudiantHome = ({ user }) => {
     const nombreStagesAAccepter = candidatures.filter(
         (candidature) => candidature.statut === "ACCEPTEE" && !actionsCandidatureDesactivees(candidature)
     ).length;
+    const nombreEntrevuesAConfirmer = convocations.filter(
+        (convocation) => convocation.statut === "A_CONFIRMER"
+    ).length;
+    const contratsAAfficher = candidatures.filter(
+        (candidature) => ["CONTRAT_CREE", "CONTRAT_SIGNE"].includes(candidature.statut)
+    );
+    const nombreContratsASigner = candidatures.filter(
+        (candidature) => candidature.statut === "CONTRAT_CREE" && candidature.contratSigneParEtudiant !== true
+    ).length;
     const toutesNouvellesOffres = nouvellesOffresNonFiltrees;
     const offresAffichees = activeMetric === "newOffers"
         ? nouvellesOffresNonFiltrees
         : [...nouvellesOffresNonFiltrees, ...autresOffresAffichees];
     const candidaturesAffichees = activeMetric === "stagesToAccept"
         ? candidatures.filter((candidature) => candidature.statut === "ACCEPTEE" && !actionsCandidatureDesactivees(candidature))
-        : activeMetric === "contracts"
-            ? candidatures.filter((candidature) => ["CONTRAT_CREE", "CONTRAT_SIGNE"].includes(candidature.statut))
+        : activeMetric === "contractsToSign"
+            ? candidatures.filter((candidature) => candidature.statut === "CONTRAT_CREE" && candidature.contratSigneParEtudiant !== true)
+            : activeMetric === "contracts"
+                ? contratsAAfficher
             : candidatures;
 
     const handleMetricClick = (metric) => {
@@ -259,6 +305,49 @@ const EtudiantHome = ({ user }) => {
         );
     };
 
+    const categoriesDashboard = [
+        {
+            key: "offers",
+            title: t("etudiant.dashboard.groups.offers"),
+            wrapperClass: "border-green-200 bg-green-50/70",
+            titleClass: "text-green-900",
+            metrics: [
+                ["newOffers", <FaBell className="size-5" />, isInitialLoading || isUnreadOffersLoading ? "—" : nombreNouvellesOffres, "green"],
+                ["offers", <FaBriefcase className="size-5" />, isInitialLoading && hasDepartment ? "—" : offres.length, "green"],
+            ],
+        },
+        {
+            key: "applications",
+            title: t("etudiant.dashboard.groups.applications"),
+            wrapperClass: "border-blue-200 bg-blue-50/70",
+            titleClass: "text-blue-900",
+            metrics: [
+                ["applications", <FaFileAlt className="size-5" />, chargementCandidatures ? "—" : candidatures.length, "blue"],
+                ["stagesToAccept", <FaCheckCircle className="size-5" />, chargementCandidatures ? "—" : nombreStagesAAccepter, "blue"],
+            ],
+        },
+        {
+            key: "interviews",
+            title: t("etudiant.dashboard.groups.interviews"),
+            wrapperClass: "border-purple-200 bg-purple-50/70",
+            titleClass: "text-purple-900",
+            metrics: [
+                ["interviewsToConfirm", <FaClock className="size-5" />, chargementCandidatures ? "—" : nombreEntrevuesAConfirmer, "purple"],
+                ["interviews", <FaCalendarAlt className="size-5" />, chargementCandidatures ? "—" : convocations.filter((convocation) => convocation.statut !== "REFUSEE").length, "purple"],
+            ],
+        },
+        {
+            key: "contracts",
+            title: t("etudiant.dashboard.groups.contracts"),
+            wrapperClass: "border-cyan-200 bg-cyan-50/70",
+            titleClass: "text-cyan-900",
+            metrics: [
+                ["contractsToSign", <FaPenNib className="size-5" />, chargementCandidatures ? "—" : nombreContratsASigner, "cyan"],
+                ["contracts", <FaFileAlt className="size-5" />, chargementCandidatures ? "—" : contratsAAfficher.length, "cyan"],
+            ],
+        },
+    ];
+
     const entrevuesPourAgenda = convocations.filter((convocation) => convocation.statut !== "REFUSEE").map((convocation) => ({
         id: convocation.id,
         candidatureId: convocation.candidatureId,
@@ -266,11 +355,13 @@ const EtudiantHome = ({ user }) => {
         candidatureComplete: candidatures.find((candidature) => String(candidature.id) === String(convocation.candidatureId)),
         posteTitre: convocation.offreTitle,
         candidatNom: convocation.employeur?.businessName,
+        employeurNom: convocation.employeur?.businessName,
         date: convocation.dateHeureEntrevue?.split("T")[0],
         heure: convocation.dateHeureEntrevue?.split("T")[1]?.slice(0, 5),
         duree: convocation.duree,
         mode: convocation.format,
     }));
+    const entrevuesAAConfirmerPourAgenda = entrevuesPourAgenda.filter((entrevue) => entrevue.statut === "A_CONFIRMER");
 
     const contenuOffres = (
         <>
@@ -346,13 +437,17 @@ const EtudiantHome = ({ user }) => {
             <WelcomeMessage user={user}/>
 
             <div className="w-full max-w-7xl space-y-4 mb-6 mt-6">
-                <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {renderMetric("newOffers", <FaBell className="size-5" />, isInitialLoading || isUnreadOffersLoading ? "—" : nombreNouvellesOffres, "green")}
-                    {renderMetric("offers", <FaBriefcase className="size-5" />, isInitialLoading && hasDepartment ? "—" : offres.length, "green")}
-                    {renderMetric("applications", <FaFileAlt className="size-5" />, chargementCandidatures ? "—" : candidatures.length, "blue")}
-                    {renderMetric("stagesToAccept", <FaCheckCircle className="size-5" />, chargementCandidatures ? "—" : nombreStagesAAccepter, "purple")}
-                    {renderMetric("interviews", <FaCalendarAlt className="size-5" />, chargementCandidatures ? "—" : convocations.filter((convocation) => convocation.statut !== "REFUSEE").length, "cyan")}
-                    {renderMetric("contracts", <FaPenNib className="size-5" />, chargementCandidatures ? "—" : candidatures.filter((candidature) => ["CONTRAT_CREE", "CONTRAT_SIGNE"].includes(candidature.statut)).length, "purple")}
+                <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-2">
+                    {categoriesDashboard.map((category) => (
+                        <section key={category.key} className={`min-w-0 rounded-2xl border p-4 ${category.wrapperClass}`}>
+                            <h2 className={`mb-3 text-sm font-bold uppercase tracking-wide ${category.titleClass}`}>
+                                {category.title}
+                            </h2>
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                {category.metrics.map(([metric, icon, value, tone]) => renderMetric(metric, icon, value, tone))}
+                            </div>
+                        </section>
+                    ))}
                 </div>
 
             </div>
@@ -372,18 +467,21 @@ const EtudiantHome = ({ user }) => {
                 </div>
             )}
 
-            {activeMetric === "interviews" && (
+            {["interviewsToConfirm", "interviews"].includes(activeMetric) && (
                 <div className="w-full max-w-7xl">
                     <Agenda
                         compact
-                        entrevuesList={entrevuesPourAgenda}
+                        entrevuesList={activeMetric === "interviewsToConfirm" ? entrevuesAAConfirmerPourAgenda : entrevuesPourAgenda}
                         candidaturesList={candidatures}
                         onViewCandidature={() => handleMetricClick("applications")}
+                        onRespondToInvitation={repondreAConvocation}
+                        ouvrirConvocationId={entrevueIdARepondre}
+                        onCloseResponseModal={fermerModalConvocation}
                     />
                 </div>
             )}
 
-            {["applications", "contracts", "stagesToAccept"].includes(activeMetric) && (
+            {["applications", "contracts", "contractsToSign", "stagesToAccept"].includes(activeMetric) && (
                 <div className="w-full max-w-7xl">
                     {activeMetric === "applications" && (
                         <>

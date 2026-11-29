@@ -353,11 +353,19 @@
   "etudiant": {
     "assigned_professor": "Professeur assigné",
     "dashboard": {
+      "groups": {
+        "offers": "Offres de stage",
+        "applications": "Candidatures",
+        "interviews": "Entrevues",
+        "contracts": "Contrats"
+      },
       "newOffers": "Nouvelles offres",
-      "offers": "Offres de stage",
-      "applications": "Candidatures",
-      "interviews": "Entrevues",
-      "contracts": "Contrats",
+      "offers": "Toutes les offres",
+      "applications": "Toutes mes candidatures",
+      "interviewsToConfirm": "Entrevues à confirmer",
+      "interviews": "Toutes mes entrevues",
+      "contractsToSign": "Contrats à signer",
+      "contracts": "Mes contrats",
       "stagesToAccept": "Stages à accepter",
       "noNewOffers": "Aucune nouvelle offre depuis votre dernière consultation."
     },
@@ -881,6 +889,9 @@
     "response": {
       "title": "Réponse à la convocation",
       "instruction": "Veuillez confirmer si le candidat a été retenu suite à l'entrevue.",
+      "student_choose_instruction": "Consultez les détails de l'entrevue, puis acceptez ou refusez la convocation.",
+      "student_accept_instruction": "Confirmez-vous votre présence à cette entrevue ?",
+      "student_decline_instruction": "Voulez-vous refuser cette convocation ? L’employeur sera informé de votre décision.",
       "accept": "Accepter",
       "cancel": "Annuler",
       "reject": "Refuser"

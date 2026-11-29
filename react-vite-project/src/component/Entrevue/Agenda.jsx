@@ -9,7 +9,7 @@ import { getCandidaturesEmployeur } from "../../api/employeur.jsx";
 import "./Agenda.css";
 import "cally";
 
-function Agenda({ entrevuesList = [], candidaturesList = [], selectedDate, onDateSelect, onDecision, compact = false, onViewCandidature }) {
+function Agenda({ entrevuesList = [], candidaturesList = [], selectedDate, onDateSelect, onDecision, compact = false, onViewCandidature, onRespondToInvitation, ouvrirConvocationId, onCloseResponseModal }) {
     const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const calendarRef = useRef(null);
@@ -124,10 +124,10 @@ function Agenda({ entrevuesList = [], candidaturesList = [], selectedDate, onDat
                 </span>
             </div>
 
-            <div className={compact ? "grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)]" : "contents"}>
+            <div className={compact ? "grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.9fr)]" : "contents"}>
                 <div className={compact ? "min-w-0 space-y-3" : "contents"}>
                     <div className="flex justify-center w-full">
-                        <div className={`w-full flex items-center justify-center ${compact ? "max-w-[360px]" : "max-w-[700px] h-[430px]"}`}>
+                        <div className={`w-full flex items-center justify-center ${compact ? "max-w-[440px]" : "max-w-[700px] h-[430px]"}`}>
                             <calendar-date
                                 ref={calendarRef}
                                 value={cleanSelectedDate}
@@ -194,6 +194,9 @@ function Agenda({ entrevuesList = [], candidaturesList = [], selectedDate, onDat
                                             entrevue={entrevue}
                                             onClick={() => handleViewCandidature(entrevue)}
                                             onDecision={onDecision}
+                                            onRespondToInvitation={onRespondToInvitation}
+                                            ouvrirModalReponse={String(entrevue.id) === String(ouvrirConvocationId)}
+                                            onCloseResponseModal={onCloseResponseModal}
                                         />
                                     ))}
                                 </div>

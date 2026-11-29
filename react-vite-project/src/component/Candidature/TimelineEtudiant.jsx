@@ -15,11 +15,7 @@ function TimelineEtudiant({ candidatures = [], convocations = [], cvInfo, loadin
         : cvInfo
             ? t(`etudiant.timeline.${cvStatusLabels[cvStatus] || "cvUnavailable"}`)
             : t(`etudiant.timeline.${error ? "cvUnavailable" : "cvMissing"}`);
-    const interviewStates = [
-        { key: "ENTREVUE_PLANIFIEE", count: convocations.filter((convocation) => convocation.statut !== "REFUSEE").length },
-        { key: "CONFIRMEE", count: convocations.filter((convocation) => ["CONFIRMEE", "TERMINEE"].includes(convocation.statut)).length },
-        { key: "TERMINEE", count: convocations.filter((convocation) => convocation.statut === "TERMINEE").length },
-    ];
+
     const candidaturesAcceptees = candidatures.filter((candidature) =>
         ["ACCEPTEE", "OFFRE_DECLINEE", "STAGE_TROUVE", "CONTRAT_CREE", "CONTRAT_SIGNE"].includes(candidature.statut)
         || candidature.motifRefus === "stage.refused_by_student"
@@ -57,7 +53,6 @@ function TimelineEtudiant({ candidatures = [], convocations = [], cvInfo, loadin
             row: 2,
             label: t("etudiant.timeline.interviews"),
             count: convocations.filter((convocation) => convocation.statut !== "REFUSEE").length,
-            substeps: interviewStates,
         },
         {
             key: "applicationsAccepted",
@@ -107,35 +102,6 @@ function TimelineEtudiant({ candidatures = [], convocations = [], cvInfo, loadin
         const progressed = !loading && !step.loading && (step.progressed ?? step.count > 0);
         return progressed ? index : latest;
     }, -1);
-
-    const renderSubsteps = (substeps) => {
-        const latestSubstepIndex = loading
-            ? -1
-            : substeps.reduce((latest, substep, index) => substep.count > 0 ? index : latest, -1);
-
-        return (
-            <span className="mt-2 grid w-full min-w-0 grid-cols-3 text-[9px] font-medium leading-tight">
-                {substeps.map((substep, index) => {
-                    const label = t(`candidature.interview_states.${substep.key}`);
-                    const completed = index <= latestSubstepIndex;
-                    return (
-                        <span key={substep.key} className="relative flex min-w-0 flex-col items-center gap-1">
-                            {index < substeps.length - 1 && <span aria-hidden="true" className="absolute left-1/2 top-2 h-px w-full bg-[#043462]/30" />}
-                            <span
-                                aria-hidden="true"
-                                className={`relative flex size-4 items-center justify-center rounded-full border ${completed ? "border-[#043462] bg-[#043462] text-white" : "border-[#043462]/30 bg-white"}`}
-                            >
-                                {completed && <FaCheck className="size-2.5" />}
-                            </span>
-                            <span className={`max-w-full break-words rounded-full px-0.5 py-0.5 text-center ${completed && index === latestSubstepIndex ? "bg-[#043462] text-white" : "text-[#043462]"}`}>
-                                {label}
-                            </span>
-                        </span>
-                    );
-                })}
-            </span>
-        );
-    };
 
     const hasApplicationOutcome = !loading && candidaturesAcceptees + candidaturesRefusees > 0;
     const hasOfferOutcome = !loading && offresAcceptees + offresDeclinees > 0;
@@ -189,8 +155,8 @@ function TimelineEtudiant({ candidatures = [], convocations = [], cvInfo, loadin
                 style={{ gridColumn: step.column, gridRow: step.row }}
                 className="relative min-w-0"
             >
-                <div className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
-                    <span aria-label={`${step.label}: ${markerLabel}`} className={`timeline-middle rounded-full bg-white p-1 ${markerClass}`}>
+                <div className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2">
+                    <div aria-label={`${step.label}: ${markerLabel}`} className={`timeline-middle flex h-7 w-7 items-center justify-center rounded-full bg-white ring-2 ring-white ${markerClass}`}>
                         {step.showCount === false ? (
                             refused ? (
                                 <FaTimesCircle className="h-5 w-5" aria-hidden="true" />
@@ -214,11 +180,11 @@ function TimelineEtudiant({ candidatures = [], convocations = [], cvInfo, loadin
                                 <span aria-hidden="true" className="block size-3 rounded-full border-2 border-current" />
                             )
                         ) : (
-                            <span className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ${refused ? "bg-red-600" : completed ? "bg-[#043462]" : "bg-gray-300"}`}>
+                            <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white ${refused ? "bg-red-600" : completed ? "bg-[#043462]" : "bg-gray-300"}`}>
                                 {value}
                             </span>
                         )}
-                    </span>
+                    </div>
                 </div>
                 <div
                     style={{ bottom: "calc(50% + 18px)" }}
@@ -228,14 +194,6 @@ function TimelineEtudiant({ candidatures = [], convocations = [], cvInfo, loadin
                         {content}
                     </div>
                 </div>
-                {step.substeps && (
-                    <div
-                        style={{ top: "calc(50% + 14px)" }}
-                        className="absolute left-1/2 z-20 w-[154px] max-w-[calc(100%-6px)] -translate-x-1/2"
-                    >
-                        {renderSubsteps(step.substeps)}
-                    </div>
-                )}
             </li>
         );
     };

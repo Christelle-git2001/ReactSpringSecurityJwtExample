@@ -297,11 +297,19 @@
   "etudiant": {
     "assigned_professor": "Assigned professor",
     "dashboard": {
+      "groups": {
+        "offers": "Internship offers",
+        "applications": "Applications",
+        "interviews": "Interviews",
+        "contracts": "Contracts"
+      },
       "newOffers": "New offers",
-      "offers": "Internship offers",
-      "applications": "Applications",
-      "interviews": "Interviews",
-      "contracts": "Contracts",
+      "offers": "All offers",
+      "applications": "My applications",
+      "interviewsToConfirm": "Interviews to confirm",
+      "interviews": "All my interviews",
+      "contractsToSign": "Contracts to sign",
+      "contracts": "My contracts",
       "stagesToAccept": "Internships to accept",
       "noNewOffers": "No new offers since your last visit."
     },
@@ -836,6 +844,9 @@
     "response": {
       "title": "Interview response",
       "instruction": "Please confirm if the candidate is hired after the interview.",
+      "student_choose_instruction": "Review the interview details, then accept or decline the invitation.",
+      "student_accept_instruction": "Do you confirm that you will attend this interview?",
+      "student_decline_instruction": "Do you want to decline this interview invitation? The employer will be notified of your decision.",
       "accept": "Accept",
       "cancel": "Cancel",
       "reject": "Reject"

@@ -9,6 +9,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.LocalDateTime;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class CandidatureDTOTest {
@@ -24,14 +26,14 @@ class CandidatureDTOTest {
 
     @ParameterizedTest
     @EnumSource(value = StatutCandidature.class, names = {"SOUMISE", "RETENUE_POUR_ENTREVUE", "ENTREVUE_PLANIFIEE", "ACCEPTEE"})
-    void doitDeclinerUneCandidatureInactiveSansExposerLeStatutEtudiant(StatutCandidature statut) {
+    void doitConserverLeStatutDuneAutreCandidatureSansExposerLeStatutEtudiant(StatutCandidature statut) {
         var candidature = candidature(statut);
         var autreStage = new Candidature();
         autreStage.setId(99L);
         candidature.getEtudiant().setCandidatureStage(autreStage);
         candidature.getEtudiant().setStatut(StatutEtudiant.STAGE_TROUVE);
         var dto = CandidatureDTO.ofEmployeur(candidature);
-        assertThat(dto.statut()).isEqualTo(StatutCandidature.OFFRE_DECLINEE);
+        assertThat(dto.statut()).isEqualTo(statut);
         assertThat(dto.statutEtudiant()).isNull();
         assertThat(dto.actionsDesactivees()).isTrue();
         assertThat(CandidatureDTO.of(candidature).statut()).isEqualTo(statut);
@@ -45,8 +47,22 @@ class CandidatureDTOTest {
         candidature.getEtudiant().setStatut(StatutEtudiant.EN_RECHERCHE);
         var mapper = JsonMapper.builder().build();
         assertThat(mapper.valueToTree(CandidatureDTO.ofEmployeur(candidature)).has("statutEtudiant")).isFalse();
+        assertThat(mapper.valueToTree(CandidatureDTO.ofEmployeur(candidature)).has("contratSigneParEtudiant")).isFalse();
         assertThat(mapper.valueToTree(CandidatureDTO.of(candidature)).get("statutEtudiant").asString())
                 .isEqualTo("EN_RECHERCHE");
+    }
+
+    @Test
+    void exposeSiLetudiantDoitEncoreSignerLeContrat() {
+        var candidature = candidature(StatutCandidature.CONTRAT_CREE);
+        var contrat = new Contrat();
+
+        assertThat(CandidatureDTO.of(candidature, contrat).contratSigneParEtudiant()).isFalse();
+
+        contrat.setDateSignatureEtudiant(LocalDateTime.now());
+        var dto = CandidatureDTO.of(candidature, contrat);
+        assertThat(dto.contratSigneParEtudiant()).isTrue();
+        assertThat(dto.contratSigne()).isFalse();
     }
 
     @ParameterizedTest
@@ -87,7 +103,7 @@ class CandidatureDTOTest {
         var entrevue = new Entrevue();
         entrevue.setId(3L);
         entrevue.setCandidature(candidature);
-        assertThat(EntrevueDTO.ofEmployeur(entrevue).statutCandidature()).isEqualTo(StatutCandidature.OFFRE_DECLINEE);
+        assertThat(EntrevueDTO.ofEmployeur(entrevue).statutCandidature()).isEqualTo(StatutCandidature.ENTREVUE_PLANIFIEE);
         assertThat(EntrevueDTO.of(entrevue).statutCandidature()).isEqualTo(StatutCandidature.ENTREVUE_PLANIFIEE);
     }
 
