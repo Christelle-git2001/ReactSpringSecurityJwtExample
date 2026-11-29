@@ -1,15 +1,35 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import EtudiantHome from "../../page/Etudiant/EtudiantHome.jsx";
-import { obtenirCandidaturesEtudiant, obtenirOffres, obtenirToutesConvocations, postulerOffre } from "../../api/etudiant.jsx";
+import { accepterConvocation, obtenirCandidaturesEtudiant, obtenirCvInfo, obtenirOffres, obtenirToutesConvocations, postulerOffre, refuserConvocation } from "../../api/etudiant.jsx";
 import { obtenirOffrePDF } from "../../api/employeur.jsx";
 import { getNotifications, marquerNotificationLue } from "../../api/notification.jsx";
 
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "fr" } }) }));
-jest.mock("../../component/CV/CvOnLandingPage.jsx", () => () => null);
-jest.mock("../../component/Entrevue/Agenda.jsx", () => () => null);
+jest.mock("../../component/CV/CvOnLandingPage.jsx", () => () => <div data-testid="cv-upload-prompt" />);
+jest.mock("../../component/Entrevue/Agenda.jsx", () => ({ title, entrevuesList = [], onRespondToInvitation, ouvrirConvocationId }) => (
+    <div data-testid="interview-agenda">
+        {title && <h2>{title}</h2>}
+        {entrevuesList.map(interview => (
+            <span
+                key={interview.id}
+                id={`entrevue-${interview.id}`}
+                data-response-modal-open={String(interview.id) === String(ouvrirConvocationId)}
+            >
+                {interview.id}
+                {onRespondToInvitation && (
+                    <>
+                        <button aria-label={`accept interview ${interview.id}`} onClick={() => onRespondToInvitation(interview, "ACCEPTER", "")} />
+                        <button aria-label={`decline interview ${interview.id}`} onClick={() => onRespondToInvitation(interview, "REFUSER", "Conflit d'horaire")} />
+                    </>
+                )}
+            </span>
+        ))}
+    </div>
+));
 jest.mock("../../api/etudiant.jsx", () => ({
-    obtenirCandidaturesEtudiant: jest.fn(), obtenirOffres: jest.fn(), obtenirToutesConvocations: jest.fn(), postulerOffre: jest.fn(),
+    accepterConvocation: jest.fn(), obtenirCandidaturesEtudiant: jest.fn(), obtenirCvInfo: jest.fn(), obtenirOffres: jest.fn(),
+    obtenirToutesConvocations: jest.fn(), postulerOffre: jest.fn(), refuserConvocation: jest.fn(),
 }));
 jest.mock("../../api/employeur.jsx", () => ({ obtenirOffrePDF: jest.fn() }));
 jest.mock("../../api/notification.jsx", () => ({
@@ -29,8 +49,8 @@ const offers = [
     { id: 2, title: "Ancienne offre", description: "Autre stage", salary: 20 },
     { id: 1, title: "Nouvelle offre", description: "Description du stage", salary: 20 },
 ];
-const afficherAccueil = () => render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+const afficherAccueil = (entry = "/") => render(
+    <MemoryRouter initialEntries={[entry]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <EtudiantHome user={user} />
     </MemoryRouter>
 );
@@ -46,7 +66,10 @@ describe("Consultation des nouvelles offres", () => {
         }];
         obtenirOffres.mockResolvedValue(offers);
         obtenirCandidaturesEtudiant.mockResolvedValue([]);
+        obtenirCvInfo.mockResolvedValue({ statut: "ACCEPTEE" });
         obtenirToutesConvocations.mockResolvedValue([]);
+        accepterConvocation.mockResolvedValue({});
+        refuserConvocation.mockResolvedValue({});
         getNotifications.mockImplementation(async () => notifications.map(n => ({ ...n })));
         marquerNotificationLue.mockImplementation(async (id) => {
             notifications.find(n => n.id === id).estLu = true;
@@ -63,6 +86,29 @@ describe("Consultation des nouvelles offres", () => {
     });
 
     afterEach(() => jest.restoreAllMocks());
+
+    it("affiche le composant de téléversement du CV sur l'accueil étudiant", async () => {
+        afficherAccueil();
+
+        expect(await screen.findByTestId("cv-upload-prompt")).toBeInTheDocument();
+    });
+
+    it("affiche le statut étudiant avant le dashboard", async () => {
+        afficherAccueil();
+
+        const statut = await screen.findByRole("heading", { name: "student_status.title" });
+        await screen.findByRole("heading", { name: "etudiant.dashboard.groups.offers" });
+        const dashboard = screen.getByRole("heading", { name: "etudiant.dashboard.groups.offers" });
+
+        expect(statut.compareDocumentPosition(dashboard) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it("utilise le même style de titre pour la section des offres", async () => {
+        afficherAccueil();
+
+        expect(await screen.findByRole("heading", { name: "etudiant.dashboard.offers" }))
+            .toHaveClass("text-xl", "font-bold", "text-[#043462]");
+    });
 
     it.each(["actions.view", "actions.download"])(
         "enregistre la consultation via %s et la conserve à la reconnexion",
@@ -156,6 +202,170 @@ describe("Consultation des nouvelles offres", () => {
         await waitFor(() => expect(getNotifications).toHaveBeenCalled());
         expect(screen.queryByText("offre.new")).not.toBeInTheDocument();
         expect(marquerNotificationLue).not.toHaveBeenCalled();
+    });
+
+    it("affiche les indicateurs des offres, candidatures, entrevues et contrats", async () => {
+        obtenirOffres.mockResolvedValue([...offers, { id: 3, title: "Offre récente", description: "Nouveau stage" }]);
+        notifications = [{
+            id: 101, notificationType: "NOUVELLE_OFFRE_STAGE",
+            variables: { OFFRE_ID: "3" }, estLu: false,
+        }];
+        obtenirCandidaturesEtudiant.mockResolvedValue([
+            { id: 101, offreId: 1, statut: "ACCEPTEE" },
+            { id: 102, offreId: 2, statut: "CONTRAT_CREE" },
+        ]);
+        obtenirToutesConvocations.mockResolvedValue([
+            { id: 201, candidatureId: 102, statut: "A_CONFIRMER" },
+            { id: 202, candidatureId: 103, statut: "REFUSEE" },
+        ]);
+
+        afficherAccueil();
+
+        await waitFor(() => {
+            ["newOffers", "offers", "applications", "interviewsToConfirm", "interviews", "contractsToSign", "contracts", "stagesToAccept"].forEach((metric) => {
+                expect(screen.getByRole("button", { name: `etudiant.dashboard.${metric}` })).toBeInTheDocument();
+            });
+            expect(screen.getByRole("heading", { name: "etudiant.dashboard.groups.offers" })).toBeInTheDocument();
+            expect(screen.getByRole("heading", { name: "etudiant.dashboard.groups.applications" })).toBeInTheDocument();
+            expect(screen.getByRole("heading", { name: "etudiant.dashboard.groups.interviews" })).toBeInTheDocument();
+            expect(screen.getByRole("heading", { name: "etudiant.dashboard.groups.contracts" })).toBeInTheDocument();
+            expect(within(screen.getByRole("button", { name: "etudiant.dashboard.newOffers" })).getByText("1")).toBeInTheDocument();
+            expect(within(screen.getByRole("button", { name: "etudiant.dashboard.offers" })).getByText("3")).toBeInTheDocument();
+            expect(within(screen.getByRole("button", { name: "etudiant.dashboard.applications" })).getByText("2")).toBeInTheDocument();
+            expect(within(screen.getByRole("button", { name: "etudiant.dashboard.interviewsToConfirm" })).getByText("1")).toBeInTheDocument();
+            expect(within(screen.getByRole("button", { name: "etudiant.dashboard.interviews" })).getByText("1")).toBeInTheDocument();
+            expect(within(screen.getByRole("button", { name: "etudiant.dashboard.contractsToSign" })).getByText("1")).toBeInTheDocument();
+            expect(within(screen.getByRole("button", { name: "etudiant.dashboard.contracts" })).getByText("1")).toBeInTheDocument();
+            expect(within(screen.getByRole("button", { name: "etudiant.dashboard.stagesToAccept" })).getByText("1")).toBeInTheDocument();
+        });
+    });
+
+    it("garde le statut accepté visible lorsque les actions sont verrouillées", async () => {
+        obtenirCandidaturesEtudiant.mockResolvedValue([{
+            id: 101,
+            offreId: 1,
+            offreTitle: "Stage accepté",
+            statut: "ACCEPTEE",
+            statutEtudiant: "STAGE_TROUVE",
+            actionsDesactivees: true,
+        }]);
+
+        afficherAccueil();
+        await screen.findByText("Ancienne offre");
+        fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.applications" }));
+
+        const status = (await screen.findAllByText("candidature.status.acceptee"))
+            .find((element) => element.tagName === "SPAN");
+        expect(status).toBeDefined();
+        expect(status).toHaveClass("bg-emerald-100");
+        expect(screen.getByRole("button", { name: "stage.accept" })).toBeDisabled();
+    });
+
+    it("filtre les entrevues à confirmer et les contrats à signer", async () => {
+        obtenirCandidaturesEtudiant.mockResolvedValue([
+            { id: 101, offreId: 1, offreTitle: "Contrat à signer", statut: "CONTRAT_CREE" },
+            { id: 102, offreId: 2, offreTitle: "Contrat déjà signé", statut: "CONTRAT_CREE", contratSigneParEtudiant: true },
+        ]);
+        obtenirToutesConvocations.mockResolvedValue([
+            { id: 201, candidatureId: 101, statut: "A_CONFIRMER" },
+            { id: 202, candidatureId: 102, statut: "CONFIRMEE" },
+            { id: 203, candidatureId: 103, statut: "REFUSEE" },
+        ]);
+
+        afficherAccueil();
+        await screen.findByText("Ancienne offre");
+        fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.interviewsToConfirm" }));
+        expect(screen.getByRole("heading", { name: "etudiant.dashboard.interviewsToConfirm" })).toBeInTheDocument();
+        expect(screen.getByTestId("interview-agenda")).toHaveTextContent("201");
+        expect(screen.getByTestId("interview-agenda")).not.toHaveTextContent("202");
+        expect(screen.queryByText("Ancienne offre")).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.contractsToSign" }));
+        expect(await screen.findByText("Contrat à signer")).toBeInTheDocument();
+        expect(screen.getByText("etudiant.dashboard.contractsToSign (1)")).toBeInTheDocument();
+        expect(screen.queryByText("Contrat déjà signé")).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.stagesToAccept" }));
+        expect(await screen.findByText("etudiant.dashboard.stagesToAccept (0)")).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.contracts" }));
+        expect(await screen.findByText("etudiant.dashboard.contracts (2)")).toBeInTheDocument();
+    });
+
+    it("répond à une convocation depuis l'agenda et actualise les ressources", async () => {
+        obtenirToutesConvocations.mockResolvedValue([
+            { id: 201, candidatureId: 101, statut: "A_CONFIRMER" },
+        ]);
+        afficherAccueil();
+        await screen.findByText("Ancienne offre");
+        fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.interviews" }));
+
+        fireEvent.click(screen.getByRole("button", { name: "accept interview 201" }));
+
+        await waitFor(() => {
+            expect(accepterConvocation).toHaveBeenCalledWith(201);
+            expect(obtenirToutesConvocations).toHaveBeenCalledTimes(2);
+            expect(obtenirCandidaturesEtudiant).toHaveBeenCalledTimes(2);
+        });
+    });
+
+    it("ouvre l'agenda sur l'entrevue pointée par la notification", async () => {
+        obtenirToutesConvocations.mockResolvedValue([
+            { id: 201, candidatureId: 101, statut: "A_CONFIRMER" },
+        ]);
+        afficherAccueil({
+            pathname: "/etudiant/entrevues",
+            state: { entrevueId: 201, from: "/etudiant/entrevues" },
+        });
+
+        expect(await screen.findByRole("button", { name: "etudiant.dashboard.interviews" }))
+            .toHaveAttribute("aria-pressed", "true");
+        expect(await screen.findByText("201")).toBeInTheDocument();
+        await waitFor(() => {
+            expect(document.getElementById("entrevue-201")).toHaveAttribute("data-response-modal-open", "true");
+        });
+    });
+
+    it("sélectionne par défaut les offres et affiche uniquement la métrique choisie", async () => {
+        obtenirOffres.mockResolvedValue([...offers, { id: 3, title: "Offre récente", description: "Nouveau stage" }]);
+        notifications = [{
+            id: 101, notificationType: "NOUVELLE_OFFRE_STAGE",
+            variables: { OFFRE_ID: "3" }, estLu: false,
+        }];
+        obtenirCandidaturesEtudiant.mockResolvedValue([
+            { id: 101, offreId: 1, offreTitle: "Candidature existante", statut: "SOUMISE" },
+        ]);
+
+        afficherAccueil();
+        expect(screen.getByRole("button", { name: "etudiant.dashboard.offers" })).toHaveAttribute("aria-pressed", "true");
+        expect(await screen.findByText("Ancienne offre")).toBeInTheDocument();
+        expect(screen.queryByText("Candidature existante")).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.applications" }));
+        expect(await screen.findByText("Candidature existante")).toBeInTheDocument();
+        expect(screen.getByText("etudiant.dashboard.applications (1)")).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.newOffers" }));
+
+        expect(await screen.findByText("Offre récente")).toBeInTheDocument();
+        expect(screen.queryByText("Ancienne offre")).not.toBeInTheDocument();
+        expect(screen.queryByText("Candidature existante")).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.offers" }));
+        expect(screen.getByText("Ancienne offre")).toBeInTheDocument();
+        expect(screen.queryByText("Candidature existante")).not.toBeInTheDocument();
+    });
+
+    it("affiche l'agenda seul lorsque la métrique des entrevues est sélectionnée", async () => {
+        obtenirToutesConvocations.mockResolvedValue([
+            { id: 201, candidatureId: 101, statut: "CONFIRMEE", dateHeureEntrevue: "2026-12-01T10:00:00", format: "EN_LIGNE" },
+        ]);
+        afficherAccueil();
+        await screen.findByText("Ancienne offre");
+        fireEvent.click(screen.getByRole("button", { name: "etudiant.dashboard.interviews" }));
+
+        expect(screen.getByTestId("interview-agenda")).toHaveTextContent("201");
+        expect(screen.getByRole("heading", { name: "etudiant.dashboard.interviews" })).toBeInTheDocument();
+        expect(screen.queryByText("Ancienne offre")).not.toBeInTheDocument();
+        expect(screen.queryByText("candidature.my_applications")).not.toBeInTheDocument();
     });
 
     it("reouvre le meme PDF apres fermeture par le fond du modal", async () => {

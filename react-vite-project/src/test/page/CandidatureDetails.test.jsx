@@ -63,4 +63,22 @@ describe('Composant CandidatureDetails', () => {
         expect(pdfElement).toBeInTheDocument();
     });
 
+    it("affiche l'étape d'offre déclinée lorsque l'étudiant refuse un stage accepté", () => {
+        render(
+            <MemoryRouter>
+                <CandidatureDetails
+                    candidature={{
+                        ...mockCandidature,
+                        statut: "REFUSEE",
+                        motifRefus: "stage.refused_by_student",
+                    }}
+                />
+            </MemoryRouter>
+        );
+
+        const timeline = document.querySelector("ul.timeline");
+        expect(timeline).toBeInTheDocument();
+        expect(timeline).toHaveTextContent("candidature.status.offre_declinee");
+    });
+
 });

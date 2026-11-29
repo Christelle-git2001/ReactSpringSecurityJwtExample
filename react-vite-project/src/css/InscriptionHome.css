@@ -3,17 +3,20 @@
 /* WRAPPER QUI PERMET AU FOND BLEU DE PRENDRE TOUTE LA PAGE */
 .inscription-wrapper {
     @apply relative min-h-screen w-full;
+    isolation: isolate;
+    background: var(--app-auth-background);
 }
 
 /* FOND BLEU PLEINE PAGE */
 .inscription-background {
     @apply fixed inset-0 -z-10 overflow-hidden;
-    background: #043462;
+    background: var(--app-auth-background);
 }
 
 /* Cercles décoratifs */
 .circleDesign {
     @apply absolute rounded-full bg-[#0FFFDF];
+    background-color: var(--app-auth-decoration);
 }
 
 .circleDesign-top-right {
@@ -44,13 +47,26 @@
 
 .inscription-btn-active {
     @apply bg-white text-[#043462] shadow-lg;
+    border: 2px solid #00CCCB;
 }
 
 .inscription-btn-inactive {
     @apply bg-[#0654A0] text-white opacity-80 hover:opacity-100;
+    border: 2px solid transparent;
 }
 
 /* CONTENEUR DU FORMULAIRE */
 .inscription-form-container {
     @apply relative;
+}
+
+[data-theme="dark"] .inscription-btn-active {
+    background-color: var(--app-accent-surface) !important;
+    border-color: var(--app-accent-border);
+    box-shadow: 0 0 0 2px var(--app-auth-background), 0 6px 16px rgb(0 0 0 / 35%);
+    color: var(--app-accent-text) !important;
+}
+
+[data-theme="dark"] .inscription-btn-inactive {
+    background-color: var(--app-brand-surface);
 }

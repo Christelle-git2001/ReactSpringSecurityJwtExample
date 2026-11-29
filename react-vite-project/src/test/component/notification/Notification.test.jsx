@@ -155,4 +155,24 @@ describe("Notification - comportements communs", () => {
 
         expect(mockNavigate).not.toHaveBeenCalled();
     });
+
+    it("ouvre directement l'agenda étudiant depuis une convocation", async () => {
+        const notification = {
+            id: 45,
+            notificationType: "CONVOCATION_ENTREVUE",
+            variables: { ENTREVUE_ID: 78 },
+            titre: "Nouvelle convocation",
+            description: "convocation.interview_to_confirm",
+            dateNotifiee: "2026-11-28T10:00:00",
+            estLu: false,
+        };
+        afficherNotifications([notification]);
+
+        fireEvent.click(within(screen.getByText("Entrevue à confirmer").closest("li")).getByRole("button"));
+
+        await waitFor(() => expect(marquerNotificationLue).toHaveBeenCalledWith(notification.id));
+        expect(mockNavigate).toHaveBeenCalledWith("/etudiant/entrevues", {
+            state: { from: "/etudiant/entrevues", entrevueId: 78 },
+        });
+    });
 });

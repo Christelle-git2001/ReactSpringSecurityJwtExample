@@ -186,10 +186,11 @@ function CandidatureDetails({ candidature: candidatureProp, offer: offerProp, us
                     </div>
                 )}
             </div>
-            {candidature && statutCandidatureEmployeur(candidature) !== "OFFRE_DECLINEE" && (
+            {candidature && (
                 <CandidatureTimeline
-                    statut={candidature.statut}
+                    statut={statutCandidatureEmployeur(candidature)}
                     statutEntrevue={decisionActuelle?.statutEntrevue ?? statutEntrevue}
+                    motifRefus={candidature.motifRefus}
                     regrouperEntrevue
                     afficherEvaluation
                     evaluationSoumise={evaluationSoumise}

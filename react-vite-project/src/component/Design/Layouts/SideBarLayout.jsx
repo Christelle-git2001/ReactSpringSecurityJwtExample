@@ -63,14 +63,14 @@ function SideBarLayout({ user }) {
             <div className="drawer-content flex flex-col h-screen">
                 <Header user={user} sidebarOpen={sidebarOpen} />
 
-                <div className="flex-1 flex overflow-hidden p-4 bg-[radial-gradient(circle_at_top,_#f0ddff11,_#d9b8ff22_70%)] flex w-full">
+                <div className="app-content-canvas flex-1 flex overflow-hidden p-4 flex w-full">
                     <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300">
                         <Outlet context={{ openDrawer, closeDrawer }} />
                     </div>
                     <Drawer isOpen={isDrawerOpen} onClose={closeDrawer} content={drawerContent} title={drawerTitle}/>
                 </div>
             </div>
-            <div className="drawer-side is-drawer-close:overflow-visible bg-[#043462] text-white">
+            <div className="drawer-side app-sidebar is-drawer-close:overflow-visible text-white">
                 <label htmlFor="my-drawer-4" className="drawer-overlay"></label>
 
                 {sidebarOpen && (
@@ -78,7 +78,7 @@ function SideBarLayout({ user }) {
                         htmlFor="my-drawer-4"
                         aria-label={t("sidebar.collapse")}
                         data-tip={t("sidebar.collapse")}
-                        className="btn btn-square btn-ghost fixed bottom-6 left-6 z-[60] lg:hidden tooltip tooltip-right bg-[#043462] text-white hover:bg-[#00CCCB] hover:text-white"
+                        className="btn btn-square btn-ghost fixed bottom-6 left-6 z-[60] lg:hidden tooltip tooltip-right app-sidebar-control text-white hover:bg-[#00CCCB] hover:text-white"
                     >
                         <SideBarIcon />
                     </label>

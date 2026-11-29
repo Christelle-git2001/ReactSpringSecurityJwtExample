@@ -6,11 +6,12 @@
 
 .add-etudiant-background {
   @apply absolute inset-0 -z-10 overflow-hidden;
-  background: #043462;
+  background: var(--app-auth-background);
 }
 
 .circleDesign {
   @apply absolute rounded-full bg-[#0FFFDF];
+  background-color: var(--app-auth-decoration);
 }
 
 .circleDesign-top-right {
@@ -38,7 +39,8 @@
 }
 
 .add-etudiant-subtitle-line {
-  @apply mx-auto mt-2 block h-px w-full max-w-[500px] bg-[#0FFFDF];
+  @apply mx-auto mt-2 block h-px w-full max-w-[500px];
+  background-color: var(--app-auth-decoration);
 }
 
 .add-etudiant-form {
@@ -93,4 +95,45 @@
 .primary-submit:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+[data-theme="dark"] .add-etudiant-form {
+  background-color: var(--app-surface);
+}
+
+[data-theme="dark"] .add-etudiant-label {
+  color: var(--app-text);
+}
+
+[data-theme="dark"] .add-etudiant-input {
+  background-color: var(--app-field-background);
+  border-color: var(--app-border);
+  color: var(--app-text);
+}
+
+[data-theme="dark"] .add-etudiant-input:focus {
+  border-color: var(--app-focus);
+  outline-color: var(--app-focus);
+}
+
+[data-theme="dark"] .add-etudiant-login-text {
+  color: var(--app-text-muted);
+}
+
+[data-theme="dark"] .add-etudiant-login-link {
+  color: var(--app-status-info-text);
+}
+
+[data-theme="dark"] .form-login-error {
+  background-color: var(--app-status-danger-surface);
+  border-color: var(--app-status-danger-border);
+  color: var(--app-status-danger-text);
+}
+
+[data-theme="dark"] .error-message {
+  color: var(--app-status-danger-text);
+}
+
+[data-theme="dark"] .success-message {
+  color: var(--app-status-success-text);
 }
