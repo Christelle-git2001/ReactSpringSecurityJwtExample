@@ -1,5 +1,7 @@
 {
-  "generic": {"error":"Une erreur est survenue."},
+  "generic": {
+    "error": "Une erreur est survenue."
+  },
   "language": {
     "label": "Langue"
   },
@@ -135,8 +137,7 @@
     "expand": "Développer",
     "create_contract": "Créer le contrat",
     "postuler": "Postuler",
-    "evaluate_intern": "Évaluer le stagiaire",
-    "confirm" : "Confirmer"
+    "confirm": "Confirmer"
   },
   "search": {
     "placeholder": "Rechercher par titre et description...",
@@ -859,7 +860,6 @@
     "action_default_student": "Consultez le suivi de votre candidature pour connaître la prochaine étape.",
     "next_action_title": "Prochaine action requise",
     "simulate_evaluation_availability": "Tester l’ouverture 2 semaines avant la fin",
-
     "action_contract_signed_msg": "Le contrat a été signé le",
     "action_review_cv": "Le candidat a soumis sa candidature. Revoyez son CV et retenez-le pour une entrevue.",
     "action_plan_interview": "Le candidat est retenu. Planifiez l'entrevue dès maintenant.",
@@ -1155,81 +1155,6 @@
     "refused_notification_title": "Un étudiant a refusé le stage",
     "refused_notification_description": "{{ETUDIANT_NOM}} a refusé le stage {{OFFRE_TITRE}}. Une place est de nouveau disponible."
   },
-  "evaluation": {
-    "title": "Évaluation du milieu de stage",
-    "sections": {
-      "internship_info": "1. Informations sur le stage",
-      "supervisor": "2. Superviseur en entreprise",
-      "evaluation": "3. Évaluation",
-      "comments": "4. Commentaires",
-      "observations": "5. Observations générales"
-    },
-    "fields": {
-      "nomEntreprise": "Nom de l'entreprise",
-      "personneContact": "Personne contact",
-      "telephone": "Téléphone",
-      "ville": "Ville",
-      "nomStagiaire": "Nom du stagiaire",
-      "dateDebut": "Début du stage",
-      "dateFin": "Fin du stage",
-      "salaireHoraire": "Salaire ($/heure)",
-      "heuresMois1": "Heures/semaine – premier mois",
-      "heuresMois2": "Heures/semaine – deuxième mois",
-      "heuresMois3": "Heures/semaine – troisième mois",
-      "commentaires": "Commentaires",
-      "de": "De",
-      "a": "À"
-    },
-    "supervisor": {
-      "nom": "Nom du superviseur",
-      "fonction": "Fonction",
-      "telephone": "Téléphone",
-      "email": "Courriel"
-    },
-    "levels": {
-      "TOTALEMENT_EN_ACCORD": "Totalement en accord",
-      "PLUTOT_EN_ACCORD": "Plutôt en accord",
-      "PLUTOT_EN_DESACCORD": "Plutôt en désaccord",
-      "TOTALEMENT_EN_DESACCORD": "Totalement en désaccord",
-      "IMPOSSIBLE_DE_SE_PRONONCER": "Impossible de se prononcer"
-    },
-    "criteres": {
-      "tachesConformes": "Les tâches confiées au stagiaire sont conformes aux tâches annoncées dans l'entente de stage.",
-      "mesuresAccueil": "Des mesures d'accueil facilitent l'intégration du nouveau stagiaire.",
-      "tempsEncadrement": "Le temps réel consacré à l'encadrement du stagiaire est suffisant.",
-      "hygieneSecurite": "L'environnement de travail respecte les normes d'hygiène et de sécurité au travail.",
-      "climatTravail": "Le climat de travail est agréable.",
-      "salaireInteressant": "Le salaire offert est intéressant pour le stagiaire.",
-      "communicationSuperviseur": "La communication avec le superviseur de stage facilite le déroulement du stage.",
-      "equipementAdequat": "L'équipement fourni est adéquat pour réaliser les tâches confiées.",
-      "volumeTravail": "Le volume de travail est acceptable."
-    },
-    "questions": {
-      "milieuPrivilegie": "Ce milieu est à privilégier pour le",
-      "nombreStagiaires": "Ce milieu est ouvert à accueillir",
-      "memeStagiaire": "Ce milieu désire accueillir le même stagiaire pour un prochain stage",
-      "quartsVariables": "Ce milieu offre des quarts de travail variables"
-    },
-    "options": {
-      "PREMIER_STAGE": "Premier stage",
-      "DEUXIEME_STAGE": "Deuxième stage",
-      "UN": "Un stagiaire",
-      "DEUX": "Deux stagiaires",
-      "TROIS": "Trois stagiaires",
-      "PLUS_DE_TROIS": "Plus de trois",
-      "OUI": "Oui",
-      "NON": "Non"
-    },
-    "disagree_hint": "* Tout désaccord doit être expliqué dans la section Commentaires.",
-    "required": "Veuillez remplir tous les champs obligatoires.",
-    "confirm_description": "Une fois soumise, l'évaluation sera enregistrée et ne pourra plus être modifiée.",
-    "submit": "Soumettre l'évaluation",
-    "view": "Voir l'évaluation",
-    "close": "Fermer",
-    "success": "L'évaluation a été soumise avec succès.",
-    "submitted_on": "Évaluation soumise le {{date}}."
-  },
-
   "rapport": {
     "title": "Rapports",
     "description": "Générez et consultez les rapports sur les offres, les étudiants, les candidatures et les entrevues.",
@@ -1250,13 +1175,12 @@
       "download": "Télécharger PDF",
       "download_short": "PDF"
     },
-    "results": "{{count}} résultat",
+    "results": "{{count}} résultat(s)",
     "loading": "Chargement...",
     "unavailable": "Indisponible",
     "pdf_loading": "Préparation du PDF...",
     "pdf_success": "PDF téléchargé avec succès.",
     "pdf_error": "Impossible de télécharger le PDF.",
-
     "items": {
       "etudiants-inscrits": {
         "title": "Étudiants inscrits",
@@ -1303,7 +1227,6 @@
         "description": "Liste des entrevues dont la réponse est attendue."
       }
     },
-
     "consultation": {
       "back": "Retour aux rapports",
       "subtitle": "Consultation des données du rapport",
@@ -1346,5 +1269,84 @@
         "minutes": "min"
       }
     }
+  },
+  "evaluation_milieu": {
+    "title": "Évaluation du milieu de stage",
+    "success": "L’évaluation du milieu de stage a été soumise avec succès.",
+    "close": "Fermer",
+    "add_shift": "Ajouter une disponibilité",
+    "remove_shift": "Retirer la disponibilité {{numero}}",
+    "sections": {
+      "internship_info": "Identification de l’entreprise et du stage",
+      "supervisor": "Superviseur du stage",
+      "evaluation": "Évaluation",
+      "comments": "Commentaires",
+      "observations": "Observations générales"
+    },
+    "fields": {
+      "nomEntreprise": "Nom de l’entreprise",
+      "personneContact": "Personne contact",
+      "telephone": "Téléphone",
+      "ville": "Ville",
+      "nomStagiaire": "Nom du stagiaire",
+      "salaireHoraire": "Salaire horaire",
+      "dateDebut": "Date de début",
+      "dateFin": "Date de fin",
+      "heuresMois1": "Heures/semaine – premier mois",
+      "heuresMois2": "Heures/semaine – deuxième mois",
+      "heuresMois3": "Heures/semaine – troisième mois",
+      "commentaires": "Commentaires",
+      "de": "De",
+      "a": "À"
+    },
+    "supervisor": {
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "fonction": "Fonction",
+      "phone": "Téléphone"
+    },
+    "criteres": {
+      "tachesConformes": "Les tâches confiées au stagiaire sont conformes aux tâches annoncées dans l’entente de stage.",
+      "mesuresAccueil": "Des mesures d’accueil facilitent l’intégration du nouveau stagiaire.",
+      "tempsEncadrement": "Le temps réel consacré à l’encadrement du stagiaire est suffisant.",
+      "hygieneSecurite": "L’environnement de travail respecte les normes d’hygiène et de sécurité au travail.",
+      "climatTravail": "Le climat de travail est agréable.",
+      "salaireInteressant": "Le salaire offert est intéressant pour le stagiaire.",
+      "communicationSuperviseur": "La communication avec le superviseur de stage facilite le déroulement du stage.",
+      "equipementAdequat": "L’équipement fourni est adéquat pour réaliser les tâches confiées.",
+      "volumeTravail": "Le volume de travail est acceptable."
+    },
+    "levels": {
+      "TOTALEMENT_EN_DESACCORD": "Totalement en désaccord",
+      "PLUTOT_EN_DESACCORD": "Plutôt en désaccord",
+      "PLUTOT_EN_ACCORD": "Plutôt en accord",
+      "TOTALEMENT_EN_ACCORD": "Totalement en accord",
+      "IMPOSSIBLE_DE_SE_PRONONCER": "Impossible de se prononcer"
+    },
+    "questions": {
+      "milieuPrivilegie": "Ce milieu est à privilégier pour le",
+      "nombreStagiaires": "Ce milieu est ouvert à accueillir",
+      "memeStagiaire": "Ce milieu désire accueillir le même stagiaire pour un prochain stage",
+      "quartsVariables": "Ce milieu offre des quarts de travail variables"
+    },
+    "options": {
+      "PREMIER_STAGE": "Premier stage",
+      "DEUXIEME_STAGE": "Deuxième stage",
+      "UN": "Un stagiaire",
+      "DEUX": "Deux stagiaires",
+      "TROIS": "Trois stagiaires",
+      "PLUS_DE_TROIS": "Plus de trois",
+      "OUI": "Oui",
+      "NON": "Non"
+    },
+    "errors": {
+      "heures_max": "Entre 0 et {{max}} heures par semaine.",
+      "debut_quart": "Indiquez l’heure de début.",
+      "fin_quart": "Indiquez l’heure de fin du quart."
+    },
+    "disagree_hint": "Des commentaires sont obligatoires si vous êtes en désaccord avec au moins un énoncé.",
+    "required": "Veuillez remplir tous les champs obligatoires et répondre à toutes les questions.",
+    "confirm_description": "Une fois soumise, l’évaluation sera enregistrée et ne pourra plus être modifiée.",
+    "submit": "Soumettre l’évaluation"
   }
 }

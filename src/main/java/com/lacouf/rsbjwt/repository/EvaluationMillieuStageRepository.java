@@ -7,4 +7,5 @@ import java.util.Optional;
 
 public interface EvaluationMillieuStageRepository extends JpaRepository<EvaluationMillieuStage, Long> {
     Optional<EvaluationMillieuStage> findEvaluationMillieuStageByCandidature_Id(Long candidatureId);
+    boolean existsByCandidature_Id(Long candidatureId);
 }

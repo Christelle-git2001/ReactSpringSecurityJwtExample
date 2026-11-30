@@ -59,7 +59,7 @@ function App() {
             <Drawer id="my-drawer-5" content={drawerContent} />
             <Toaster />
 
-            {user?.isLoggedIn && location.pathname !== "/login" && (() => {
+            {user?.isLoggedIn && location.pathname !== "/login" && location.pathname !== "/inscription" && (() => {
                 const roleName = user.role?.name || "GESTIONNAIRE";
 
                 const roleKey = roleName.toLowerCase();

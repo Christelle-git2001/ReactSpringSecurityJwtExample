@@ -20,6 +20,7 @@ function GroupeCriteresEvaluation({ groupe, valeurs, erreurs, options, disabled,
                                 {libelle} <Etoile />
                             </p>
                             <ChoixEvaluation
+                                colonnes={options.length}
                                 name={`${groupe.dto}.${critere}`}
                                 legende={libelle}
                                 options={options}
