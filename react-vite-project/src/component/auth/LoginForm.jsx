@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import fetcher from "../../utils/fetcher";
-import LanguageSwitch from "../../locales/LanguageSwitch.jsx";
 import "../../css/AddEtudiant.css";
 import "../../css/InscriptionHome.css";
 import "../../css/Login.css";
@@ -208,12 +207,6 @@ const LoginForm = ({ user, setError }) => {
     return (
         <>
                 <div className="inscription-wrapper">
-
-                    {/* Langue */}
-                    <div className="fixed top-4 right-4 z-50">
-                        <LanguageSwitch />
-                    </div>
-
                     {/* Arrière-plan */}
                     <div className="inscription-background">
                         <div className="circleDesign circleDesign-top-right" />

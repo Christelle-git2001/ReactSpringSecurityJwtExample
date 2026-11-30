@@ -59,12 +59,19 @@ function GestionEntrevue() {
                 const candidatures = candidaturesData || [];
                 setCandidaturesList(candidatures.filter(c => c.statut === "RETENUE_POUR_ENTREVUE"));
 
-                const formattedEntrevues = (entrevuesData || []).map((dto) => {
-                    const candidatureAssociee = candidatures.find(
-                        (c) => String(c.id) === String(dto.candidatureId)
-                    );
-                    return mapEntrevueDtoToUi(dto, candidatureAssociee);
-                });
+                const maintenant = Date.now();
+                const formattedEntrevues = (entrevuesData || [])
+                    .filter((dto) => {
+                        if (!["A_CONFIRMER", "CONFIRMEE"].includes(dto.statut)) return false;
+                        const dateEntrevue = new Date(dto.dateHeureEntrevue).getTime();
+                        return !Number.isNaN(dateEntrevue) && dateEntrevue >= maintenant;
+                    })
+                    .map((dto) => {
+                        const candidatureAssociee = candidatures.find(
+                            (c) => String(c.id) === String(dto.candidatureId)
+                        );
+                        return mapEntrevueDtoToUi(dto, candidatureAssociee);
+                    });
 
                 setEntrevuesList(formattedEntrevues);
             })

@@ -465,12 +465,18 @@ function NextAction({
         }
     };
 
-    if (actionsBloquees || actionsCandidatureDesactivees(candidature)
-        || (role === Role.EMPLOYEUR && statutCandidatureEmployeur(candidature) === "OFFRE_DECLINEE")) {
+    if (role === Role.EMPLOYEUR && statutCandidatureEmployeur(candidature) === "OFFRE_DECLINEE") {
         return <div className="space-y-3 rounded-xl border border-slate-300 bg-slate-50 p-4">
             <ActionsDesactivees role={role} messageKey={erreurBlocage} />
             <div className="flex justify-end"><Button variant="secondary" size="small"
                                                       onClick={() => navigate(retourPath || "/employeur")}>{t("actions.back")}</Button></div>
+        </div>;
+    }
+    if (actionsBloquees || actionsCandidatureDesactivees(candidature)) {
+        return <div className="flex justify-end">
+            <Button variant="secondary" size="small" onClick={() => navigate(retourPath || "/employeur")}>
+                {t("actions.back")}
+            </Button>
         </div>;
     }
 

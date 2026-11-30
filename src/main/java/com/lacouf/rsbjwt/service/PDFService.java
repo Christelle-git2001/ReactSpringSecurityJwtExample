@@ -1,5 +1,10 @@
 package com.lacouf.rsbjwt.service;
 
+import com.lacouf.rsbjwt.exception.evaluation.EvaluationMilieuStageIntrouvableException;
+import com.lacouf.rsbjwt.model.Enum.StatutCandidature;
+import com.lacouf.rsbjwt.service.dto.candidature.CandidatureDTO;
+import com.lacouf.rsbjwt.service.dto.cv.CvEtudiantDTO;
+import com.lacouf.rsbjwt.service.dto.entrevue.EntrevueDTO;
 import com.lacouf.rsbjwt.service.dto.offre.CreationOffreDeStageDTO;
 import com.itextpdf.kernel.colors.ColorConstants;
 import com.itextpdf.kernel.pdf.PdfDocument;
@@ -18,6 +23,8 @@ import com.lacouf.rsbjwt.model.*;
 import com.lacouf.rsbjwt.model.Enum.ChoixAccueil;
 import com.lacouf.rsbjwt.model.Evaluation.*;
 import com.lacouf.rsbjwt.repository.*;
+import com.lacouf.rsbjwt.service.dto.offre.OffreDeStageDTO;
+import com.lacouf.rsbjwt.service.dto.utilisateur.EtudiantDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +40,9 @@ import java.text.MessageFormat;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.*;
+import java.util.function.Function;
+import com.itextpdf.kernel.geom.PageSize;
+import com.lacouf.rsbjwt.model.Enum.StatutEtudiant;
 
 @Service
 @Transactional(readOnly = true)
@@ -40,13 +50,13 @@ public class PDFService {
     private final String FRANCAIS = "fr";
     private final ContratRepository contratRepository;
     private final int NB_COLUMN_EVALUATION = 5;
-    private final CandidatureRepository candidatureRepository;
     private final EvaluationStagiaireRepository evaluationStagiaireRepository;
+    private final EvaluationMillieuStageRepository evaluationMillieuStageRepository;
 
-    public PDFService(ContratRepository contratRepository, CandidatureRepository candidatureRepository, EvaluationStagiaireRepository evaluationStagiaireRepository) {
+    public PDFService(ContratRepository contratRepository, EvaluationStagiaireRepository evaluationStagiaireRepository, EvaluationMillieuStageRepository evaluationMillieuStageRepository) {
         this.contratRepository = contratRepository;
-        this.candidatureRepository = candidatureRepository;
         this.evaluationStagiaireRepository = evaluationStagiaireRepository;
+        this.evaluationMillieuStageRepository = evaluationMillieuStageRepository;
     }
 
     private Paragraph addTitre(String cleDeTraduction, int fontSize, ResourceBundle messages) {
@@ -117,8 +127,8 @@ public class PDFService {
         Employeur employeur = offre.getEmployeur();
         Gestionnaire gestionnaire = contrat.getGestionnaire();
 
-        Locale locale = new Locale(langue != null ? langue : FRANCAIS);
-        ResourceBundle messages = ResourceBundle.getBundle("i18n.messages", locale);
+        ResourceBundle messages = getMessages(langue);
+
 
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
@@ -195,7 +205,7 @@ public class PDFService {
             ajouterBlocSignature(
                     elements,
                     "signature.etudiant",
-                    etudiant.getFirstName() + " " + etudiant.getLastName(),
+                    formatName(etudiant.getFirstName(),etudiant.getLastName()),
                     contrat.getDateSignatureEtudiant(),
                     messages
             );
@@ -203,7 +213,7 @@ public class PDFService {
             ajouterBlocSignature(
                     elements,
                     "signature.employeur",
-                    employeur.getFirstName() + " " + employeur.getLastName(),
+                    formatName(employeur.getFirstName(), employeur.getLastName()),
                     contrat.getDateSignatureEmployeur(),
                     messages
             );
@@ -211,7 +221,7 @@ public class PDFService {
             ajouterBlocSignature(
                     elements,
                     "signature.gestionnaire",
-                    gestionnaire.getFirstName() + " " + gestionnaire.getLastName(),
+                    formatName(gestionnaire.getFirstName(), gestionnaire.getLastName()),
                     contrat.getDateSignatureGestionnaire(),
                     messages
             );
@@ -234,7 +244,7 @@ public class PDFService {
              PdfDocument pdf = new PdfDocument(writer);
              Document document = new Document(pdf)) {
 
-            document.add(new Paragraph(etudiant.getFirstName() + " " + etudiant.getLastName())
+            document.add(new Paragraph(formatName(etudiant.getFirstName(),etudiant.getLastName()))
                     .setFontSize(18).setBold().setTextAlignment(TextAlignment.CENTER));
             document.add(new Paragraph("Montréal, QC | " + etudiant.getPhoneNumber() + " | " + etudiant.getEmail())
                     .setFontSize(10).setTextAlignment(TextAlignment.CENTER).setMarginBottom(15));
@@ -323,8 +333,8 @@ public class PDFService {
 
 
 
-        Locale locale = new Locale(langue != null ? langue : FRANCAIS);
-        ResourceBundle messages = ResourceBundle.getBundle("i18n.messages", locale);
+        ResourceBundle messages = getMessages(langue);
+
 
 
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -397,7 +407,7 @@ public class PDFService {
             document.add(new Paragraph(messages.getString("evaluation.N/A_meaning")).setBold());
             document.add(addEvaluationBoxGlobale("appreciation_globale.titre", String.valueOf(appreciationGlobal.getAttenteEmployeurScore()), appreciationGlobal.getDescriptionAppreciation(), appreciationGlobal.getDiscussionAvecStagiaire(), messages).setMarginBottom(15f));
             document.add(addHeuresEncadrementBox(String.valueOf(appreciationGlobal.getSupervisionTime()), messages).setMarginBottom(15f));
-            document.add(addSectionFinaleBox(appreciationGlobal.getRenewExperience(), appreciationGlobal.getExperienceSuffisante(), superviseurInfo.getFirstName() + " " + superviseurInfo.getLastName(), superviseurInfo.getFonction(),evaluationStagiaire.getDateSignature() , messages).setMarginBottom(15f));
+            document.add(addSectionFinaleBox(appreciationGlobal.getRenewExperience(), appreciationGlobal.getExperienceSuffisante(), formatName(superviseurInfo.getFirstName(), superviseurInfo.getLastName()), superviseurInfo.getFonction(), LocalDateTime.now(), messages).setMarginBottom(15f));
             document.add(addReturnFormBox(professeur, messages));
             document.add(addFooterInstitutionnel(messages));
         }
@@ -418,7 +428,7 @@ public class PDFService {
 
     private LinkedHashMap<String, String> buildInformationMap(Etudiant etudiant, Employeur employeur, SuperviseurInfo superviseur) {
         LinkedHashMap<String, String> map = new LinkedHashMap<>();
-        map.put("etudiant_nom", etudiant.getFirstName() + " " + etudiant.getLastName());
+        map.put("etudiant_nom", formatName(etudiant.getFirstName(), etudiant.getLastName()));
         map.put("etudiant_programme", etudiant.getDepartment().getLabel());
         map.put("entreprise_nom", employeur.getBusinessName());
         map.put("superviseur_nom", superviseur.getFirstName() + " " + superviseur.getLastName());
@@ -427,7 +437,83 @@ public class PDFService {
         return map;
     }
 
+    public Resource createEvaluationMilieuStage(String langue, Long candidatureId) throws IOException, EvaluationMilieuStageIntrouvableException {
+        EvaluationMillieuStage evaluation = evaluationMillieuStageRepository
+                .findEvaluationMillieuStageByCandidature_Id(candidatureId)
+                .orElseThrow(EvaluationMilieuStageIntrouvableException::new);
 
+        Candidature candidature = evaluation.getCandidature();
+        Etudiant etudiant = candidature.getEtudiant();
+        OffreDeStage offre = candidature.getOffreDeStage();
+        Employeur employeur = offre.getEmployeur();
+        SuperviseurInfo superviseur = evaluation.getSuperviseurInfo();
+        MilieuStageScores scores = evaluation.getMillieuStageScores();
+        ObservationGeneral obs = evaluation.getObservationGeneral();
+
+        ResourceBundle messages = getMessages(langue);
+
+        String commentaireGlobal = scores != null ? scores.getCommentaire() : "";
+
+        LinkedHashMap<String, String> criteriaBloc1 = mapToCriteriaMap(
+                "milieu_stage.critere",
+                getScore(scores, MilieuStageScores::getTacheConformeScore),
+                getScore(scores, MilieuStageScores::getIntegrationScore),
+                getScore(scores, MilieuStageScores::getTempsSupervisionSuffisantScore),
+                getScore(scores, MilieuStageScores::getEnvironmentScore),
+                getScore(scores, MilieuStageScores::getClimatScore),
+                getScore(scores, MilieuStageScores::getTransportScore),
+                getScore(scores, MilieuStageScores::getSalaireSuffisentScore),
+                getScore(scores, MilieuStageScores::getCommunicationScore),
+                getScore(scores, MilieuStageScores::getEquipementScore),
+                getScore(scores, MilieuStageScores::getVolumeTravailScore)
+        );
+
+        String salaireFormate = (offre != null && offre.getSalary() != null)
+                ? offre.getSalary() + " $/" + messages.getString("milieu_stage.heure")
+                : "N/A";
+
+        String nomSuperviseur = superviseur != null
+                ? formatName(superviseur.getFirstName(), superviseur.getLastName())
+                : "";
+        String fonctionSuperviseur = superviseur != null ? superviseur.getFonction() : "";
+
+        return genererPdf(document -> {
+            int sectionNumber = 1;
+
+            document.add(addDoubleTextTable("application.titre", "employeur_evaluation.ATE", messages).setMarginBottom(10));
+            document.add(addTitre("milieu_stage.titre", 18, messages).setMarginBottom(15));
+
+            document.add(addSectionTitle("milieu_stage.section_entreprise", messages));
+            document.add(addInformationBox(buildEntrepriseMilieuMap(employeur, superviseur), messages).setMarginBottom(10));
+
+            document.add(addSectionTitle("milieu_stage.section_stagiaire", messages));
+            document.add(addInformationBox(buildStagiaireMilieuMap(etudiant, offre, obs), messages).setMarginBottom(15));
+
+            document.add(addEvaluationBoxFiveChecks(
+                    sectionNumber++,
+                    "milieu_stage.section_evaluation",
+                    "milieu_stage.sous_titre_bloc_1",
+                    criteriaBloc1,
+                    commentaireGlobal,
+                    messages,
+                    salaireFormate
+            ).setMarginBottom(10f));
+
+            document.add(addHeuresEncadrementMensuellesBox(scores, messages).setMarginBottom(15f));
+
+            document.add(new AreaBreak(AreaBreakType.NEXT_PAGE));
+            document.add(addSectionTitle("milieu_stage.section_observations", messages));
+            document.add(addObservationsGeneralesBox(obs, nomSuperviseur, fonctionSuperviseur, LocalDateTime.now(), messages).setMarginBottom(10));
+
+            document.add(addSignatureSection(nomSuperviseur, fonctionSuperviseur, LocalDateTime.now(), messages));
+
+            document.add(addFooterInstitutionnel(messages));
+        });
+    }
+
+    private Long getScore(MilieuStageScores scores, Function<MilieuStageScores, Long> getter) {
+        return scores != null ? getter.apply(scores) : null;
+    }
 
     private Table addDoubleTextTable(String cleDeTraductionText1, String cleDeTraductionText2, ResourceBundle messages){
         Table table = new Table(UnitValue.createPercentArray(new float[]{50, 50}));
@@ -471,7 +557,7 @@ public class PDFService {
         return table;
     }
 
-    private Table addEvaluationBoxFiveChecks(Integer sectionNumber, String titleKey, String subtitleKey, Map<String,String> evaluationCriteriaKey, String commentaire, ResourceBundle messages){
+    private Table addEvaluationBoxFiveChecks(Integer sectionNumber, String titleKey, String subtitleKey, Map<String,String> evaluationCriteriaKey, String commentaire, ResourceBundle messages,Object... args){
         Table table = new Table(1)
                 .setBorder(new SolidBorder(1))
                 .setWidth(UnitValue.createPercentValue(100))
@@ -499,12 +585,17 @@ public class PDFService {
             cellSubTitle.setBorderBottom(new SolidBorder(1));
             table.addCell(cellSubTitle);
         }
-        table.addCell(createCellSansBordure(new Paragraph()).add(addSousTableEvaluationBox(evaluationCriteriaKey, commentaire, messages)));
+        table.addCell(createCellSansBordure(new Paragraph()).add(addSousTableEvaluationBox(evaluationCriteriaKey, commentaire, messages,args)));
 
         return table;
     }
 
-    private Table addSousTableEvaluationBox(Map<String, String> evaluationCriteriaKey, String commentaire, ResourceBundle messages) {
+    private Table addSousTableEvaluationBox(
+            Map<String, String> evaluationCriteriaKey,
+            String commentaire,
+            ResourceBundle messages,
+            Object... args) {
+
         float[] columnWidths = {40f, 12f, 12f, 12f, 12f, 12f};
         Table gridTable = new Table(UnitValue.createPercentArray(columnWidths))
                 .setWidth(UnitValue.createPercentValue(100));
@@ -528,7 +619,12 @@ public class PDFService {
             String key = entry.getKey();
             String value = entry.getValue();
 
-            gridTable.addCell(createCellSansBordure(new Paragraph(letter + ") " + messages.getString(key))));
+            String critereTexte = messages.getString(key);
+            if ("milieu_stage.critere_g".equals(key) && args != null && args.length > 0) {
+                critereTexte = MessageFormat.format(critereTexte, args);
+            }
+
+            gridTable.addCell(createCellSansBordure(new Paragraph(letter + ") " + critereTexte)));
             letter++;
 
             for (int i = 0; i < NB_COLUMN_EVALUATION; i++) {
@@ -538,9 +634,7 @@ public class PDFService {
             }
         }
 
-
-        gridTable.addCell(createCommentaryLine(commentaire,"evaluation.commentaire",messages));
-
+        gridTable.addCell(createCommentaryLine(commentaire, "evaluation.commentaire", messages));
 
         return gridTable;
     }
@@ -730,9 +824,7 @@ public class PDFService {
 
         String nomComplet = "";
         if (professeur != null) {
-            String prenom = professeur.getFirstName() != null ? professeur.getFirstName() : "";
-            String nom = professeur.getLastName() != null ? professeur.getLastName() : "";
-            nomComplet = (prenom + " " + nom).trim();
+           nomComplet = formatName(professeur.getFirstName(), professeur.getLastName());
         }
         String email = (professeur != null && professeur.getEmail() != null) ? professeur.getEmail() : "";
 
@@ -814,10 +906,1100 @@ public class PDFService {
         ligneSupplementaire.addTabStops(new TabStop(480f, TabAlignment.RIGHT, new SolidLine(1f)));
         ligneSupplementaire.add(new Tab());
 
-        return new Cell()
+        return new Cell(1, 6)
                 .setBorder(Border.NO_BORDER)
                 .add(paragraphCommentaireTitle)
                 .add(paragraphCommentaire)
                 .add(ligneSupplementaire);
+    }
+
+    private LinkedHashMap<String, String> buildEntrepriseMilieuMap(Employeur employeur, SuperviseurInfo superviseur) {
+        LinkedHashMap<String, String> map = new LinkedHashMap<>();
+        map.put("entreprise_nom", employeur != null && employeur.getBusinessName() != null ? employeur.getBusinessName() : "");
+        String contact = superviseur != null
+                ? formatName(superviseur.getFirstName(), superviseur.getLastName()) : "";
+        map.put("milieu_stage.personne_contact", contact);
+        map.put("milieu_stage.ville", employeur != null && employeur.getTown() != null ? employeur.getTown() : "");
+        map.put("superviseur_telephone", superviseur != null && superviseur.getPhone() != null ? superviseur.getPhone() : "");
+        return map;
+    }
+
+    private LinkedHashMap<String, String> buildStagiaireMilieuMap(Etudiant etudiant, OffreDeStage offre, ObservationGeneral obs) {
+        LinkedHashMap<String, String> map = new LinkedHashMap<>();
+        String nomStagiaire = etudiant != null
+                ? formatName(etudiant.getFirstName(),etudiant.getLastName()):"";
+
+        map.put("etudiant_nom", nomStagiaire);
+
+        String dates = "";
+        if (offre != null && offre.getStartDate() != null && offre.getEndDate() != null) {
+            dates = offre.getStartDate() + " - " + offre.getEndDate();
+        }
+        map.put("milieu_stage.date_stage", dates);
+
+        Long stageNum = obs != null ? obs.getNoStagePrivilegier() : null;
+        String stage1 = (stageNum != null && stageNum == 1L) ? "[ X ]" : "[    ]";
+        String stage2 = (stageNum != null && stageNum == 2L) ? "[ X ]" : "[    ]";
+        map.put("milieu_stage.stage_numero", "1 " + stage1 + "      2 " + stage2);
+        return map;
+    }
+
+
+    private Table addHeuresEncadrementMensuellesBox(MilieuStageScores scores, ResourceBundle messages) {
+        Table table = new Table(1)
+                .setBorder(new SolidBorder(1))
+                .setWidth(UnitValue.createPercentValue(100))
+                .setKeepTogether(true);
+
+        List<Long> heures = (scores != null && scores.getTempsSupervision() != null) ? scores.getTempsSupervision() : List.of();
+        String m1 = heures.size() > 0 && heures.get(0) != null ? String.valueOf(heures.get(0)) : "____";
+        String m2 = heures.size() > 1 && heures.get(1) != null ? String.valueOf(heures.get(1)) : "____";
+        String m3 = heures.size() > 2 && heures.get(2) != null ? String.valueOf(heures.get(2)) : "____";
+
+        Paragraph para = new Paragraph()
+                .add(new Text(messages.getString("milieu_stage.preciser_heures") + "\n").setBold())
+                .add(messages.getString("milieu_stage.mois_1") + " : " + m1 + " h    ")
+                .add(messages.getString("milieu_stage.mois_2") + " : " + m2 + " h    ")
+                .add(messages.getString("milieu_stage.mois_3") + " : " + m3 + " h");
+
+        table.addCell(createCellSansBordure(para));
+        return table;
+    }
+
+    private Table addObservationsGeneralesBox(
+            ObservationGeneral obs,
+            String nomSignataire,
+            String fonctionSignataire,
+            LocalDateTime dateSignature,
+            ResourceBundle messages) {
+
+        Table table = new Table(1)
+                .setBorder(new SolidBorder(1))
+                .setWidth(UnitValue.createPercentValue(100))
+                .setKeepTogether(true);
+
+        Long noStage = obs != null ? obs.getNoStagePrivilegier() : null;
+        String p1 = (noStage != null && noStage == 1L) ? "[ X ]" : "[    ]";
+        String p2 = (noStage != null && noStage == 2L) ? "[ X ]" : "[    ]";
+        table.addCell(createCellSansBordure(new Paragraph()
+                .add(new Text(messages.getString("milieu_stage.privilegier_pour") + " : ").setBold())
+                .add(messages.getString("milieu_stage.premier_stage") + " " + p1 + "     ")
+                .add(messages.getString("milieu_stage.deuxieme_stage") + " " + p2)));
+
+        Long nbStagiaires = obs != null ? obs.getNbStagiaireAccueil() : null;
+        String s1 = (nbStagiaires != null && nbStagiaires == 1L) ? "[ X ]" : "[    ]";
+        String s2 = (nbStagiaires != null && nbStagiaires == 2L) ? "[ X ]" : "[    ]";
+        String s3 = (nbStagiaires != null && nbStagiaires == 3L) ? "[ X ]" : "[    ]";
+        String sPlus = (nbStagiaires != null && nbStagiaires > 3L) ? "[ X ]" : "[    ]";
+        table.addCell(createCellSansBordure(new Paragraph().add(new Text(messages.getString("milieu_stage.ouvert_accueillir") + " : ").setBold())));
+        table.addCell(createCellSansBordure(new Paragraph()
+                .add(messages.getString("milieu_stage.un_stagiaire") + " " + s1 + "   ")
+                .add(messages.getString("milieu_stage.deux_stagiaires") + " " + s2 + "   ")
+                .add(messages.getString("milieu_stage.trois_stagiaires") + " " + s3 + "   ")
+                .add(messages.getString("milieu_stage.plus_de_trois") + " " + sPlus)));
+
+        Boolean memeStagiaire = obs != null ? obs.getEngagerMemeStagiaire() : null;
+        String oui = Boolean.TRUE.equals(memeStagiaire) ? "[ X ]" : "[    ]";
+        String non = Boolean.FALSE.equals(memeStagiaire) ? "[ X ]" : "[    ]";
+        table.addCell(createCellSansBordure(new Paragraph()
+                .add(new Text(messages.getString("milieu_stage.meme_stagiaire") + " : ").setBold())
+                .add(messages.getString("oui").toUpperCase() + " " + oui + "     ")
+                .add(messages.getString("non").toUpperCase() + " " + non)));
+
+        List<QuartTravail> quarts = (obs != null && obs.getQuartsTravail() != null) ? obs.getQuartsTravail() : List.of();
+        boolean hasQuarts = !quarts.isEmpty();
+        table.addCell(createCellSansBordure(new Paragraph()
+                .add(new Text(messages.getString("milieu_stage.quarts_variables") + " : ").setBold())
+                .add(messages.getString("oui").toUpperCase() + " " + (hasQuarts ? "[ X ]" : "[    ]") + "     ")
+                .add(messages.getString("non").toUpperCase() + " " + (!hasQuarts ? "[ X ]" : "[    ]"))));
+
+        for (int i = 0; i < quarts.size(); i++) {
+            String debut = quarts.get(i).getHeureDebut() != null ? quarts.get(i).getHeureDebut() : "________";
+            String fin = quarts.get(i).getHeureFin() != null ? quarts.get(i).getHeureFin() : "________";
+            table.addCell(createCellSansBordure(new Paragraph(
+                    messages.getString("milieu_stage.de") + " " + debut + "   " +
+                            messages.getString("milieu_stage.a") + " " + fin
+            ).setPaddingLeft(20f)));
+        }
+
+        return table;
+    }
+
+    private String formatName(String firstName, String lastName){
+        return firstName.trim() + " " + lastName.trim();
+    }
+
+    private ResourceBundle getMessages(String langue) {
+        Locale locale = new Locale(langue != null ? langue : FRANCAIS);
+        return ResourceBundle.getBundle("i18n.messages", locale);
+    }
+
+    private Resource genererPdf(java.util.function.Consumer<Document> contenuPdf) throws IOException {
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        try (PdfWriter writer = new PdfWriter(outputStream);
+             PdfDocument pdf = new PdfDocument(writer);
+             Document document = new Document(pdf)) {
+
+            contenuPdf.accept(document);
+        }
+        return new ByteArrayResource(outputStream.toByteArray());
+    }
+
+    private ResourceBundle obtenirMessages(String langue) {
+        Locale locale = new Locale(langue != null ? langue : FRANCAIS);
+        return ResourceBundle.getBundle("i18n.messages", locale);
+    }
+
+    private String valeurOuInconnu(Object valeur, ResourceBundle messages) {
+        if (valeur == null) {
+            return messages.getString("rapport.nonRenseigne");
+        }
+
+        String texte = valeur.toString().trim();
+
+        if (texte.isEmpty()) {
+            return messages.getString("rapport.nonRenseigne");
+        }
+
+        return texte;
+    }
+
+    private String formaterDate(Object date) {
+        if (date == null) {
+            return "";
+        }
+
+        return date.toString();
+    }
+
+    private Paragraph creerTitreRapport(
+            String titre,
+            ResourceBundle messages) {
+
+        return new Paragraph(titre)
+                .setFontSize(20)
+                .setBold()
+                .setTextAlignment(TextAlignment.CENTER)
+                .setMarginBottom(15);
+    }
+
+    private void ajouterInformationsRapport(
+            Document document,
+            int nombreResultats,
+            ResourceBundle messages) {
+
+        String dateGeneration = LocalDateTime.now().format(
+                DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+        );
+
+        Table informations = new Table(UnitValue.createPercentArray(new float[]{50, 50}))
+                .setWidth(UnitValue.createPercentValue(100))
+                .setMarginBottom(15);
+
+        informations.addCell(new Cell()
+                .add(new Paragraph(
+                        messages.getString("rapport.nombreResultats")
+                                + " " + nombreResultats
+                ).setBold().setFontSize(10))
+                .setBorder(Border.NO_BORDER)
+                .setPadding(0));
+
+        informations.addCell(new Cell()
+                .add(new Paragraph(
+                        messages.getString("rapport.dateGeneration")
+                                + " " + dateGeneration
+                ).setFontSize(10))
+                .setTextAlignment(TextAlignment.RIGHT)
+                .setBorder(Border.NO_BORDER)
+                .setPadding(0));
+
+        document.add(informations);
+    }
+
+
+    private Table creerTableauRapport(float... largeurColonnes) {
+        Table table = new Table(UnitValue.createPercentArray(largeurColonnes));
+
+        table.setWidth(UnitValue.createPercentValue(100));
+        table.setFixedLayout();
+
+        return table;
+    }
+
+    private Cell creerCelluleEntete(String texte) {
+        return new Cell()
+                .add(new Paragraph(texte)
+                        .setBold()
+                        .setFontSize(9)
+                        .setMargin(0))
+                .setTextAlignment(TextAlignment.LEFT)
+                .setVerticalAlignment(VerticalAlignment.MIDDLE)
+                .setPadding(6)
+                .setBackgroundColor(ColorConstants.LIGHT_GRAY)
+                .setBorder(new SolidBorder(0.7f));
+    }
+
+    private Cell creerCellule(String texte) {
+        return new Cell()
+                .add(new Paragraph(texte != null ? texte : "")
+                        .setFontSize(9)
+                        .setMargin(0))
+                .setVerticalAlignment(VerticalAlignment.MIDDLE)
+                .setPadding(6)
+                .setBorder(new SolidBorder(0.5f));
+    }
+
+    private void ajouterEntetes(
+            Table table,
+            ResourceBundle messages,
+            String... cles) {
+
+        for (String cle : cles) {
+            table.addHeaderCell(
+                    creerCelluleEntete(messages.getString(cle))
+            );
+        }
+    }
+
+    private void ajouterMessageAucunResultat(
+            Document document,
+            ResourceBundle messages) {
+
+        document.add(
+                new Paragraph(messages.getString("rapport.aucunResultat"))
+                        .setTextAlignment(TextAlignment.CENTER)
+                        .setMarginTop(20)
+        );
+    }
+
+    private Resource creerPdf(
+            Document document,
+            ByteArrayOutputStream outputStream) {
+
+        return new ByteArrayResource(outputStream.toByteArray());
+    }
+
+
+
+    public Resource createRapportOffresEnAttentePdf(
+            List<OffreDeStageDTO> offres,
+            String langue) throws IOException {
+
+        ResourceBundle messages = obtenirMessages(langue);
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        try (PdfWriter writer = new PdfWriter(outputStream);
+             PdfDocument pdf = new PdfDocument(writer);
+             Document document = new Document(pdf, PageSize.A4.rotate())) {
+
+            document.setMargins(35, 30, 35, 30);
+
+            document.add(creerTitreRapport(
+                    messages.getString("rapport.offres.enAttente.titre"),
+                    messages
+            ));
+
+            ajouterInformationsRapport(document, offres.size(), messages);
+
+            if (offres.isEmpty()) {
+                ajouterMessageAucunResultat(document, messages);
+            } else {
+
+                Table table = creerTableauRapport(30, 15, 15, 20, 20);
+
+                ajouterEntetes(
+                        table,
+                        messages,
+                        "rapport.offre.titre",
+                        "rapport.offre.domaine",
+                        "rapport.offre.salaire",
+                        "rapport.offre.dates",
+                        "rapport.offre.type"
+                );
+
+                for (OffreDeStageDTO offre : offres) {
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(offre.title(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(offre.domain(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            offre.salary() != null
+                                    ? offre.salary() + " $/h"
+                                    : messages.getString("rapport.nonRenseigne")
+                    ));
+
+                    String dates =
+                            formaterDate(offre.startDate())
+                                    + " - "
+                                    + formaterDate(offre.endDate());
+
+                    table.addCell(creerCellule(dates));
+
+                    table.addCell(creerCellule(
+                            Boolean.TRUE.equals(offre.isTarget())
+                                    ? messages.getString("rapport.offre.ciblee")
+                                    : messages.getString("rapport.offre.generale")
+                    ));
+                }
+
+                document.add(table);
+            }
+        }
+
+        return new ByteArrayResource(outputStream.toByteArray());
+    }
+
+
+    public Resource createRapportOffresApprouveesPdf(
+            List<OffreDeStageDTO> offres,
+            String langue) throws IOException {
+
+        ResourceBundle messages = obtenirMessages(langue);
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        try (PdfWriter writer = new PdfWriter(outputStream);
+             PdfDocument pdf = new PdfDocument(writer);
+             Document document = new Document(pdf, PageSize.A4.rotate())) {
+
+            document.setMargins(35, 30, 35, 30);
+
+            document.add(creerTitreRapport(
+                    messages.getString("rapport.offres.approuvees.titre"),
+                    messages
+            ));
+
+            ajouterInformationsRapport(document, offres.size(), messages);
+
+            if (offres.isEmpty()) {
+                ajouterMessageAucunResultat(document, messages);
+            } else {
+
+                Table table = creerTableauRapport(30, 15, 15, 20, 20);
+
+                ajouterEntetes(
+                        table,
+                        messages,
+                        "rapport.offre.titre",
+                        "rapport.offre.domaine",
+                        "rapport.offre.salaire",
+                        "rapport.offre.dates",
+                        "rapport.offre.type"
+                );
+
+                for (OffreDeStageDTO offre : offres) {
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(offre.title(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(offre.domain(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            offre.salary() != null
+                                    ? offre.salary() + " $/h"
+                                    : messages.getString("rapport.nonRenseigne")
+                    ));
+
+                    String dates =
+                            formaterDate(offre.startDate())
+                                    + " - "
+                                    + formaterDate(offre.endDate());
+
+                    table.addCell(creerCellule(dates));
+
+                    table.addCell(creerCellule(
+                            Boolean.TRUE.equals(offre.isTarget())
+                                    ? messages.getString("rapport.offre.ciblee")
+                                    : messages.getString("rapport.offre.generale")
+                    ));
+                }
+
+                document.add(table);
+            }
+        }
+
+        return new ByteArrayResource(outputStream.toByteArray());
+    }
+
+
+    public Resource createRapportEtudiantsInscritsPdf(
+            List<EtudiantDTO> etudiants,
+            String langue) throws IOException {
+
+        ResourceBundle messages = obtenirMessages(langue);
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        try (PdfWriter writer = new PdfWriter(outputStream);
+             PdfDocument pdf = new PdfDocument(writer);
+             Document document = new Document(pdf, PageSize.A4.rotate())) {
+
+            document.setMargins(35, 30, 35, 30);
+
+            document.add(creerTitreRapport(
+                    messages.getString("rapport.etudiants.inscrits.titre"),
+                    messages
+            ));
+
+            ajouterInformationsRapport(document, etudiants.size(), messages);
+
+            if (etudiants.isEmpty()) {
+                ajouterMessageAucunResultat(document, messages);
+            } else {
+
+                Table table = creerTableauRapport(15, 15, 20, 25, 15, 10);
+
+                ajouterEntetes(
+                        table,
+                        messages,
+                        "rapport.etudiant.prenom",
+                        "rapport.etudiant.nom",
+                        "rapport.etudiant.matricule",
+                        "rapport.etudiant.email",
+                        "rapport.etudiant.telephone",
+                        "rapport.etudiant.statut"
+                );
+
+                for (EtudiantDTO etudiant : etudiants) {
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.firstName(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.lastName(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.matricule(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.email(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.phoneNumber(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            traduireStatutEtudiant(etudiant.statut(), messages)
+                    ));
+                }
+
+                document.add(table);
+            }
+        }
+
+        return new ByteArrayResource(outputStream.toByteArray());
+    }
+
+
+    public Resource createRapportEtudiantsSansCvPdf(
+            List<EtudiantDTO> etudiants,
+            String langue) throws IOException {
+
+        ResourceBundle messages = obtenirMessages(langue);
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        try (PdfWriter writer = new PdfWriter(outputStream);
+             PdfDocument pdf = new PdfDocument(writer);
+             Document document = new Document(pdf, PageSize.A4.rotate())) {
+
+            document.setMargins(35, 30, 35, 30);
+
+            document.add(creerTitreRapport(
+                    messages.getString("rapport.etudiants.sansCv.titre"),
+                    messages
+            ));
+
+            ajouterInformationsRapport(document, etudiants.size(), messages);
+
+            if (etudiants.isEmpty()) {
+                ajouterMessageAucunResultat(document, messages);
+            } else {
+
+                Table table = creerTableauRapport(20, 20, 15, 30, 15);
+
+                ajouterEntetes(
+                        table,
+                        messages,
+                        "rapport.etudiant.prenom",
+                        "rapport.etudiant.nom",
+                        "rapport.etudiant.matricule",
+                        "rapport.etudiant.email",
+                        "rapport.etudiant.telephone"
+                );
+
+                for (EtudiantDTO etudiant : etudiants) {
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.firstName(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.lastName(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.matricule(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.email(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.phoneNumber(), messages)
+                    ));
+                }
+
+                document.add(table);
+            }
+        }
+
+        return new ByteArrayResource(outputStream.toByteArray());
+    }
+
+
+    public Resource createRapportCvEnAttentePdf(
+            List<CvEtudiantDTO> cvs,
+            String langue) throws IOException {
+
+        ResourceBundle messages = obtenirMessages(langue);
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        try (PdfWriter writer = new PdfWriter(outputStream);
+             PdfDocument pdf = new PdfDocument(writer);
+             Document document = new Document(pdf, PageSize.A4.rotate())) {
+
+            document.setMargins(35, 30, 35, 30);
+
+            document.add(creerTitreRapport(
+                    messages.getString("rapport.cv.enAttente.titre"),
+                    messages
+            ));
+
+            ajouterInformationsRapport(document, cvs.size(), messages);
+
+            if (cvs.isEmpty()) {
+                ajouterMessageAucunResultat(document, messages);
+            } else {
+
+                Table table = creerTableauRapport(15, 15, 20, 25, 15, 10);
+
+                ajouterEntetes(
+                        table,
+                        messages,
+                        "rapport.etudiant.prenom",
+                        "rapport.etudiant.nom",
+                        "rapport.etudiant.matricule",
+                        "rapport.cv.fichier",
+                        "rapport.cv.dateUpload",
+                        "rapport.cv.statut"
+                );
+
+                for (CvEtudiantDTO cv : cvs) {
+
+                    EtudiantDTO etudiant = cv.etudiant();
+
+                    table.addCell(creerCellule(
+                            etudiant != null
+                                    ? valeurOuInconnu(etudiant.firstName(), messages)
+                                    : messages.getString("rapport.nonRenseigne")
+                    ));
+
+                    table.addCell(creerCellule(
+                            etudiant != null
+                                    ? valeurOuInconnu(etudiant.lastName(), messages)
+                                    : messages.getString("rapport.nonRenseigne")
+                    ));
+
+                    table.addCell(creerCellule(
+                            etudiant != null
+                                    ? valeurOuInconnu(etudiant.matricule(), messages)
+                                    : messages.getString("rapport.nonRenseigne")
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(cv.fileName(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            formaterDate(cv.uploadDate())
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(cv.statut(), messages)
+                    ));
+                }
+
+                document.add(table);
+            }
+        }
+
+        return new ByteArrayResource(outputStream.toByteArray());
+    }
+
+    public Resource createRapportEtudiantsSansEntrevuePdf(
+            List<EtudiantDTO> etudiants,
+            String langue) throws IOException {
+
+        ResourceBundle messages = obtenirMessages(langue);
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        try (PdfWriter writer = new PdfWriter(outputStream);
+             PdfDocument pdf = new PdfDocument(writer);
+             Document document = new Document(pdf, PageSize.A4.rotate())) {
+
+            document.setMargins(35, 30, 35, 30);
+
+            document.add(creerTitreRapport(
+                    messages.getString("rapport.etudiants.sansEntrevue.titre"),
+                    messages
+            ));
+
+            ajouterInformationsRapport(document, etudiants.size(), messages);
+
+            if (etudiants.isEmpty()) {
+                ajouterMessageAucunResultat(document, messages);
+            } else {
+
+                Table table = creerTableauRapport(20, 20, 15, 30, 15);
+
+                ajouterEntetes(
+                        table,
+                        messages,
+                        "rapport.etudiant.prenom",
+                        "rapport.etudiant.nom",
+                        "rapport.etudiant.matricule",
+                        "rapport.etudiant.email",
+                        "rapport.etudiant.telephone"
+                );
+
+                for (EtudiantDTO etudiant : etudiants) {
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.firstName(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.lastName(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.matricule(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.email(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.phoneNumber(), messages)
+                    ));
+                }
+
+                document.add(table);
+            }
+        }
+
+        return new ByteArrayResource(outputStream.toByteArray());
+    }
+
+
+    public Resource createRapportEtudiantsAyantTrouveStagePdf(
+            List<EtudiantDTO> etudiants,
+            String langue) throws IOException {
+
+        ResourceBundle messages = obtenirMessages(langue);
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        try (PdfWriter writer = new PdfWriter(outputStream);
+             PdfDocument pdf = new PdfDocument(writer);
+             Document document = new Document(pdf, PageSize.A4.rotate())) {
+
+            document.setMargins(35, 30, 35, 30);
+
+            document.add(creerTitreRapport(
+                    messages.getString("rapport.etudiants.stageTrouve.titre"),
+                    messages
+            ));
+
+            ajouterInformationsRapport(document, etudiants.size(), messages);
+
+            if (etudiants.isEmpty()) {
+                ajouterMessageAucunResultat(document, messages);
+            } else {
+
+                Table table = creerTableauRapport(20, 20, 15, 30, 15);
+
+                ajouterEntetes(
+                        table,
+                        messages,
+                        "rapport.etudiant.prenom",
+                        "rapport.etudiant.nom",
+                        "rapport.etudiant.matricule",
+                        "rapport.etudiant.email",
+                        "rapport.etudiant.telephone"
+                );
+
+                for (EtudiantDTO etudiant : etudiants) {
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.firstName(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.lastName(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.matricule(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.email(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(etudiant.phoneNumber(), messages)
+                    ));
+                }
+
+                document.add(table);
+            }
+        }
+
+        return new ByteArrayResource(outputStream.toByteArray());
+    }
+
+
+    public Resource createRapportCandidaturesEnAttenteEntrevuePdf(
+            List<CandidatureDTO> candidatures,
+            String langue) throws IOException {
+
+        ResourceBundle messages = obtenirMessages(langue);
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        try (PdfWriter writer = new PdfWriter(outputStream);
+             PdfDocument pdf = new PdfDocument(writer);
+             Document document = new Document(pdf, PageSize.A4.rotate())) {
+
+            document.setMargins(35, 30, 35, 30);
+
+            document.add(creerTitreRapport(
+                    messages.getString("rapport.candidatures.enAttenteEntrevue.titre"),
+                    messages
+            ));
+
+            ajouterInformationsRapport(document, candidatures.size(), messages);
+
+            if (candidatures.isEmpty()) {
+                ajouterMessageAucunResultat(document, messages);
+            } else {
+
+                Table table = creerTableauRapport(15, 20, 25, 25, 15);
+
+                ajouterEntetes(
+                        table,
+                        messages,
+                        "rapport.etudiant.nomComplet",
+                        "rapport.candidature.offre",
+                        "rapport.candidature.employeur",
+                        "rapport.candidature.date",
+                        "rapport.candidature.statut"
+                );
+
+                for (CandidatureDTO candidature : candidatures) {
+
+                    String nomComplet =
+                            valeurOuInconnu(candidature.etudiantFirstName(), messages)
+                                    + " "
+                                    + valeurOuInconnu(candidature.etudiantLastName(), messages);
+
+                    table.addCell(creerCellule(nomComplet));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(candidature.offreTitle(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(candidature.employeurBusinessName(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            formaterDate(candidature.dateCandidature())
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(candidature.statut(), messages)
+                    ));
+                }
+
+                document.add(table);
+            }
+        }
+
+        return new ByteArrayResource(outputStream.toByteArray());
+    }
+
+
+    public Resource createRapportEntrevuesEnAttenteReponsePdf(
+            List<EntrevueDTO> entrevues,
+            String langue) throws IOException {
+
+        ResourceBundle messages = obtenirMessages(langue);
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        try (PdfWriter writer = new PdfWriter(outputStream);
+             PdfDocument pdf = new PdfDocument(writer);
+             Document document = new Document(pdf, PageSize.A4.rotate())) {
+
+            document.setMargins(35, 30, 35, 30);
+
+            document.add(creerTitreRapport(
+                    messages.getString("rapport.entrevues.enAttenteReponse.titre"),
+                    messages
+            ));
+
+            ajouterInformationsRapport(document, entrevues.size(), messages);
+
+            if (entrevues.isEmpty()) {
+                ajouterMessageAucunResultat(document, messages);
+            } else {
+
+                Table table = creerTableauRapport(20, 20, 20, 15, 15, 10);
+
+                ajouterEntetes(
+                        table,
+                        messages,
+                        "rapport.etudiant.nomComplet",
+                        "rapport.entrevue.offre",
+                        "rapport.entrevue.employeur",
+                        "rapport.entrevue.date",
+                        "rapport.entrevue.format",
+                        "rapport.entrevue.statut"
+                );
+
+                for (EntrevueDTO entrevue : entrevues) {
+
+                    String nomComplet =
+                            valeurOuInconnu(entrevue.etudiantFirstName(), messages)
+                                    + " "
+                                    + valeurOuInconnu(entrevue.etudiantLastName(), messages);
+
+                    table.addCell(creerCellule(nomComplet));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(entrevue.offreTitle(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            entrevue.employeur() != null
+                                    ? valeurOuInconnu(
+                                    entrevue.employeur().businessName(),
+                                    messages
+                            )
+                                    : messages.getString("rapport.nonRenseigne")
+                    ));
+
+                    table.addCell(creerCellule(
+                            formaterDate(entrevue.dateHeureEntrevue())
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(entrevue.format(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(entrevue.statut(), messages)
+                    ));
+                }
+
+                document.add(table);
+            }
+        }
+
+        return new ByteArrayResource(outputStream.toByteArray());
+    }
+
+
+    public Resource createRapportCandidaturesSansEvaluationPdf(
+            List<CandidatureDTO> candidatures,
+            String langue) throws IOException {
+
+        ResourceBundle messages = obtenirMessages(langue);
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        try (PdfWriter writer = new PdfWriter(outputStream);
+             PdfDocument pdf = new PdfDocument(writer);
+             Document document = new Document(pdf, PageSize.A4.rotate())) {
+
+            document.setMargins(35, 30, 35, 30);
+
+            document.add(creerTitreRapport(
+                    messages.getString("rapport.candidatures.sansEvaluation.titre"),
+                    messages
+            ));
+
+            ajouterInformationsRapport(document, candidatures.size(), messages);
+
+            if (candidatures.isEmpty()) {
+                ajouterMessageAucunResultat(document, messages);
+            } else {
+
+                Table table = creerTableauRapport(15, 20, 25, 25, 15);
+
+                ajouterEntetes(
+                        table,
+                        messages,
+                        "rapport.etudiant.nomComplet",
+                        "rapport.candidature.offre",
+                        "rapport.candidature.employeur",
+                        "rapport.candidature.date",
+                        "rapport.candidature.statut"
+                );
+
+                for (CandidatureDTO candidature : candidatures) {
+
+                    String nomComplet =
+                            valeurOuInconnu(candidature.etudiantFirstName(), messages)
+                                    + " "
+                                    + valeurOuInconnu(candidature.etudiantLastName(), messages);
+
+                    table.addCell(creerCellule(nomComplet));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(candidature.offreTitle(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(candidature.employeurBusinessName(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            formaterDate(candidature.dateCandidature())
+                    ));
+
+                    table.addCell(creerCellule(
+                            traduireStatutCandidature(candidature.statut(), messages)
+                    ));
+                }
+
+                document.add(table);
+            }
+        }
+
+        return new ByteArrayResource(outputStream.toByteArray());
+    }
+
+    public Resource createRapportCandidaturesSansEvaluationMilieuStagePdf(
+            List<CandidatureDTO> candidatures,
+            String langue) throws IOException {
+
+        ResourceBundle messages = obtenirMessages(langue);
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        try (PdfWriter writer = new PdfWriter(outputStream);
+             PdfDocument pdf = new PdfDocument(writer);
+             Document document = new Document(pdf, PageSize.A4.rotate())) {
+
+            document.setMargins(35, 30, 35, 30);
+
+            document.add(creerTitreRapport(
+                    messages.getString("rapport.candidatures.sansEvaluationMilieuStage.titre"),
+                    messages
+            ));
+
+            ajouterInformationsRapport(document, candidatures.size(), messages);
+
+            if (candidatures.isEmpty()) {
+                ajouterMessageAucunResultat(document, messages);
+            } else {
+
+                Table table = creerTableauRapport(14, 14, 13, 28, 16, 15);
+
+                ajouterEntetes(
+                        table,
+                        messages,
+                        "rapport.etudiant.nomComplet",
+                        "rapport.candidature.offre",
+                        "rapport.candidature.employeur",
+                        "rapport.candidature.date",
+                        "rapport.candidature.statut"
+                );
+
+                for (CandidatureDTO candidature : candidatures) {
+
+                    String nomComplet =
+                            valeurOuInconnu(candidature.etudiantFirstName(), messages)
+                                    + " "
+                                    + valeurOuInconnu(candidature.etudiantLastName(), messages);
+
+                    table.addCell(creerCellule(nomComplet));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(candidature.offreTitle(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            valeurOuInconnu(candidature.employeurBusinessName(), messages)
+                    ));
+
+                    table.addCell(creerCellule(
+                            formaterDate(candidature.dateCandidature())
+                    ));
+
+                    table.addCell(creerCellule(
+                            traduireStatutCandidature(candidature.statut(), messages)
+                    ));
+                }
+
+                document.add(table);
+            }
+        }
+
+        return new ByteArrayResource(outputStream.toByteArray());
+    }
+
+    private String traduireStatutEtudiant(
+            StatutEtudiant statut,
+            ResourceBundle messages) {
+
+        if (statut == null) {
+            return messages.getString("rapport.nonRenseigne");
+        }
+
+        String cleTraduction = "student_status." + statut.name() + ".label";
+
+        if (messages.containsKey(cleTraduction)) {
+            return messages.getString(cleTraduction);
+        }
+
+        return statut.name();
+    }
+
+    private String traduireStatutCandidature(
+            StatutCandidature statut,
+            ResourceBundle messages) {
+
+        if (statut == null) {
+            return messages.getString("rapport.nonRenseigne");
+        }
+
+        String cle = "statut_candidature." + statut.name();
+
+        if (messages.containsKey(cle)) {
+            return messages.getString(cle);
+        }
+
+        return statut.name();
     }
 }

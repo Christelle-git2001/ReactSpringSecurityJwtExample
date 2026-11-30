@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { FiBriefcase, FiCheck, FiChevronDown, FiClipboard, FiClock, FiSearch } from "react-icons/fi";
 
 const STATUTS = [
-    { key: "EN_RECHERCHE", icon: FiSearch, color: "text-sky-600" },
-    { key: "EN_ATTENTE_REPONSE", icon: FiClock, color: "text-amber-600" },
+    { key: "EN_RECHERCHE", icon: FiSearch, color: "text-sky-700" },
+    { key: "EN_ATTENTE_REPONSE", icon: FiClock, color: "text-amber-700" },
     { key: "STAGE_TROUVE", icon: FiBriefcase, color: "text-green-700" },
 ];
 

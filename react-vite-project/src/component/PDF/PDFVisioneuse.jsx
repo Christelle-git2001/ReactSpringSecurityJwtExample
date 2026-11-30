@@ -16,14 +16,19 @@ export const PDFContent = ({ cvUrlAAffiche, enablePageScroll = false }) => {
     useEffect(() => {
         const updateWidth = () => {
             if (containerRef.current) {
-                // On enlève moins de padding (ex: 16px au lieu de 32px) pour laisser le document plus large
-                setContainerWidth(containerRef.current.clientWidth - 16);
+                setContainerWidth(Math.max(containerRef.current.clientWidth - 32, 1));
             }
         };
 
         updateWidth();
-        window.addEventListener('resize', updateWidth);
-        return () => window.removeEventListener('resize', updateWidth);
+        if (typeof ResizeObserver !== "undefined" && containerRef.current) {
+            const observer = new ResizeObserver(updateWidth);
+            observer.observe(containerRef.current);
+            return () => observer.disconnect();
+        }
+
+        window.addEventListener("resize", updateWidth);
+        return () => window.removeEventListener("resize", updateWidth);
     }, []);
 
     const onDocumentLoadSuccess = ({ numPages }) => {
@@ -39,14 +44,14 @@ export const PDFContent = ({ cvUrlAAffiche, enablePageScroll = false }) => {
     }
 
     return (
-        <div ref={containerRef} className="flex flex-col items-center border p-4 rounded-xl shadow-xs bg-base-100 w-full overflow-hidden">
+        <div ref={containerRef} className="app-pdf-content flex flex-col items-center border p-4 rounded-xl shadow-xs bg-base-100 w-full overflow-hidden">
             <div className={`w-full flex justify-center max-w-full ${enablePageScroll ? 'overflow-hidden' : 'overflow-auto max-h-[70vh]'}`}>
                 <Document file={cvUrlAAffiche} onLoadSuccess={onDocumentLoadSuccess}>
                     <Page
                         pageNumber={pageNumber}
                         renderTextLayer={false}
                         renderAnnotationLayer={false}
-                        width={containerWidth ? Math.min(containerWidth, 900) : 800}
+                        width={containerWidth ?? 800}
                     />
                 </Document>
             </div>
@@ -78,7 +83,7 @@ export const PDFContent = ({ cvUrlAAffiche, enablePageScroll = false }) => {
 export const PDFVisioneuse = ({ cvUrlAAffiche, onClose }) => {
     const { t } = useTranslation();
     return (
-        <div className="modal-box w-11/12 max-w-5xl max-h-[90vh] flex flex-col bg-[radial-gradient(circle_at_top_left,#000CCB33,#00CCCFFF,#000CCB33)]">
+        <div className="app-pdf-viewer modal-box w-11/12 max-w-6xl max-h-[90vh] flex flex-col bg-[radial-gradient(circle_at_top_left,#000CCB33,#00CCCFFF,#000CCB33)]">
             <button
                 className="close-button absolute right-2 top-2 z-10"
                 type="button"

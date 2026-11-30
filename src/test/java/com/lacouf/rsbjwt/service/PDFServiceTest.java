@@ -1,7 +1,10 @@
 package com.lacouf.rsbjwt.service;
 
+import com.lacouf.rsbjwt.exception.evaluation.EvaluationMilieuStageIntrouvableException;
 import com.lacouf.rsbjwt.model.Enum.ChoixAccueil;
+import com.lacouf.rsbjwt.repository.EvaluationMillieuStageRepository;
 import com.lacouf.rsbjwt.repository.EvaluationStagiaireRepository;
+import com.lacouf.rsbjwt.service.dto.candidature.CandidatureDTO;
 import com.lacouf.rsbjwt.service.dto.offre.CreationOffreDeStageDTO;
 import com.lacouf.rsbjwt.exception.contrat.ContratIntrouvableException;
 import com.lacouf.rsbjwt.exception.evaluation.EvaluationStagiaireIntrouvable;
@@ -24,6 +27,7 @@ import org.springframework.core.io.Resource;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -38,6 +42,9 @@ class PDFServiceTest {
 
     @Mock
     private EvaluationStagiaireRepository evaluationStagiaireRepository;
+
+    @Mock
+    private EvaluationMillieuStageRepository evaluationMillieuStageRepository;
 
     @InjectMocks
     private PDFService pdfService;
@@ -92,6 +99,8 @@ class PDFServiceTest {
                 .etudiant(etudiant)
                 .offreDeStage(offre)
                 .build();
+
+        candidature.setId(1L);
 
         contrat = Contrat.builder()
                 .candidature(candidature)
@@ -331,5 +340,194 @@ class PDFServiceTest {
 
         assertThatThrownBy(() -> pdfService.createEvaluationStagiaire("en", 99L))
                 .isInstanceOf(EvaluationStagiaireIntrouvable.class);
+    }
+
+    @Test
+    void doitGenererPdfEvaluationMilieuStageAvecSucces() throws Exception {
+        EvaluationMillieuStage evaluation = creerEvaluationMilieuStageTest();
+        when(evaluationMillieuStageRepository.findEvaluationMillieuStageByCandidature_Id(1L))
+                .thenReturn(Optional.of(evaluation));
+
+        Resource result = pdfService.createEvaluationMilieuStage("fr", 1L);
+
+        assertThat(result).isNotNull();
+        assertThat(result.exists()).isTrue();
+        assertThat(textePdf(result)).contains(
+                "Malinois inc",
+                "Adrien Agreste",
+                "Marie Lavoie",
+                "Bon milieu d'apprentissage"
+        );
+    }
+
+    @Test
+    void doitLeverExceptionSiEvaluationMilieuStageIntrouvablePourPdf() {
+        when(evaluationMillieuStageRepository.findEvaluationMillieuStageByCandidature_Id(99L))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> pdfService.createEvaluationMilieuStage("fr", 99L))
+                .isInstanceOf(EvaluationMilieuStageIntrouvableException.class);
+    }
+
+    @Test
+    void doitGenererPdfEvaluationMilieuStageQuandScoresEtObservationsSontNull() throws Exception {
+        EvaluationMillieuStage evaluation = creerEvaluationMilieuStageTest();
+        evaluation.setMillieuStageScores(null);
+        evaluation.setObservationGeneral(null);
+
+        when(evaluationMillieuStageRepository.findEvaluationMillieuStageByCandidature_Id(1L))
+                .thenReturn(Optional.of(evaluation));
+
+        Resource result = pdfService.createEvaluationMilieuStage("en", 1L);
+
+        assertThat(result).isNotNull();
+        assertThat(result.exists()).isTrue();
+    }
+
+
+    @Test
+    void doitGenererPdfCandidaturesSansEvaluationMilieuStageAvecSucces() throws IOException {
+        CandidatureDTO candidature = CandidatureDTO.of(contrat.getCandidature());
+
+        Resource resultat = pdfService.createRapportCandidaturesSansEvaluationMilieuStagePdf(
+                List.of(candidature),
+                "fr"
+        );
+
+        assertThat(resultat).isNotNull();
+        assertThat(resultat.exists()).isTrue();
+        assertThat(resultat.contentLength()).isPositive();
+    }
+
+    @Test
+    void doitGenererPdfCandidaturesSansEvaluationMilieuStageQuandListeVide() throws IOException {
+        Resource resultat = pdfService.createRapportCandidaturesSansEvaluationMilieuStagePdf(
+                List.of(),
+                "fr"
+        );
+
+        assertThat(resultat).isNotNull();
+        assertThat(resultat.exists()).isTrue();
+        assertThat(textePdf(resultat))
+                .contains("Aucun résultat trouvé.");
+    }
+
+    @Test
+    void doitInclureInformationsCandidatureDansRapportSansEvaluationMilieuStage() throws IOException {
+        CandidatureDTO candidature = CandidatureDTO.of(contrat.getCandidature());
+
+        Resource resultat = pdfService.createRapportCandidaturesSansEvaluationMilieuStagePdf(
+                List.of(candidature),
+                "fr"
+        );
+
+        assertThat(textePdf(resultat))
+                .contains(
+                        "Adrien",
+                        "Agreste",
+                        "Développeur Web",
+                        "Junior",
+                        "Malinois inc"
+                );
+    }
+
+
+    private EvaluationMillieuStage creerEvaluationMilieuStageTest() {
+        Employeur employeur = contrat.getCandidature().getOffreDeStage().getEmployeur();
+        OffreDeStage offre = contrat.getCandidature().getOffreDeStage();
+        Candidature candidature = contrat.getCandidature();
+
+        SuperviseurInfo superviseur = SuperviseurInfo.builder()
+                .firstName("Marie")
+                .lastName("Lavoie")
+                .fonction("Cheffe d'équipe développement")
+                .phone("514-555-0199")
+                .build();
+
+        MilieuStageScores scores = MilieuStageScores.builder()
+                .tacheConformeScore(4L)
+                .integrationScore(4L)
+                .tempsSupervisionSuffisantScore(3L)
+                .environmentScore(4L)
+                .climatScore(4L)
+                .transportScore(3L)
+                .salaireSuffisentScore(4L)
+                .communicationScore(4L)
+                .equipementScore(4L)
+                .volumeTravailScore(3L)
+                .commentaire("Bon milieu d'apprentissage")
+                .build();
+
+        ObservationGeneral obs = ObservationGeneral.builder()
+                .nbStagiaireAccueil(2L)
+                .build();
+
+        EvaluationMillieuStage evaluation = new EvaluationMillieuStage();
+        evaluation.setId(1L);
+        evaluation.setCandidature(candidature);
+        evaluation.setSuperviseurInfo(superviseur);
+        evaluation.setMillieuStageScores(scores);
+        evaluation.setObservationGeneral(obs);
+        return evaluation;
+    }
+
+    @Test
+    void doitGenererRapportOffresEnAttenteQuandListeVide() throws IOException {
+        assertThat(textePdf(pdfService.createRapportOffresEnAttentePdf(List.of(), "fr")))
+                .contains("Aucun résultat trouvé.");
+    }
+
+    @Test
+    void doitGenererRapportOffresApprouveesQuandListeVide() throws IOException {
+        assertThat(textePdf(pdfService.createRapportOffresApprouveesPdf(List.of(), "fr")))
+                .contains("Aucun résultat trouvé.");
+    }
+
+    @Test
+    void doitGenererRapportEtudiantsInscritsQuandListeVide() throws IOException {
+        assertThat(textePdf(pdfService.createRapportEtudiantsInscritsPdf(List.of(), "fr")))
+                .contains("Aucun résultat trouvé.");
+    }
+
+    @Test
+    void doitGenererRapportEtudiantsSansCvQuandListeVide() throws IOException {
+        assertThat(textePdf(pdfService.createRapportEtudiantsSansCvPdf(List.of(), "fr")))
+                .contains("Aucun résultat trouvé.");
+    }
+
+    @Test
+    void doitGenererRapportEtudiantsSansEntrevueQuandListeVide() throws IOException {
+        assertThat(textePdf(pdfService.createRapportEtudiantsSansEntrevuePdf(List.of(), "fr")))
+                .contains("Aucun résultat trouvé.");
+    }
+
+    @Test
+    void doitGenererRapportEtudiantsAyantTrouveStageQuandListeVide() throws IOException {
+        assertThat(textePdf(pdfService.createRapportEtudiantsAyantTrouveStagePdf(List.of(), "fr")))
+                .contains("Aucun résultat trouvé.");
+    }
+
+    @Test
+    void doitGenererRapportCvEnAttenteQuandListeVide() throws IOException {
+        assertThat(textePdf(pdfService.createRapportCvEnAttentePdf(List.of(), "fr")))
+                .contains("Aucun résultat trouvé.");
+    }
+
+    @Test
+    void doitGenererRapportCandidaturesEnAttenteEntrevueQuandListeVide() throws IOException {
+        assertThat(textePdf(pdfService.createRapportCandidaturesEnAttenteEntrevuePdf(List.of(), "fr")))
+                .contains("Aucun résultat trouvé.");
+    }
+
+    @Test
+    void doitGenererRapportCandidaturesSansEvaluationQuandListeVide() throws IOException {
+        assertThat(textePdf(pdfService.createRapportCandidaturesSansEvaluationPdf(List.of(), "fr")))
+                .contains("Aucun résultat trouvé.");
+    }
+
+    @Test
+    void doitGenererRapportEntrevuesEnAttenteReponseQuandListeVide() throws IOException {
+        assertThat(textePdf(pdfService.createRapportEntrevuesEnAttenteReponsePdf(List.of(), "fr")))
+                .contains("Aucun résultat trouvé.");
     }
 }

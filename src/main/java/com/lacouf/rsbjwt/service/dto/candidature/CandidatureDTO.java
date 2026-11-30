@@ -24,14 +24,24 @@ public record CandidatureDTO(
         @JsonInclude(JsonInclude.Include.NON_NULL)
         StatutEtudiant statutEtudiant,
         boolean contratSigne,
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        Boolean contratSigneParEtudiant,
         boolean actionsDesactivees
 ) {
+   public CandidatureDTO(long id, long etudiantId, String etudiantFirstName, String etudiantLastName,
+                         String etudiantDepartment, Long offreId, String offreTitle, String employeurBusinessName,
+                         LocalDateTime dateCandidature, Long cvId, StatutCandidature statut, String motifRefus,
+                         StatutEtudiant statutEtudiant, boolean contratSigne, boolean actionsDesactivees) {
+       this(id, etudiantId, etudiantFirstName, etudiantLastName, etudiantDepartment, offreId, offreTitle,
+               employeurBusinessName, dateCandidature, cvId, statut, motifRefus, statutEtudiant, contratSigne,
+               null, actionsDesactivees);
+   }
+
    public static StatutCandidature statutPourEmployeur(Candidature candidature) {
         if (candidature == null) return null;
         StatutCandidature statut = candidature.getStatut();
-        if ("stage.refused_by_student".equals(candidature.getMotifRefus())
-                || (candidature.actionsDesactivees() && statut != StatutCandidature.REFUSEE
-                    && statut != StatutCandidature.ENTREVUE_REFUSEE)) {
+        if (statut == StatutCandidature.OFFRE_DECLINEE
+                || "stage.refused_by_student".equals(candidature.getMotifRefus())) {
             return StatutCandidature.OFFRE_DECLINEE;
         }
         return statut == StatutCandidature.STAGE_TROUVE ? StatutCandidature.ACCEPTEE : statut;
@@ -83,6 +93,7 @@ public record CandidatureDTO(
                 contrat != null && contrat.getDateSignatureEtudiant() != null
                         && contrat.getDateSignatureEmployeur() != null
                         && contrat.getDateSignatureGestionnaire() != null,
+                contrat != null ? contrat.getDateSignatureEtudiant() != null : null,
                 candidature.actionsDesactivees()
         );
     }
