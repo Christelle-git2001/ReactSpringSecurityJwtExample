@@ -8,8 +8,7 @@ import {
 
 const NIVEAUX = ["TOTALEMENT_EN_DESACCORD", "PLUTOT_EN_DESACCORD", "PLUTOT_EN_ACCORD", "TOTALEMENT_EN_ACCORD", "IMPOSSIBLE_DE_SE_PRONONCER"];
 const DESACCORDS = ["PLUTOT_EN_DESACCORD", "TOTALEMENT_EN_DESACCORD"];
-const SUPERVISEUR_REQUIS = ["nom", "fonction"];
-
+const SUPERVISEUR_REQUIS = ["firstName", "lastName", "fonction"];
 
 const COULEUR_ACTIVE = "border-[#043462] bg-[#043462] text-white";
 const COULEUR_INACTIVE = "border-[#043462]/25 bg-white text-[#043462] hover:border-[#043462]";
@@ -256,8 +255,7 @@ function EvaluationMilieuStage({ etudiant, employeur, offre, evaluationExistante
                     <Section titre={t("evaluation_milieu.sections.supervisor")}>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             {CHAMPS_SUPERVISEUR.map(n => (
-                                <Champ key={n} type={n === "email" ? "email" : n === "telephone" ? "tel" : "text"} {...champSuperviseur(n)} />
-                            ))}
+                                <Champ key={n} type={n === "phone" ? "tel" : "text"} {...champSuperviseur(n)} />                            ))}
                         </div>
                     </Section>
 

@@ -28,10 +28,34 @@ export function getResumeOffre(offreId){
         })
 }
 
-export async function soumettreEvaluationMilieuStage(candidatureId, evaluation) {
+export async function soumettreEvaluationMilieuStage(evaluation) {
     return fetchJson("/professeur/evaluation/stage", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...evaluation, candidatureId }),
+        body: JSON.stringify(evaluation),
     });
+}
+
+export async function obtenirEvaluationMilieuStagePDF(candidatureId, langue = "fr") {
+    const token = localStorage.getItem("token");
+    const headers = {};
+
+    if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+    }
+
+    const reponse = await fetch(
+        `http://localhost:8080/professeur/evaluation/stage/${candidatureId}/download?langue=${langue}`,
+        {
+            method: "GET",
+            headers: headers,
+        }
+    );
+
+    if (!reponse.ok) throw new Error("error.generic");
+    return URL.createObjectURL(await reponse.blob());
+}
+
+export async function evaluationMilieuStageExiste(candidatureId) {
+    return fetchJson(`/professeur/evaluation/stage/${candidatureId}/existe`, { method: "GET" });
 }

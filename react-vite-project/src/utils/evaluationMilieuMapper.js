@@ -21,8 +21,7 @@ export const SCORES = {
 };
 const NIVEAU_PAR_SCORE = Object.fromEntries(Object.entries(SCORES).map(([niveau, score]) => [score, niveau]));
 
-export const CHAMPS_SUPERVISEUR = ["nom", "fonction", "telephone", "email"];
-
+export const CHAMPS_SUPERVISEUR = ["firstName", "lastName", "fonction", "phone"];
 export const HEURES = ["heuresMois1", "heuresMois2", "heuresMois3"];
 export const MAX_HEURES_SEMAINE = 40;
 export const MAX_QUARTS = 3;
@@ -43,7 +42,7 @@ export function formulaireVide() {
 export function versDto(form, candidatureId) {
     const scores = Object.fromEntries(CRITERES.map(c => [c.dto, SCORES[form.reponses[c.id]]]));
     return {
-        candiatureId: candidatureId,
+        candidatureId: candidatureId,
         superviseurStageDTO: { ...form.superviseur },
         obersvationGeneralDTO: {
             noStagePrivilegier: Number(form.noStagePrivilegier),
