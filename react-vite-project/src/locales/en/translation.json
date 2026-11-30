@@ -1,5 +1,7 @@
 {
-  "generic": {"error":"An error occurred."},
+  "generic": {
+    "error": "An error occurred."
+  },
   "language": {
     "label": "Language"
   },
@@ -69,9 +71,6 @@
     "cancel": "Cancel",
     "submit": "Submit",
     "errors": {
-      "heures_max": "Between 0 and {{max}} hours per week.",
-      "debut_quart": "Enter the start time.",
-      "fin_quart": "Enter the shift end time.",
       "select_company": "Please select a company",
       "select_student": "Please select a student",
       "title_required": "Please enter the offer title.",
@@ -135,7 +134,7 @@
     "loading": "Loading...",
     "collapse": "Collapse",
     "expand": "Expand",
-    "cancel" : "Cancel",
+    "cancel": "Cancel",
     "postuler": "Postuler",
     "evaluate_intern": "Evaluate intern",
     "confirm": "Confirm"
@@ -231,11 +230,12 @@
     "history": "History",
     "collapse": "Collapse",
     "expand": "Expand",
-    "assignation" : "Teacher Assignment"
+    "assignation": "Teacher Assignment"
   },
   "sidebar": {
     "collapse": "Collapse menu",
-    "expand": "Expand menu"
+    "expand": "Expand menu",
+    "reports": "Reports"
   },
   "home": {
     "welcome": "Welcome"
@@ -298,6 +298,44 @@
   },
   "etudiant": {
     "assigned_professor": "Assigned professor",
+    "dashboard": {
+      "groups": {
+        "offers": "Internship offers",
+        "applications": "Applications",
+        "interviews": "Interviews",
+        "contracts": "Contracts"
+      },
+      "newOffers": "New offers",
+      "offers": "All offers",
+      "applications": "My applications",
+      "interviewsToConfirm": "Interviews to confirm",
+      "interviews": "All my interviews",
+      "contractsToSign": "Contracts to sign",
+      "contracts": "My contracts",
+      "stagesToAccept": "Internships to accept",
+      "noNewOffers": "No new offers since your last visit."
+    },
+    "timeline": {
+      "title": "My application progress",
+      "cvMissing": "Resume not uploaded",
+      "cvLoading": "Loading resume",
+      "cvUnavailable": "Resume status unavailable",
+      "cvPending": "Resume awaiting approval",
+      "cvApproved": "Resume approved",
+      "cvRefused": "Resume refused",
+      "completed": "Completed",
+      "pending": "Pending",
+      "notStarted": "Upcoming",
+      "refusedState": "Rejected",
+      "loading": "Loading",
+      "submitted": "Submitted applications",
+      "interviews": "Interviews",
+      "applicationsAccepted": "Accepted applications",
+      "applicationsRefused": "Rejected applications",
+      "offersDeclined": "Declined offers",
+      "offersAccepted": "Accepted offers",
+      "contracts": "Contracts"
+    },
     "card": {
       "account": "Manage your personal information, update your profile, and view your account details. ",
       "view_offers": "Explore available internship offers, filter by title, location and view detailed information about each offer.",
@@ -552,7 +590,7 @@
     }
   },
   "candidature": {
-    "offer_declined_description": "This application is no longer available for this offer. You can still view it.",
+    "offer_declined_description": "The student declined the internship offer. The application remains available for review.",
     "application_status": "Application status",
     "active_applications": "Active applications",
     "view_contract": "View contract",
@@ -808,6 +846,9 @@
     "response": {
       "title": "Interview response",
       "instruction": "Please confirm if the candidate is hired after the interview.",
+      "student_choose_instruction": "Review the interview details, then accept or decline the invitation.",
+      "student_accept_instruction": "Do you confirm that you will attend this interview?",
+      "student_decline_instruction": "Do you want to decline this interview invitation? The employer will be notified of your decision.",
       "accept": "Accept",
       "cancel": "Cancel",
       "reject": "Reject"
@@ -917,7 +958,7 @@
     "refuse_title": "Decline this internship?",
     "accept_description": "Your status will change to “Internship found” and the contract will be created automatically for signatures.",
     "refuse_description": "This offer will be declined and your reserved place will be released. You can continue your internship search.",
-    "lock_warning": "After confirmation, actions on your other applications and interviews will be disabled. You will still be able to view your information and sign the selected internship contract.",
+    "lock_warning": "After confirmation, this will be your final internship choice and you will not be able to continue your other applications or interviews. You can still view your record and sign the selected internship contract.",
     "refused_by_student": "Internship declined by the student.",
     "refused_notification_title": "A student declined the internship",
     "refused_notification_description": "{{ETUDIANT_NOM}} declined the internship {{OFFRE_TITRE}}. A place is available again."
@@ -1092,6 +1133,121 @@
           "query": "Do I have unread notifications?"
         }
       ]
+    }
+  },
+  "rapport": {
+    "title": "Reports",
+    "description": "Generate and view reports on offers, students, applications, and interviews.",
+    "categories": {
+      "students": "Students",
+      "offers": "Offers",
+      "applications": "Applications",
+      "interviews": "Interviews"
+    },
+    "category_descriptions": {
+      "students": "Reports related to students.",
+      "offers": "Reports related to internship offers.",
+      "applications": "Reports related to applications.",
+      "interviews": "Reports related to interviews."
+    },
+    "actions": {
+      "view": "View",
+      "download": "Download PDF",
+      "download_short": "PDF"
+    },
+    "results": "{{count}} result",
+    "loading": "Loading...",
+    "unavailable": "Unavailable",
+    "pdf_loading": "Preparing PDF...",
+    "pdf_success": "PDF downloaded successfully.",
+    "pdf_error": "Unable to download the PDF.",
+    "items": {
+      "etudiants-inscrits": {
+        "title": "Enrolled Students",
+        "description": "List of all enrolled students."
+      },
+      "etudiants-sans-cv": {
+        "title": "Students Without a CV",
+        "description": "List of students who have not uploaded a CV."
+      },
+      "cv-en-attente": {
+        "title": "CVs Awaiting Validation",
+        "description": "List of CVs awaiting validation."
+      },
+      "etudiants-sans-entrevue": {
+        "title": "Students Without an Interview",
+        "description": "List of students who have not had an interview."
+      },
+      "etudiants-stage-trouve": {
+        "title": "Students Who Found an Internship",
+        "description": "List of students with a confirmed internship."
+      },
+      "offres-en-attente": {
+        "title": "Offers Awaiting Validation",
+        "description": "List of offers awaiting validation."
+      },
+      "offres-approuvees": {
+        "title": "Approved Offers",
+        "description": "List of approved offers."
+      },
+      "candidatures-en-attente-entrevue": {
+        "title": "Applications Awaiting an Interview",
+        "description": "List of applications to be scheduled for an interview."
+      },
+      "candidatures-sans-evaluation": {
+        "title": "Applications Without Supervisor Evaluation",
+        "description": "List of applications without a supervisor evaluation."
+      },
+      "candidatures-sans-evaluation-milieu-stage": {
+        "title": "Applications Without Internship Site Evaluation",
+        "description": "List of applications without an internship site evaluation."
+      },
+      "entrevues-en-attente-reponse": {
+        "title": "Interviews Awaiting a Response",
+        "description": "List of interviews awaiting a response."
+      }
+    },
+    "consultation": {
+      "back": "Back to reports",
+      "subtitle": "Report data overview",
+      "search": "Search...",
+      "all_statuses": "All statuses",
+      "loading": "Loading report...",
+      "error": "Unable to load report data.",
+      "empty": "No results to display.",
+      "not_found": "Report not found",
+      "result_count": "{{count}} result(s)",
+      "out_of": "out of {{count}}",
+      "pdf_loading": "Preparing download...",
+      "pdf_success": "PDF downloaded.",
+      "pdf_error": "Unable to process the PDF.",
+      "columns": {
+        "firstName": "First Name",
+        "lastName": "Last Name",
+        "matricule": "Student ID",
+        "email": "Email",
+        "department": "Department",
+        "status": "Status",
+        "student": "Student",
+        "fileName": "File Name",
+        "uploadDate": "Upload Date",
+        "size": "Size",
+        "title": "Title",
+        "salary": "Salary",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "offer": "Offer",
+        "company": "Company",
+        "applicationDate": "Application Date",
+        "interviewDate": "Interview Date",
+        "format": "Format",
+        "duration": "Duration"
+      },
+      "units": {
+        "kb": "KB",
+        "mb": "MB",
+        "minutes": "min"
+      }
     }
   },
   "evaluation_milieu": {

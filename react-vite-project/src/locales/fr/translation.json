@@ -1,5 +1,7 @@
 {
-  "generic": {"error":"Une erreur est survenue."},
+  "generic": {
+    "error": "Une erreur est survenue."
+  },
   "language": {
     "label": "Langue"
   },
@@ -69,9 +71,6 @@
     "cancel": "Annuler",
     "submit": "Soumettre",
     "errors": {
-      "heures_max": "Entre 0 et {{max}} heures par semaine.",
-      "debut_quart": "Indiquez l’heure de début.",
-      "fin_quart": "Indiquez l’heure de fin du quart.",
       "select_company": "Veuillez sélectionner un employeur",
       "select_student": "Veuillez sélectionner un étudiant",
       "title_required": "Veuillez entrer le titre de l'offre.",
@@ -138,8 +137,7 @@
     "expand": "Développer",
     "create_contract": "Créer le contrat",
     "postuler": "Postuler",
-    "evaluate_intern": "Évaluer le stagiaire",
-    "confirm" : "Confirmer"
+    "confirm": "Confirmer"
   },
   "search": {
     "placeholder": "Rechercher par titre et description...",
@@ -281,7 +279,8 @@
   },
   "sidebar": {
     "collapse": "Réduire le menu",
-    "expand": "Développer le menu"
+    "expand": "Développer le menu",
+    "reports": "Rapports"
   },
   "status": {
     "tous": "Tous",
@@ -354,6 +353,44 @@
   },
   "etudiant": {
     "assigned_professor": "Professeur assigné",
+    "dashboard": {
+      "groups": {
+        "offers": "Offres de stage",
+        "applications": "Candidatures",
+        "interviews": "Entrevues",
+        "contracts": "Contrats"
+      },
+      "newOffers": "Nouvelles offres",
+      "offers": "Toutes les offres",
+      "applications": "Toutes mes candidatures",
+      "interviewsToConfirm": "Entrevues à confirmer",
+      "interviews": "Toutes mes entrevues",
+      "contractsToSign": "Contrats à signer",
+      "contracts": "Mes contrats",
+      "stagesToAccept": "Stages à accepter",
+      "noNewOffers": "Aucune nouvelle offre depuis votre dernière consultation."
+    },
+    "timeline": {
+      "title": "Progression de mes candidatures",
+      "cvMissing": "CV non téléversé",
+      "cvLoading": "Chargement du CV",
+      "cvUnavailable": "Statut du CV indisponible",
+      "cvPending": "CV en attente d'approbation",
+      "cvApproved": "CV approuvé",
+      "cvRefused": "CV refusé",
+      "completed": "Étape complétée",
+      "pending": "En attente",
+      "notStarted": "À venir",
+      "refusedState": "Refusé",
+      "loading": "Chargement",
+      "submitted": "Candidatures soumises",
+      "interviews": "Entrevues",
+      "applicationsAccepted": "Candidatures acceptées",
+      "applicationsRefused": "Candidatures refusées",
+      "offersDeclined": "Offres déclinées",
+      "offersAccepted": "Offres acceptées",
+      "contracts": "Contrats"
+    },
     "card": {
       "account": "Gérez vos informations personnelles, mettez à jour votre profil et consultez les détails de votre compte. ",
       "view_offers": "Consultez les offres de stage disponibles et postulez à celles qui correspondent à vos intérêts et compétences. ",
@@ -546,7 +583,7 @@
     }
   },
   "candidature": {
-    "offer_declined_description": "Cette candidature n’est plus disponible pour cette offre. Elle reste consultable.",
+    "offer_declined_description": "L’étudiant a décliné l’offre de stage. La candidature reste consultable.",
     "application_status": "Statut des candidatures",
     "active_applications": "Candidatures actives",
     "view_contract": "Voir le contrat",
@@ -803,7 +840,6 @@
     "action_default_student": "Consultez le suivi de votre candidature pour connaître la prochaine étape.",
     "next_action_title": "Prochaine action requise",
     "simulate_evaluation_availability": "Tester l’ouverture 2 semaines avant la fin",
-
     "action_contract_signed_msg": "Le contrat a été signé le",
     "action_review_cv": "Le candidat a soumis sa candidature. Revoyez son CV et retenez-le pour une entrevue.",
     "action_plan_interview": "Le candidat est retenu. Planifiez l'entrevue dès maintenant.",
@@ -853,6 +889,9 @@
     "response": {
       "title": "Réponse à la convocation",
       "instruction": "Veuillez confirmer si le candidat a été retenu suite à l'entrevue.",
+      "student_choose_instruction": "Consultez les détails de l'entrevue, puis acceptez ou refusez la convocation.",
+      "student_accept_instruction": "Confirmez-vous votre présence à cette entrevue ?",
+      "student_decline_instruction": "Voulez-vous refuser cette convocation ? L’employeur sera informé de votre décision.",
       "accept": "Accepter",
       "cancel": "Annuler",
       "reject": "Refuser"
@@ -1091,10 +1130,125 @@
     "refuse_title": "Refuser ce stage ?",
     "accept_description": "Votre statut passera à « Stage trouvé » et le contrat sera créé automatiquement pour signature.",
     "refuse_description": "Cette offre sera refusée et la place réservée sera libérée. Vous pourrez poursuivre votre recherche de stage.",
-    "lock_warning": "Après confirmation, les actions sur vos autres candidatures et entrevues seront désactivées. Vous pourrez toujours consulter vos informations et signer le contrat du stage choisi.",
+    "lock_warning": "Après confirmation, ce stage sera votre choix final et vous ne pourrez plus poursuivre vos autres candidatures ni entrevues. Vous pourrez toujours consulter votre dossier et signer le contrat du stage choisi.",
     "refused_by_student": "Stage refusé par l’étudiant.",
     "refused_notification_title": "Un étudiant a refusé le stage",
     "refused_notification_description": "{{ETUDIANT_NOM}} a refusé le stage {{OFFRE_TITRE}}. Une place est de nouveau disponible."
+  },
+  "rapport": {
+    "title": "Rapports",
+    "description": "Générez et consultez les rapports sur les offres, les étudiants, les candidatures et les entrevues.",
+    "categories": {
+      "students": "Étudiants",
+      "offers": "Offres",
+      "applications": "Candidatures",
+      "interviews": "Entrevues"
+    },
+    "category_descriptions": {
+      "students": "Rapports liés aux étudiants.",
+      "offers": "Rapports liés aux offres de stage.",
+      "applications": "Rapports liés aux candidatures.",
+      "interviews": "Rapports liés aux entrevues."
+    },
+    "actions": {
+      "view": "Voir",
+      "download": "Télécharger PDF",
+      "download_short": "PDF"
+    },
+    "results": "{{count}} résultat",
+    "loading": "Chargement...",
+    "unavailable": "Indisponible",
+    "pdf_loading": "Préparation du PDF...",
+    "pdf_success": "PDF téléchargé avec succès.",
+    "pdf_error": "Impossible de télécharger le PDF.",
+    "items": {
+      "etudiants-inscrits": {
+        "title": "Étudiants inscrits",
+        "description": "Liste de tous les étudiants inscrits."
+      },
+      "etudiants-sans-cv": {
+        "title": "Étudiants sans CV",
+        "description": "Liste des étudiants n'ayant pas de CV."
+      },
+      "cv-en-attente": {
+        "title": "CV en attente de validation",
+        "description": "Liste des CV à valider."
+      },
+      "etudiants-sans-entrevue": {
+        "title": "Étudiants sans entrevue",
+        "description": "Liste des étudiants n'ayant pas eu d'entrevue."
+      },
+      "etudiants-stage-trouve": {
+        "title": "Étudiants ayant trouvé un stage",
+        "description": "Liste des étudiants avec un stage confirmé."
+      },
+      "offres-en-attente": {
+        "title": "Offres en attente de validation",
+        "description": "Liste des offres à valider."
+      },
+      "offres-approuvees": {
+        "title": "Offres validées",
+        "description": "Liste des offres approuvées."
+      },
+      "candidatures-en-attente-entrevue": {
+        "title": "Candidatures en attente d'entrevue",
+        "description": "Liste des candidatures à planifier en entrevue."
+      },
+      "candidatures-sans-evaluation": {
+        "title": "Candidatures sans évaluation du superviseur",
+        "description": "Liste des candidatures sans évaluation."
+      },
+      "candidatures-sans-evaluation-milieu-stage": {
+        "title": "Candidatures sans évaluation du milieu de stage",
+        "description": "Liste des candidatures sans évaluation du milieu."
+      },
+      "entrevues-en-attente-reponse": {
+        "title": "Entrevues en attente de réponse",
+        "description": "Liste des entrevues dont la réponse est attendue."
+      }
+    },
+    "consultation": {
+      "back": "Retour aux rapports",
+      "subtitle": "Consultation des données du rapport",
+      "search": "Rechercher...",
+      "all_statuses": "Tous les statuts",
+      "loading": "Chargement du rapport...",
+      "error": "Impossible de charger les données du rapport.",
+      "empty": "Aucun résultat à afficher.",
+      "not_found": "Rapport introuvable",
+      "result_count": "{{count}} résultat(s)",
+      "out_of": "sur {{count}}",
+      "pdf_loading": "Préparation du téléchargement...",
+      "pdf_success": "PDF téléchargé.",
+      "pdf_error": "Impossible de traiter le PDF.",
+      "columns": {
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "matricule": "Matricule",
+        "email": "Courriel",
+        "department": "Département",
+        "status": "Statut",
+        "student": "Étudiant",
+        "fileName": "Nom du fichier",
+        "uploadDate": "Date de dépôt",
+        "size": "Taille",
+        "title": "Titre",
+        "salary": "Salaire",
+        "startDate": "Date de début",
+        "endDate": "Date de fin",
+        "offer": "Offre",
+        "company": "Entreprise",
+        "applicationDate": "Date de candidature",
+        "interviewDate": "Date de l'entrevue",
+        "format": "Format",
+        "duration": "Durée"
+      },
+      "units": {
+        "kb": "Ko",
+        "mb": "Mo",
+        "minutes": "min"
+      }
+    }
   },
   "evaluation_milieu": {
     "title": "Évaluation du milieu de stage",

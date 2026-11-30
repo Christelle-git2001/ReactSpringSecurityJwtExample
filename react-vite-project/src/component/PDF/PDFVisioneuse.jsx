@@ -13,15 +13,24 @@ export const PDFContent = ({ cvUrlAAffiche, enablePageScroll = false }) => {
     const containerRef = useRef(null);
     const [containerWidth, setContainerWidth] = useState(null);
 
-    // Mesure la largeur dès que le conteneur existe, et à chaque redimensionnement
+    // Mesure la largeur disponible (moins le padding p-4 = 32 px) dès que le conteneur existe,
+    // puis à chaque redimensionnement. Dépend de cvUrlAAffiche : le conteneur n'existe pas tant qu'il n'y a pas de fichier.
     useEffect(() => {
-        const el = containerRef.current;
-        if (!el) return;
-        const observer = new ResizeObserver(([entree]) => {
-            setContainerWidth(Math.floor(entree.contentRect.width));
-        });
-        observer.observe(el);
-        return () => observer.disconnect();
+        const updateWidth = () => {
+            if (containerRef.current) {
+                setContainerWidth(Math.max(containerRef.current.clientWidth - 32, 1));
+            }
+        };
+
+        updateWidth();
+        if (typeof ResizeObserver !== "undefined" && containerRef.current) {
+            const observer = new ResizeObserver(updateWidth);
+            observer.observe(containerRef.current);
+            return () => observer.disconnect();
+        }
+
+        window.addEventListener("resize", updateWidth);
+        return () => window.removeEventListener("resize", updateWidth);
     }, [cvUrlAAffiche]);
 
     const onDocumentLoadSuccess = ({ numPages }) => {
@@ -37,11 +46,11 @@ export const PDFContent = ({ cvUrlAAffiche, enablePageScroll = false }) => {
         );
     }
 
-    const largeurPage = containerWidth ? Math.min(containerWidth, 900) : 800;
+    const largeurPage = containerWidth ?? 800;
 
     return (
-        <div ref={containerRef} className="flex flex-col items-center border p-4 rounded-xl shadow-xs bg-base-100 w-full overflow-hidden">
-            <div className={`w-full flex justify-center max-w-full ${enablePageScroll ? '' : 'overflow-auto max-h-[70vh]'}`}>
+        <div ref={containerRef} className="app-pdf-content flex flex-col items-center border p-4 rounded-xl shadow-xs bg-base-100 w-full overflow-hidden">
+            <div className={`w-full flex justify-center max-w-full ${enablePageScroll ? 'overflow-hidden' : 'overflow-auto max-h-[70vh]'}`}>
                 <Document
                     key={cvUrlAAffiche}
                     file={cvUrlAAffiche}
@@ -52,6 +61,7 @@ export const PDFContent = ({ cvUrlAAffiche, enablePageScroll = false }) => {
                     className={enablePageScroll ? "flex flex-col items-center gap-4" : ""}
                 >
                     {enablePageScroll && numPages ? (
+                        // Toutes les pages, l'une sous l'autre
                         Array.from({ length: numPages }, (_, i) => (
                             <Page
                                 key={i + 1}
@@ -63,6 +73,7 @@ export const PDFContent = ({ cvUrlAAffiche, enablePageScroll = false }) => {
                             />
                         ))
                     ) : (
+                        // Une page à la fois, avec la pagination en dessous
                         <Page
                             pageNumber={pageNumber}
                             renderTextLayer={false}
@@ -101,7 +112,7 @@ export const PDFContent = ({ cvUrlAAffiche, enablePageScroll = false }) => {
 export const PDFVisioneuse = ({ cvUrlAAffiche, onClose }) => {
     const { t } = useTranslation();
     return (
-        <div className="modal-box w-11/12 max-w-5xl max-h-[90vh] flex flex-col bg-[radial-gradient(circle_at_top_left,#000CCB33,#00CCCFFF,#000CCB33)]">
+        <div className="app-pdf-viewer modal-box w-11/12 max-w-6xl max-h-[90vh] flex flex-col bg-[radial-gradient(circle_at_top_left,#000CCB33,#00CCCFFF,#000CCB33)]">
             <button
                 className="close-button absolute right-2 top-2 z-10"
                 type="button"

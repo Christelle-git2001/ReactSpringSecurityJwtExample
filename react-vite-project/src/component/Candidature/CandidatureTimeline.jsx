@@ -2,10 +2,11 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { FaCheck, FaTimesCircle } from "react-icons/fa";
 
-function CandidatureTimeline({ statut, statutEntrevue, afficherRetenue = true, regrouperEntrevue = false, afficherSignature = false, contratSigne = false, afficherEvaluation = false, evaluationSoumise = false, evaluationDisponible = false }) {
+function CandidatureTimeline({ statut, statutEntrevue, motifRefus, afficherRetenue = true, regrouperEntrevue = false, afficherSignature = false, contratSigne = false, afficherEvaluation = false, evaluationSoumise = false, evaluationDisponible = false }) {
     const { t } = useTranslation();
     const estRefusee = statut === "ENTREVUE_REFUSEE";
-    const candidatureRefusee = statut === "REFUSEE";
+    const offreDeclinee = statut === "OFFRE_DECLINEE" || motifRefus === "stage.refused_by_student";
+    const candidatureRefusee = statut === "REFUSEE" && !offreDeclinee;
 
     const steps = [
         { key: "SOUMISE", label: t("candidature.status.soumise") },
@@ -13,6 +14,7 @@ function CandidatureTimeline({ statut, statutEntrevue, afficherRetenue = true, r
         { key: "ENTREVUE_PLANIFIEE", label: t(estRefusee ? "candidature.status.entrevue_refusee" : regrouperEntrevue ? "candidature.interview_step" : "candidature.status.planifiee") },
         { key: "CONFIRMEE", label: t("candidature.status.confirmee") },
         { key: "ACCEPTEE", label: t(candidatureRefusee ? "candidature.status.refusee" : "candidature.status.acceptee") },
+        { key: "OFFRE_DECLINEE", label: t("candidature.status.offre_declinee") },
         ...(afficherSignature ? [{ key: "SIGNATURE_DEMARREE", label: t("candidature.status.signature_started") }] : []),
         { key: "CONTRAT_CREE", label: t(afficherSignature ? "candidature.status.contrat_signe" : "candidature.status.contrat") },
         ...(afficherEvaluation ? [{ key: "EVALUATION", label: t(evaluationSoumise
@@ -23,7 +25,7 @@ function CandidatureTimeline({ statut, statutEntrevue, afficherRetenue = true, r
     const order = steps.map(s => s.key);
     const etapesVisibles = steps.filter(step => (afficherRetenue || step.key !== "RETENUE_POUR_ENTREVUE")
         && (!regrouperEntrevue || step.key !== "CONFIRMEE"));
-    const statutTimeline = afficherEvaluation && evaluationSoumise ? "EVALUATION" : afficherSignature && statut === "CONTRAT_CREE" && !contratSigne ? "SIGNATURE_DEMARREE" : candidatureRefusee ? "ACCEPTEE" : estRefusee ? "ENTREVUE_PLANIFIEE"
+    const statutTimeline = afficherEvaluation && evaluationSoumise ? "EVALUATION" : afficherSignature && statut === "CONTRAT_CREE" && !contratSigne ? "SIGNATURE_DEMARREE" : offreDeclinee ? "OFFRE_DECLINEE" : candidatureRefusee ? "ACCEPTEE" : estRefusee ? "ENTREVUE_PLANIFIEE"
         : statut === "ENTREVUE_PLANIFIEE" && ["CONFIRMEE", "TERMINEE"].includes(statutEntrevue)
             ? "CONFIRMEE" : statut === "STAGE_TROUVE" ? "ACCEPTEE" : statut;
 
@@ -33,7 +35,7 @@ function CandidatureTimeline({ statut, statutEntrevue, afficherRetenue = true, r
         return stepIndex <= currentIndex;
     };
 
-    const etatEntrevue = statutEntrevue === "TERMINEE" || ["ACCEPTEE", "REFUSEE", "STAGE_TROUVE", "CONTRAT_CREE"].includes(statut) ? "TERMINEE"
+    const etatEntrevue = statutEntrevue === "TERMINEE" || ["ACCEPTEE", "OFFRE_DECLINEE", "REFUSEE", "STAGE_TROUVE", "CONTRAT_CREE"].includes(statut) ? "TERMINEE"
         : statutEntrevue === "CONFIRMEE" ? "CONFIRMEE" : "ENTREVUE_PLANIFIEE";
     const contenuEtape = (step) => (
         <>
@@ -67,15 +69,17 @@ function CandidatureTimeline({ statut, statutEntrevue, afficherRetenue = true, r
 
                 {etapesVisibles.map((step, index) => {
                     const completed = isCompleted(step.key);
-                    const refus = (estRefusee && step.key === "ENTREVUE_PLANIFIEE") || (candidatureRefusee && step.key === "ACCEPTEE");
+                    const refus = (estRefusee && step.key === "ENTREVUE_PLANIFIEE")
+                        || (candidatureRefusee && step.key === "ACCEPTEE")
+                        || (offreDeclinee && step.key === "OFFRE_DECLINEE");
                     const completedClass = refus ? "text-red-800 bg-red-100 font-bold" : "text-[#043462] bg-[#99F0EF] font-bold";
 
                     return (
                         <li key={step.key}>
                             {index !== 0 && (
                                 <hr
-                                    style={{ backgroundColor: completed ? "#99F0EF" : undefined }}
-                                    className={completed ? "!bg-[#99F0EF]" : "bg-gray-200"}
+                                    style={{ backgroundColor: completed ? "var(--app-timeline-completed)" : undefined }}
+                                    className={completed ? "bg-[#99F0EF]" : "bg-gray-200"}
                                 />
                             )}
 
@@ -106,8 +110,8 @@ function CandidatureTimeline({ statut, statutEntrevue, afficherRetenue = true, r
 
                             {index < etapesVisibles.length - 1 && (
                                 <hr
-                                    style={{ backgroundColor: completed ? "#99F0EF" : undefined }}
-                                    className={completed ? "!bg-[#99F0EF]" : "bg-gray-200"}
+                                    style={{ backgroundColor: completed ? "var(--app-timeline-completed)" : undefined }}
+                                    className={completed ? "bg-[#99F0EF]" : "bg-gray-200"}
                                 />
                             )}
                         </li>

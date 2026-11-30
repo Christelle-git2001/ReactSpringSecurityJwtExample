@@ -1,19 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
-import { obtenirToutesConvocations, obtenirCandidaturesEtudiant, accepterConvocation, refuserConvocation, accepterStage, refuserStage } from "../../api/etudiant.jsx";
+import { obtenirToutesConvocations, obtenirCandidaturesEtudiant, accepterStage, refuserStage } from "../../api/etudiant.jsx";
 import { FaBriefcase, FaCalendarAlt, FaCheckCircle, FaClock, FaHourglassHalf, FaMapMarkerAlt, FaVideo, FaUsers } from "react-icons/fa";
 import Button from "../Design/Button.jsx";
-import ConfirmationRefusConvocationModal from "./ConfirmationRefusConvocationModal.jsx";
 import EmptyContentMessage from "../Design/EmptyContentMessage.jsx";
 import CandidatureTimeline from "./CandidatureTimeline.jsx";
-import { FiLock } from "react-icons/fi";
-import ActionsDesactivees from "./ActionsDesactivees.jsx";
 import { actionsCandidatureDesactivees } from "../../utils/candidatureActions.js";
 import DecisionStageModal from "./DecisionStageModal.jsx";
-import Agenda from "../Entrevue/Agenda.jsx";
 import Sort from "../Design/Sort.jsx";
-import MotifRefus from "../Design/MotifRefus.jsx";
 import { useFilters } from "../../utils/useFilters.jsx";
 import { getStatusConfig } from "../../utils/getStatusConfig.jsx";
 
@@ -25,7 +20,7 @@ const FORMAT_KEYS = {
     PRESENTIEL: "entrevue.mode_onsite_title",
 };
 
-function MesCandidatures({ candidatures: candidaturesProp, onCandidaturesChange, loading: loadingProp = false, convocations: convocationsProp, onConvocationsChange, filters, offres = [], selectedActions = "TOUS" }) {
+function MesCandidatures({ title, candidatures: candidaturesProp, onCandidaturesChange, loading: loadingProp = false, convocations: convocationsProp, onConvocationsChange, filters, offres = [], selectedActions = "TOUS" }) {
     const { t, i18n } = useTranslation();
     const location = useLocation();
     const navigate = useNavigate();
@@ -44,8 +39,6 @@ function MesCandidatures({ candidatures: candidaturesProp, onCandidaturesChange,
         onCandidaturesChange?.(liste);
     };
     const [candidaturesOuvertes, setCandidaturesOuvertes] = useState(true);
-    const [agendaOuvert, setAgendaOuvert] = useState(false);
-    const [selectedDate, setSelectedDate] = useState("");
     const [sortOrder, setSortOrder] = useState("desc");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
@@ -54,12 +47,7 @@ function MesCandidatures({ candidatures: candidaturesProp, onCandidaturesChange,
     const [scrollRequest, setScrollRequest] = useState(0);
 
     const [submittingId, setSubmittingId] = useState(null);
-    const [actionError, setActionError] = useState(null);
-    const [refusingId, setRefusingId] = useState(null);
     const suivisRefs = useRef(new Map());
-    const [motifRefus, setMotifRefus] = useState("");
-    const [motifError, setMotifError] = useState(false);
-    const [confirmRefusId, setConfirmRefusId] = useState(null);
     const [decisionStage, setDecisionStage] = useState(null);
     const [erreurDecisionStage, setErreurDecisionStage] = useState(null);
 
@@ -138,21 +126,6 @@ function MesCandidatures({ candidatures: candidaturesProp, onCandidaturesChange,
         return () => cancelAnimationFrame(frame);
     }, [focusedCardId, focusedCandidatureId, scrollRequest, loading, loadingProp, candidaturesOuvertes, visibleCardIds]);
 
-    const repondre = async (id, action) => {
-        setSubmittingId(id);
-        setActionError(null);
-        try {
-            await action();
-            await charger();
-            triggerNotifications();
-        } catch (err) {
-            console.error("Erreur réponse convocation:", err);
-            setActionError("error.generic");
-        } finally {
-            setSubmittingId(null);
-        }
-    };
-
     const confirmerDecisionStage = async () => {
         if (!decisionStage || submittingId !== null) return;
         setSubmittingId(decisionStage.candidature.id);
@@ -170,36 +143,6 @@ function MesCandidatures({ candidatures: candidaturesProp, onCandidaturesChange,
         }
     };
 
-    const ouvrirRefus = (id, candidatureId) => {
-        suivisRefs.current.get(candidatureId)?.removeAttribute("open");
-        setRefusingId(id);
-        setMotifRefus("");
-        setMotifError(false);
-        setActionError(null);
-    };
-
-    const annulerRefus = () => {
-        setRefusingId(null);
-        setMotifRefus("");
-        setMotifError(false);
-    };
-
-    const demanderConfirmation = () => {
-        if (!motifRefus.trim()) {
-            setMotifError(true);
-            return;
-        }
-        setConfirmRefusId(refusingId);
-    };
-
-    const confirmerRefus = () => {
-        const id = confirmRefusId;
-        const motif = motifRefus.trim();
-        setConfirmRefusId(null);
-        annulerRefus();
-        repondre(id, () => refuserConvocation(id, motif));
-    };
-
     if (loading || loadingProp) {
         return <div className="p-8 text-center"><span className="loading loading-spinner" /></div>;
     }
@@ -213,54 +156,28 @@ function MesCandidatures({ candidatures: candidaturesProp, onCandidaturesChange,
             <details open={candidaturesOuvertes} onToggle={event => setCandidaturesOuvertes(event.currentTarget.open)}
                      className="collapse collapse-arrow overflow-visible transition-none bg-transparent">
                 <summary className="collapse-title px-0 text-xl font-bold text-[#043462]">
-                    {t("candidature.my_applications")} ({filtres.itemsFiltres.length})
+                    {title ?? t("candidature.my_applications")} ({filtres.itemsFiltres.length})
                 </summary>
                 <div className="collapse-content overflow-visible transition-none px-0">
                     <div className="my-4 h-px w-full bg-[#043462]" aria-hidden="true" />
                     <div className="mb-4 flex flex-wrap justify-end gap-3">
-                        <Button variant="secondary" size="small" icon={false} aria-expanded={agendaOuvert} aria-controls="agenda-candidatures"
-                                onClick={() => setAgendaOuvert(!agendaOuvert)}>
-                            <FaCalendarAlt aria-hidden="true" />{t(agendaOuvert ? "candidature.hide_agenda" : "candidature.view_agenda")}
-                        </Button>
                         <Sort className="border border-[#043462]/20 bg-white text-[#043462] shadow-sm"
                               sortOrder={sortOrder} onSortChange={setSortOrder}
                               newestLabel={t("candidature.newest_first")} oldestLabel={t("candidature.oldest_first")} />
                     </div>
-            {agendaOuvert && (
-                <section id="agenda-candidatures" className="mb-6">
-                    <Agenda compact entrevuesList={convocations.filter(c => c.statut !== "REFUSEE").map(c => ({
-                        id: c.id, candidatureId: c.candidatureId,
-                        statut: c.statut,
-                        candidatureComplete: candidatures.find(candidature => String(candidature.id) === String(c.candidatureId)),
-                        posteTitre: c.offreTitle, candidatNom: c.employeur?.businessName,
-                        date: c.dateHeureEntrevue?.split("T")[0], heure: c.dateHeureEntrevue?.split("T")[1]?.slice(0, 5),
-                        duree: c.duree, mode: c.format,
-                    }))} selectedDate={selectedDate} onDateSelect={setSelectedDate}
-                            onViewCandidature={entrevue => {
-                                filtres.resetFilters();
-                                setCandidaturesOuvertes(true);
-                                setFocusedCandidatureId(null);
-                                setFocusedCardId(entrevue.id);
-                                setScrollRequest(request => request + 1);
-                            }} />
-                </section>
-            )}
 
             <div>
-                    {actionError && <p role="alert" className="mb-3 text-sm text-red-700">{t(actionError)}</p>}
-
                     {filtres.itemsFiltres.length === 0 ? (
                         <EmptyContentMessage message={t(candidatures.length === 0 ? "candidature.none" : "candidature.no_matching_candidatures")} />
                     ) : (
                         <ul aria-label={t("candidature.my_applications")} className="flex flex-col gap-3">
                             {candidaturesTriees.map((c) => {
-                                const aRepondre = c.statutFiltre === "A_CONFIRMER";
                                 const enCours = submittingId !== null;
-                                const refusOuvert = refusingId === c.id;
                                 const isFocused = (focusedCardId !== null && focusedCardId === c.id) || focusedCandidatureId === c.candidatureId;
                                 const candidature = c.candidature;
                                 const actionsDesactivees = actionsCandidatureDesactivees(candidature);
                                 const stageChoisi = stageDeclare && !actionsDesactivees && ["STAGE_TROUVE", "CONTRAT_CREE"].includes(candidature.statut);
+                                const offreAcceptee = c.statutFiltre === "ACCEPTEE";
                                 const statutConfig = getStatusConfig(c.statutFiltre, t, "candidatureEtudiant");
                                 return (
                                     <li key={c.candidatureId} data-candidature-id={c.candidatureId} id={c.id ? `entrevue-${c.id}` : `candidature-${c.candidatureId}`} className="scroll-mt-6">
@@ -284,8 +201,7 @@ function MesCandidatures({ candidatures: candidaturesProp, onCandidaturesChange,
                                                 </div>
 
                                                 <div className="ml-auto flex shrink-0 flex-col items-end gap-2">
-                                                {actionsDesactivees && <span className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-700"><FiLock aria-hidden="true" />{t("candidature.actions_disabled")}</span>}
-                                                {!["ENTREVUE_PLANIFIEE", "A_CONFIRMER"].includes(c.statutFiltre) && <span className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-sm font-semibold ${actionsDesactivees ? "bg-slate-200 text-slate-600 border-slate-300" : statutConfig.className}`}>
+                                                {c.statutFiltre !== "ENTREVUE_PLANIFIEE" && <span className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-sm font-semibold ${statutConfig.className}`}>
                                                     {c.statut === "CONFIRMEE" && <FaCheckCircle aria-hidden="true" />}
                                                     {statutConfig.label}
                                                 </span>}
@@ -297,7 +213,7 @@ function MesCandidatures({ candidatures: candidaturesProp, onCandidaturesChange,
                                                     </Button>
                                                 )}
 
-                                                {candidature.statut === "ACCEPTEE" && (
+                                                {offreAcceptee && (
                                                     <div className="flex flex-wrap gap-2">
                                                         <Button variant="danger" size="small" disabled={enCours}
                                                             onClick={() => { setDecisionStage({ candidature, accepter: false }); setErreurDecisionStage(null); }}>
@@ -343,30 +259,16 @@ function MesCandidatures({ candidatures: candidaturesProp, onCandidaturesChange,
                                                         </span>
                                                     </div>
                                                         <div className="ml-auto flex flex-col items-end gap-2">
-                                                            {aRepondre && <p className="rounded-full border border-amber-300 bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">{t("convocation.interview_to_confirm")}</p>}
-                                                {aRepondre && !refusOuvert && (
-                                                    <div className="flex gap-2">
-                                                        <Button variant="danger" size="small" type="button" disabled={enCours}
-                                                                onClick={() => ouvrirRefus(c.id, c.candidatureId)}>
-                                                            {t("convocation.reject")}
-                                                        </Button>
-                                                        <Button variant="success" size="small" type="button" disabled={enCours}
-                                                                onClick={() => repondre(c.id, () => accepterConvocation(c.id))}>
-                                                            {t("convocation.accept")}
-                                                        </Button>
-                                                    </div>
-                                                )}
-                                                            {!aRepondre && <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${c.statut === "REFUSEE" ? "border-red-200 bg-red-100 text-red-800" : c.statut === "CONFIRMEE" ? "border-green-200 bg-green-100 text-green-800" : "border-slate-300 bg-slate-100 text-slate-700"}`}>
+                                                            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${c.statut === "REFUSEE" ? "border-red-200 bg-red-100 text-red-800" : c.statut === "CONFIRMEE" ? "border-green-200 bg-green-100 text-green-800" : c.statut === "A_CONFIRMER" ? "border-amber-300 bg-amber-100 text-amber-900" : "border-slate-300 bg-slate-100 text-slate-700"}`}>
                                                                 {c.statut === "TERMINEE" && <FaCheckCircle aria-hidden="true" />}
-                                                                {t(c.statut === "TERMINEE" ? "candidature.interview_completed" : c.statut === "CONFIRMEE" ? "candidature.status.confirmee" : c.statut === "REFUSEE" ? "candidature.status.entrevue_refusee" : "candidature.status.planifiee")}
-                                                            </span>}
+                                                                {t(c.statut === "TERMINEE" ? "candidature.interview_completed" : c.statut === "CONFIRMEE" ? "candidature.status.confirmee" : c.statut === "A_CONFIRMER" ? "convocation.interview_to_confirm" : c.statut === "REFUSEE" ? "candidature.status.entrevue_refusee" : "candidature.status.planifiee")}
+                                                            </span>
                                                         </div>
                                                     </div>
                                                 </section>
                                             )}
 
                                             </fieldset>
-                                            {actionsDesactivees && <div className="mx-4 mb-3"><ActionsDesactivees candidature={candidature} /></div>}
                                             </div>
 
                                             <details ref={element => {
@@ -379,7 +281,7 @@ function MesCandidatures({ candidatures: candidaturesProp, onCandidaturesChange,
                                                 <div className="collapse-content overflow-x-auto px-4">
                                                     {candidature ? (
                                                         <div className="min-w-max py-2">
-                                                            <CandidatureTimeline statut={candidature.statut} statutEntrevue={c.statut} contratSigne={candidature.contratSigne} afficherRetenue={false} regrouperEntrevue afficherSignature />
+                                                            <CandidatureTimeline statut={candidature.statut} statutEntrevue={c.statut} motifRefus={candidature.motifRefus} contratSigne={candidature.contratSigne} afficherRetenue={false} regrouperEntrevue afficherSignature />
 
                                                         </div>
                                                     ) : (
@@ -396,26 +298,6 @@ function MesCandidatures({ candidatures: candidaturesProp, onCandidaturesChange,
                                                 </div>
                                             )}
 
-                                            {aRepondre && !actionsDesactivees && refusOuvert && (
-                                                <div className="w-full p-5 flex flex-col gap-2">
-                                                    <MotifRefus
-                                                        id={`motif-${c.id}`}
-                                                        value={motifRefus}
-                                                        onChange={(value) => { setMotifRefus(value); setMotifError(false); }}
-                                                        error={motifError}
-                                                        disabled={enCours}
-                                                    />
-                                                    <div className="flex justify-end gap-2 mt-2">
-                                                        <Button variant="secondary" size="small" type="button" onClick={annulerRefus}>
-                                                            {t("actions.cancel_refusal")}
-                                                        </Button>
-                                                        <Button variant="danger" size="small" type="button" disabled={enCours}
-                                                                onClick={demanderConfirmation}>
-                                                            {t("convocation.confirm_refusal")}
-                                                        </Button>
-                                                    </div>
-                                                </div>
-                                            )}
                                         </div>
                                     </li>
                                 );
@@ -438,13 +320,6 @@ function MesCandidatures({ candidatures: candidaturesProp, onCandidaturesChange,
                 />
             )}
 
-            {confirmRefusId !== null && (
-                <ConfirmationRefusConvocationModal
-                    submitting={submittingId !== null}
-                    onConfirm={confirmerRefus}
-                    onClose={() => { if (submittingId === null) setConfirmRefusId(null); }}
-                />
-            )}
         </div>
     );
 }

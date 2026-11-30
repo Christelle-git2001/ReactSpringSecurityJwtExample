@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import LanguageSwitch from "../locales/LanguageSwitch.jsx";
 
 import AddEtudiant from "../component/registration/AddEtudiant.jsx";
 import AddProfesseur from "../component/registration/AddProfesseur.jsx";
@@ -25,11 +24,6 @@ function InscriptionHome({ addEtudiant, addProfesseur, addEmployeur, error, mess
 
     return (
         <div className="inscription-wrapper">
-
-            <div className="fixed top-4 right-4 z-50">
-                <LanguageSwitch />
-            </div>
-
             <div className="inscription-background">
                 <div className="circleDesign circleDesign-top-right" />
                 <div className="circleDesign circleDesign-bottom-left-1" />
@@ -49,6 +43,7 @@ function InscriptionHome({ addEtudiant, addProfesseur, addEmployeur, error, mess
                                 className={`inscription-btn ${
                                     active ? "inscription-btn-active" : "inscription-btn-inactive"
                                 }`}
+                                aria-pressed={active}
                             >
                                 {p.label}
                             </button>

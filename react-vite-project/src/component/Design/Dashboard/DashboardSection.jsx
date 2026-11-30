@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-const DashboardSection = ({ title, headerAction, children, className = "", collapsible = false }) => {
+const DashboardSection = ({ title, titleClassName = "", headerAction, children, className = "", collapsible = false }) => {
     const { t } = useTranslation();
     const [expanded, setExpanded] = useState(true);
     const toggleLabel = t(expanded ? "sidebar.collapse" : "sidebar.expand");
@@ -17,7 +17,7 @@ const DashboardSection = ({ title, headerAction, children, className = "", colla
             } : {})}
         >
             <Header className={`flex items-center justify-between gap-3 ${collapsible ? "collapse-title relative min-h-0 py-0 pl-0 pr-10" : ""}`}>
-                <h2 className="font-bold text-[#043462]">{title}</h2>
+                <h2 className={`font-bold text-[#043462] ${titleClassName}`}>{title}</h2>
                 <div className="flex shrink-0 flex-wrap items-center justify-end gap-3">
                     {headerAction && (
                         <div>

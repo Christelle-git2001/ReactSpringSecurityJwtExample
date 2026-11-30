@@ -206,58 +206,28 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
 
         Employeur employeur = employeurRepository.findByEmail(employeurEmail).orElseThrow(EmployeurIntrouvable::new);
 
-        for (CreationOffreDeStageDTO offreDemo : List.of(
-                new CreationOffreDeStageDTO("Développeur Java", "Développement d'API Java et Spring Boot.",
-                        24.0, Departement.INFORMATIQUE, LocalDate.now().plusDays(45),
-                        LocalDate.now().plusMonths(4), LocalDate.now().plusDays(30)),
-                new CreationOffreDeStageDTO("Développeur React", "Développement d'interfaces React et intégration d'API.",
-                        23.0, Departement.INFORMATIQUE, LocalDate.now().plusDays(45),
-                        LocalDate.now().plusMonths(4), LocalDate.now().plusDays(30)))) {
-            boolean dejaCreee = offreDeStageRepository.findAll().stream().anyMatch(offre ->
-                    offre.getTitle().equals(offreDemo.title()) && offre.getEmployeur() != null
-                            && offre.getEmployeur().getId().equals(employeur.getId()));
-            if (!dejaCreee) {
-                MultipartFile pdf = new MockMultipartFile("file", "offre.pdf", "application/pdf",
-                        pdfService.createOffreDeStagePdf(offreDemo, employeur).getInputStream());
-                OffreDeStageDTO offreCreee = employeurService.creerOffre(offreDemo, pdf, employeurEmail);
-                gestionnaireService.approuverOffre(offreCreee.id());
+        MultipartFile realCvAdrien = new MockMultipartFile("file", "cv.pdf", "application/pdf", pdfService.createCvPdf(etudiantAdrienObj).getInputStream());
+
+        OffreDeStageDTO devWebJr = trouverOffreExistante(dto1.title(), employeur);
+        if (devWebJr == null) {
+            MultipartFile realOffre1 = new MockMultipartFile("file", "offre.pdf", "application/pdf",
+                    pdfService.createOffreDeStagePdf(dto1, employeur).getInputStream());
+            try {
+                devWebJr = employeurService.creerOffre(dto1, realOffre1, employeurEmail);
+            } catch (DateFinAffichageApresDateDebutException e) {
+                System.out.println(e.getMessage());
             }
         }
 
-        MultipartFile realOffre1 = new MockMultipartFile("file", "offre.pdf", "application/pdf", pdfService.createOffreDeStagePdf(dto1, employeur).getInputStream());
-        MultipartFile realOffre2 = new MockMultipartFile("file", "offre.pdf", "application/pdf", pdfService.createOffreDeStagePdf(dto2, employeur).getInputStream());
-        MultipartFile realCvAdrien = new MockMultipartFile("file", "cv.pdf", "application/pdf", pdfService.createCvPdf(etudiantAdrienObj).getInputStream());
-
-        OffreDeStageDTO devWebJr = null;
-        try {
-            devWebJr = employeurService.creerOffre(dto1, realOffre1, employeurEmail);
-        } catch (DateFinAffichageApresDateDebutException e) {
-            System.out.println(e.getMessage());
-        }
-
-        OffreDeStageDTO techSuppInfo = null;
-        try {
-            techSuppInfo = employeurService.creerOffre(dto2, realOffre2, employeurEmail);
-        } catch (DateFinAffichageApresDateDebutException e) {
-            System.out.println(e.getMessage());
-        }
-
-        if (offreDeStageRepository.findAll().stream().noneMatch(o -> o.getTitle().equals("Technician Reseaux"))) {
-            OffreDeStage offreDeStage = new OffreDeStage("Technician Reseaux",
-                    "Support aux utilisateurs, diagnostic matériel, installation de logiciels.",
-                    20.0,
-                    Departement.INFORMATIQUE,
-                    LocalDate.now().plusDays(5),
-                    LocalDate.now().plusMonths(2),
-                    LocalDate.now().minusDays(2),
-                    Statut.ACCEPTEE,
-                    "offre.pdf",
-                    "uploads/offres",
-                    employeur,
-                    "",
-                    LocalDateTime.now()
-            );
-            offreDeStageRepository.save(offreDeStage);
+        OffreDeStageDTO techSuppInfo = trouverOffreExistante(dto2.title(), employeur);
+        if (techSuppInfo == null) {
+            MultipartFile realOffre2 = new MockMultipartFile("file", "offre.pdf", "application/pdf",
+                    pdfService.createOffreDeStagePdf(dto2, employeur).getInputStream());
+            try {
+                techSuppInfo = employeurService.creerOffre(dto2, realOffre2, employeurEmail);
+            } catch (DateFinAffichageApresDateDebutException e) {
+                System.out.println(e.getMessage());
+            }
         }
 
         if (cvEtudiantRepository.findByEtudiant(etudiantBadCv).isEmpty()) {
@@ -569,7 +539,24 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
             try {
                 etudiantService.actualiserStatutEtudiant(candidatureSephiroth.getEtudiant());
             } catch (Exception ignored) {}
+            preparerOffreDeclinee(candidatureSephiroth);
         }
+    }
+
+    private void preparerOffreDeclinee(Candidature candidature) {
+        candidature.setStatut(StatutCandidature.REFUSEE);
+        candidature.setMotifRefus("stage.refused_by_student");
+        candidatureRepository.save(candidature);
+        etudiantService.actualiserStatutEtudiant(candidature.getEtudiant());
+    }
+
+    private OffreDeStageDTO trouverOffreExistante(String titre, Employeur employeur) {
+        return offreDeStageRepository.findAll().stream()
+                .filter(offre -> titre.equals(offre.getTitle()) && offre.getEmployeur() != null
+                        && offre.getEmployeur().getId().equals(employeur.getId()))
+                .findFirst()
+                .map(OffreDeStageDTO::of)
+                .orElse(null);
     }
 
     private void preparerStageTrouve(Long candidatureId) {

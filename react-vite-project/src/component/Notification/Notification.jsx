@@ -27,7 +27,7 @@ const ROUTES_PAR_TYPE = {
     CV_STATUT_CHANGE: "/etudiant/cv#televerser",
     NOUVELLE_OFFRE_STAGE: "/etudiant",
     PROFESSEUR_ASSIGNE_ETUDIANT: "/professeur?filter=new",
-    CONVOCATION_ENTREVUE: "/etudiant",
+    CONVOCATION_ENTREVUE: "/etudiant/entrevues",
     CANDIDATURE_ACCEPTEE: "/etudiant",
     CANDIDATURE_REFUSEE: "/etudiant",
     CONVOCATION_ACCEPTEE: "/employeur/candidatures/details",
@@ -215,8 +215,13 @@ export default function Notification({ notifications = [], onMarkAsRead }) {
                 state.from = "/etudiant";
 
             } else if (notification.notificationType === "CONVOCATION_ENTREVUE") {
-                state.id = notification.variables?.ENTREVUE_ID;
-                state.from = "/etudiant";
+                const entrevueId = notification.variables?.ENTREVUE_ID;
+                if (!entrevueId) {
+                    setError(t("notifications.open_error"));
+                    return;
+                }
+                state.entrevueId = entrevueId;
+                state.from = "/etudiant/entrevues";
             } else if (["CANDIDATURE_ACCEPTEE", "CANDIDATURE_REFUSEE"].includes(notification.notificationType)) {
                 const candidatureId = notification.variables?.CANDIDATURE_ID;
                 if (!candidatureId) {
