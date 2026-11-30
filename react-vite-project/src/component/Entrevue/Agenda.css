@@ -3,7 +3,7 @@
 }
 
 .interview-calendar calendar-month {
-    --color-accent: #043462;
+    --color-accent: var(--app-brand-surface);
     --color-text-on-accent: white;
 }
 
@@ -13,12 +13,12 @@
 
 .interview-calendar calendar-month::part(today) {
     background: transparent;
-    color: #043462;
-    box-shadow: inset 0 0 0 1px #043462;
+    color: var(--app-heading);
+    box-shadow: inset 0 0 0 1px var(--app-focus);
 }
 
 .interview-calendar calendar-month::part(selected) {
-    background: #043462;
+    background: var(--app-brand-surface);
     color: white;
 }
 
@@ -37,6 +37,6 @@
 .interview-calendar calendar-month::part(heading) {
     font-size: 1.2rem;
     font-weight: 600;
-    color: #043462;
+    color: var(--app-heading);
 }
 

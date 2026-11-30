@@ -27,8 +27,16 @@ public class DonneesOffreService {
     }
 
     public List<OffreDeStageDTO> obtenirOffresEnAttente() {
-        return offreDeStageRepository.findByStatut(Statut.EN_ATTENTE)
-                .stream().map(OffreDeStageDTO::of).toList();
+        List<OffreDeStage> offres =
+                offreDeStageRepository.findByStatut(Statut.EN_ATTENTE);
+
+        return sessionService.filtrerParSessionActuelle(
+                        offres,
+                        OffreDeStage::getCreatedAt
+                )
+                .stream()
+                .map(OffreDeStageDTO::of)
+                .toList();
     }
 
     public long compterOffresParStatut(Statut statut) throws ParametreDonneesInvalideException {
@@ -37,8 +45,16 @@ public class DonneesOffreService {
     }
 
     public List<OffreDeStageDTO> obtenirOffresApprouvees() {
-        return offreDeStageRepository.findByStatut(Statut.ACCEPTEE)
-                .stream().map(OffreDeStageDTO::of).toList();
+        List<OffreDeStage> offres =
+                offreDeStageRepository.findByStatut(Statut.ACCEPTEE);
+
+        return sessionService.filtrerParSessionActuelle(
+                        offres,
+                        OffreDeStage::getCreatedAt
+                )
+                .stream()
+                .map(OffreDeStageDTO::of)
+                .toList();
     }
 
     public Long compterOffreActiveSessionActuelle(){

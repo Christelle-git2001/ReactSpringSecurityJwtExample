@@ -11,6 +11,8 @@ import com.lacouf.rsbjwt.repository.CvEtudiantRepository;
 import com.lacouf.rsbjwt.repository.EtudiantRepository;
 import com.lacouf.rsbjwt.service.SessionService;
 import com.lacouf.rsbjwt.service.dto.session.SessionDTO;
+
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -39,11 +41,26 @@ class DonneesEtudiantServiceTest {
 
     @BeforeEach
     void preparer() {
-        etudiant = Etudiant.builder().firstName("Seb").lastName("Test").email("seb@test.local")
-                .password("test").phoneNumber("5145550100").matricule("1234567")
-                .department(Departement.INFORMATIQUE).build();
+        etudiant = Etudiant.builder()
+                .firstName("Seb")
+                .lastName("Test")
+                .email("seb@test.local")
+                .password("test")
+                .phoneNumber("5145550100")
+                .matricule("1234567")
+                .department(Departement.INFORMATIQUE)
+                .build();
         etudiant.setId(1L);
+
+        lenient()
+                .when(sessionService.filtrerUtilisateursParSessionActuelle(anyList()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        lenient()
+                .when(sessionService.filtrerParSessionActuelle(anyList(), any()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
     }
+
 
     @Test
     void compteLesEtudiantsSansCvSansChargerLaListe() {

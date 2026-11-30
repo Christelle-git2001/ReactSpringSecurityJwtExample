@@ -52,11 +52,24 @@ public class DonneesEtudiantService {
     }
 
     public List<EtudiantDTO> obtenirEtudiantsInscrits() {
-        return etudiantRepository.findAll().stream().map(EtudiantDTO::of).toList();
+        List<Etudiant> tousLesEtudiants = etudiantRepository.findAll();
+
+        List<Etudiant> etudiantsInscrits =
+                sessionService.filtrerUtilisateursParSessionActuelle(tousLesEtudiants);
+
+        return etudiantsInscrits.stream()
+                .map(EtudiantDTO::of)
+                .toList();
     }
 
     public List<EtudiantDTO> obtenirEtudiantsSansCv() {
-        return etudiantRepository.findByCvIsNull().stream().map(EtudiantDTO::of).toList();
+        List<Etudiant> etudiantsSansCv =
+                etudiantRepository.findByCvIsNull();
+
+        return sessionService.filtrerUtilisateursParSessionActuelle(etudiantsSansCv)
+                .stream()
+                .map(EtudiantDTO::of)
+                .toList();
     }
 
     public List<EtudiantDTO> obtenirEtudiantsSansStage() {
@@ -78,7 +91,16 @@ public class DonneesEtudiantService {
     }
 
     public List<CvEtudiantDTO> obtenirCvEnAttente() {
-        return cvEtudiantRepository.findByStatut(Statut.EN_ATTENTE).stream().map(CvEtudiantDTO::of).toList();
+        List<CvEtudiant> cvs =
+                cvEtudiantRepository.findByStatut(Statut.EN_ATTENTE);
+
+        return sessionService.filtrerParSessionActuelle(
+                        cvs,
+                        CvEtudiant::getUploadDate
+                )
+                .stream()
+                .map(CvEtudiantDTO::of)
+                .toList();
     }
 
     public long compterCvParStatut(Statut statut) throws ParametreDonneesInvalideException {
@@ -96,7 +118,12 @@ public class DonneesEtudiantService {
     }
 
     public List<EtudiantDTO> obtenirEtudiantsSansEntrevue() {
-        return etudiantRepository.findSansEntrevue().stream().map(EtudiantDTO::of).toList();
+        List<Etudiant> etudiants = etudiantRepository.findSansEntrevue();
+
+        return sessionService.filtrerUtilisateursParSessionActuelle(etudiants)
+                .stream()
+                .map(EtudiantDTO::of)
+                .toList();
     }
 
     public List<EtudiantDTO> obtenirEtudiantsParProfesseur(Long professeurId) throws ParametreDonneesInvalideException {
@@ -156,5 +183,14 @@ public class DonneesEtudiantService {
                         || c.getStatut() == StatutCandidature.CONTRAT_CREE)
                 .map(c -> c.getEtudiant().getId())
                 .collect(Collectors.toSet());
+    }
+
+    public List<EtudiantDTO> obtenirEtudiantsAyantTrouveStage() {
+        List<Etudiant> etudiants = etudiantRepository.findByStatut(StatutEtudiant.STAGE_TROUVE);
+
+        return sessionService.filtrerUtilisateursParSessionActuelle(etudiants)
+                .stream()
+                .map(EtudiantDTO::of)
+                .toList();
     }
 }

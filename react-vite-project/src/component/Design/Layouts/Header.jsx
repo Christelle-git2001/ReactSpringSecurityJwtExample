@@ -64,17 +64,17 @@ function Header({ sidebarOpen, user }) {
     const tooltipText = sidebarOpen ? t("sidebar.collapse") : t("sidebar.expand");
 
     return (
-        <nav className="navbar w-full bg-gradient-to-r from-[#043462] via-[#2F4A7A] to-[#6C4CCF] justify-between px-2 sm:px-3">
+        <nav className="navbar app-navbar w-full bg-gradient-to-r from-[#043462] via-[#2F4A7A] to-[#6C4CCF] justify-between px-2 sm:px-3">
 
             <div className="navbar-start w-auto flex items-center gap-1.5 sm:gap-3">
-                <label
-                    htmlFor="my-drawer-4"
-                    aria-label={tooltipText}
-                    data-tip={tooltipText}
-                    className="btn btn-square btn-ghost drawer-button tooltip tooltip-bottom hover:bg-[#00CCCB] hover:text-white text-white shrink-0"
-                >
-                    <SideBarIcon />
-                </label>
+               <label
+                   htmlFor="my-drawer-4"
+                   aria-label={tooltipText}
+                   data-tip={tooltipText}
+                   className="btn btn-square btn-ghost drawer-button tooltip tooltip-bottom z-[200] hover:bg-[#00CCCB] hover:text-white text-white shrink-0"
+               >
+                   <SideBarIcon />
+               </label>
 
                 <div className="text-[#00CCCB] font-semibold flex items-center gap-2 shrink-0">
                     <img src={logo} alt="logo" className="h-8 w-8" />

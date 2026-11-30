@@ -37,7 +37,10 @@ class DonneesOffreServiceTest {
         offre.setTitle("Dev junior");
         offre.setStatut(statut);
         when(offreDeStageRepository.findByStatut(statut)).thenReturn(List.of(offre));
-
+        when(sessionService.filtrerParSessionActuelle(
+                anyList(),
+                any()
+        )).thenAnswer(invocation -> invocation.getArgument(0));
         var resultat = statut == Statut.EN_ATTENTE
                 ? donneesOffreService.obtenirOffresEnAttente() : donneesOffreService.obtenirOffresApprouvees();
 
