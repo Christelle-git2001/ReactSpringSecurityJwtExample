@@ -1098,24 +1098,26 @@
   },
   "evaluation_milieu": {
     "title": "Évaluation du milieu de stage",
+    "success": "L’évaluation du milieu de stage a été soumise avec succès.",
+    "close": "Fermer",
     "add_shift": "Ajouter une disponibilité",
     "remove_shift": "Retirer la disponibilité {{numero}}",
     "sections": {
-      "internship_info": "1. Informations sur le stage",
-      "supervisor": "2. Superviseur en entreprise",
-      "evaluation": "3. Évaluation",
-      "comments": "4. Commentaires",
-      "observations": "5. Observations générales"
+      "internship_info": "Identification de l’entreprise et du stage",
+      "supervisor": "Superviseur du stage",
+      "evaluation": "Évaluation",
+      "comments": "Commentaires",
+      "observations": "Observations générales"
     },
     "fields": {
-      "nomEntreprise": "Nom de l'entreprise",
+      "nomEntreprise": "Nom de l’entreprise",
       "personneContact": "Personne contact",
       "telephone": "Téléphone",
       "ville": "Ville",
       "nomStagiaire": "Nom du stagiaire",
-      "dateDebut": "Début du stage",
-      "dateFin": "Fin du stage",
-      "salaireHoraire": "Salaire ($/heure)",
+      "salaireHoraire": "Salaire horaire",
+      "dateDebut": "Date de début",
+      "dateFin": "Date de fin",
       "heuresMois1": "Heures/semaine – premier mois",
       "heuresMois2": "Heures/semaine – deuxième mois",
       "heuresMois3": "Heures/semaine – troisième mois",
@@ -1124,28 +1126,28 @@
       "a": "À"
     },
     "supervisor": {
-      "nom": "Nom du superviseur",
+      "firstName": "Prénom",
+      "lastName": "Nom",
       "fonction": "Fonction",
-      "telephone": "Téléphone",
-      "email": "Courriel"
-    },
-    "levels": {
-      "TOTALEMENT_EN_ACCORD": "Totalement en accord",
-      "PLUTOT_EN_ACCORD": "Plutôt en accord",
-      "PLUTOT_EN_DESACCORD": "Plutôt en désaccord",
-      "TOTALEMENT_EN_DESACCORD": "Totalement en désaccord",
-      "IMPOSSIBLE_DE_SE_PRONONCER": "Impossible de se prononcer"
+      "phone": "Téléphone"
     },
     "criteres": {
-      "tachesConformes": "Les tâches confiées au stagiaire sont conformes aux tâches annoncées dans l'entente de stage.",
-      "mesuresAccueil": "Des mesures d'accueil facilitent l'intégration du nouveau stagiaire.",
-      "tempsEncadrement": "Le temps réel consacré à l'encadrement du stagiaire est suffisant.",
-      "hygieneSecurite": "L'environnement de travail respecte les normes d'hygiène et de sécurité au travail.",
+      "tachesConformes": "Les tâches confiées au stagiaire sont conformes aux tâches annoncées dans l’entente de stage.",
+      "mesuresAccueil": "Des mesures d’accueil facilitent l’intégration du nouveau stagiaire.",
+      "tempsEncadrement": "Le temps réel consacré à l’encadrement du stagiaire est suffisant.",
+      "hygieneSecurite": "L’environnement de travail respecte les normes d’hygiène et de sécurité au travail.",
       "climatTravail": "Le climat de travail est agréable.",
       "salaireInteressant": "Le salaire offert est intéressant pour le stagiaire.",
       "communicationSuperviseur": "La communication avec le superviseur de stage facilite le déroulement du stage.",
-      "equipementAdequat": "L'équipement fourni est adéquat pour réaliser les tâches confiées.",
+      "equipementAdequat": "L’équipement fourni est adéquat pour réaliser les tâches confiées.",
       "volumeTravail": "Le volume de travail est acceptable."
+    },
+    "levels": {
+      "TOTALEMENT_EN_DESACCORD": "Totalement en désaccord",
+      "PLUTOT_EN_DESACCORD": "Plutôt en désaccord",
+      "PLUTOT_EN_ACCORD": "Plutôt en accord",
+      "TOTALEMENT_EN_ACCORD": "Totalement en accord",
+      "IMPOSSIBLE_DE_SE_PRONONCER": "Impossible de se prononcer"
     },
     "questions": {
       "milieuPrivilegie": "Ce milieu est à privilégier pour le",
@@ -1163,13 +1165,14 @@
       "OUI": "Oui",
       "NON": "Non"
     },
-    "disagree_hint": "* Tout désaccord doit être expliqué dans la section Commentaires.",
-    "required": "Veuillez remplir tous les champs obligatoires.",
-    "confirm_description": "Une fois soumise, l'évaluation sera enregistrée et ne pourra plus être modifiée.",
-    "submit": "Soumettre l'évaluation",
-    "view": "Voir l'évaluation",
-    "close": "Fermer",
-    "success": "L'évaluation a été soumise avec succès.",
-    "submitted_on": "Évaluation soumise le {{date}}."
+    "errors": {
+      "heures_max": "Entre 0 et {{max}} heures par semaine.",
+      "debut_quart": "Indiquez l’heure de début.",
+      "fin_quart": "Indiquez l’heure de fin du quart."
+    },
+    "disagree_hint": "Des commentaires sont obligatoires si vous êtes en désaccord avec au moins un énoncé.",
+    "required": "Veuillez remplir tous les champs obligatoires et répondre à toutes les questions.",
+    "confirm_description": "Une fois soumise, l’évaluation sera enregistrée et ne pourra plus être modifiée.",
+    "submit": "Soumettre l’évaluation"
   }
 }
