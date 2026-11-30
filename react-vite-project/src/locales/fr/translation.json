@@ -1230,7 +1230,7 @@
       "download": "Télécharger PDF",
       "download_short": "PDF"
     },
-    "results": "{{count}} résultat",
+    "results": "{{count}} résultat(s)",
     "loading": "Chargement...",
     "unavailable": "Indisponible",
     "pdf_loading": "Préparation du PDF...",
