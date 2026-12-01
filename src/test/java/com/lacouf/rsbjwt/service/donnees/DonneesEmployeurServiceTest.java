@@ -2,6 +2,8 @@ package com.lacouf.rsbjwt.service.donnees;
 
 import com.lacouf.rsbjwt.model.Employeur;
 import com.lacouf.rsbjwt.model.Enum.Saison;
+import com.lacouf.rsbjwt.model.auth.Credentials;
+import com.lacouf.rsbjwt.model.auth.Role;
 import com.lacouf.rsbjwt.repository.EmployeurRepository;
 import com.lacouf.rsbjwt.service.SessionService;
 import com.lacouf.rsbjwt.service.dto.session.SessionDTO;
@@ -32,8 +34,15 @@ class DonneesEmployeurServiceTest {
     @Test
     void compterEmployeurSessionActuelleRetourneLeNombreDEmployeursFiltres() {
         SessionDTO session = new SessionDTO(Saison.AUTOMNE, 2026);
+
+
         Employeur e1 = new Employeur();
+        e1.setId(1L);
+        e1.setCredentials(new Credentials("employeur@hotmail.com","password", Role.EMPLOYEUR));
+
         Employeur e2 = new Employeur();
+        e2.setId(2L);
+
         List<Employeur> tous = List.of(e1, e2);
 
         when(employeurRepository.findAll()).thenReturn(tous);

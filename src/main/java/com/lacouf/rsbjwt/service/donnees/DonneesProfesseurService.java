@@ -4,11 +4,13 @@ import com.lacouf.rsbjwt.model.Etudiant;
 import com.lacouf.rsbjwt.model.Professeur;
 import com.lacouf.rsbjwt.service.SessionService;
 import com.lacouf.rsbjwt.service.dto.session.SessionDTO;
+import com.lacouf.rsbjwt.service.dto.utilisateur.EtudiantDTO;
 import com.lacouf.rsbjwt.service.dto.utilisateur.ProfesseurDTO;
 import com.lacouf.rsbjwt.repository.ProfesseurRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 
 @Service
@@ -16,27 +18,24 @@ import java.util.List;
 public class DonneesProfesseurService {
     private final ProfesseurRepository professeurRepository;
     private final SessionService sessionService;
+    private final DonneesEtudiantService donneesEtudiantService;
 
-    public DonneesProfesseurService(ProfesseurRepository professeurRepository, SessionService sessionService) {
+    public DonneesProfesseurService(ProfesseurRepository professeurRepository, SessionService sessionService, DonneesEtudiantService donneesEtudiantService) {
         this.professeurRepository = professeurRepository;
         this.sessionService = sessionService;
+        this.donneesEtudiantService = donneesEtudiantService;
     }
 
     public List<ProfesseurDTO> obtenirProfesseurs() {
-        return professeurRepository.findAll().stream().map(ProfesseurDTO::of).toList();
+        return professeurRepository.findAll().stream()
+                .map(this::getProfesseurAvecNombreEleveAChargeCetteSession)
+                .toList();
     }
 
     public List<ProfesseurDTO> obtenirProfesseursSansEtudiants() {
         return professeurRepository.findByEtudiantsIsEmpty().stream().map(ProfesseurDTO::of).toList();
     }
 
-    public Long compterProfesseurSansEtudiant() {
-        return professeurRepository.countProfesseurByEtudiantsIsEmpty();
-    }
-
-    public Long compterProfesseurAvecEtudiant() {
-        return professeurRepository.countProfesseurByEtudiantsIsNotEmpty();
-    }
 
     public Long compterMoyenneEtudiantParProfesseur() {
         List<Professeur> professeurs = professeurRepository.findAll();
@@ -46,7 +45,7 @@ public class DonneesProfesseurService {
             return 0L;
 
         long nombreEleveTotal = professeursFiltre.stream()
-                .mapToLong(p -> p.getEtudiants() != null ? p.getEtudiants().size() : 0L)
+                .mapToLong(p -> p.getEtudiants() != null ? getProfesseurAvecNombreEleveAChargeCetteSession(p).nombreEleveACharge() : 0L)
                 .sum();
 
         return Math.round((double) nombreEleveTotal / professeursFiltre.size());
@@ -57,18 +56,40 @@ public class DonneesProfesseurService {
         return (long) filtrerListeParSessionActuelle(professeurs).size();
     }
 
+    public List<ProfesseurDTO> obtenirProfesseursAvecEtudiantsSessionActuelle() {
+        List<Professeur> profsSessionActuelle = filtrerListeParSessionActuelle(professeurRepository.findAll());
+
+        return profsSessionActuelle.stream()
+                .map(this::getProfesseurAvecNombreEleveAChargeCetteSession)
+                .filter(dto -> dto.nombreEleveACharge() > 0)
+                .toList();
+    }
+
+    public List<ProfesseurDTO> obtenirProfesseursSansEtudiantsSessionActuelle() {
+        List<Professeur> profsSessionActuelle = filtrerListeParSessionActuelle(professeurRepository.findAll());
+
+        return profsSessionActuelle.stream()
+                .map(this::getProfesseurAvecNombreEleveAChargeCetteSession)
+                .filter(dto -> dto.nombreEleveACharge() <= 0)
+                .toList();
+    }
+
     public Long countProfesseurAvecEtudiantSessionActuelle() {
-        List<Professeur> professeurs = professeurRepository.findByEtudiantsIsNotEmpty();
-        return (long) filtrerListeParSessionActuelle(professeurs).size();
+        return (long) obtenirProfesseursAvecEtudiantsSessionActuelle().size();
     }
 
     public Long countProfesseurSansEtudiantSessionActuelle() {
-        List<Professeur> professeurs = professeurRepository.findByEtudiantsIsEmpty();
-        return (long) filtrerListeParSessionActuelle(professeurs).size();
+      return (long) obtenirProfesseursSansEtudiantsSessionActuelle().size();
     }
 
     private List<Professeur> filtrerListeParSessionActuelle(List<Professeur> professeurs){
         SessionDTO sessionDTO = sessionService.getSessionActuelle();
       return sessionService.filtrerUtilisateursParSession(professeurs,sessionDTO.saison(),sessionDTO.annee());
+    }
+
+    private ProfesseurDTO getProfesseurAvecNombreEleveAChargeCetteSession(Professeur professeur) {
+        List<Etudiant> etudiants = professeur.getEtudiants() != null ? professeur.getEtudiants() : List.of();
+        int nbEtudiantsSession = donneesEtudiantService.filtrerUtilisateurParSessionActuelle(etudiants).size();
+        return ProfesseurDTO.of(professeur, nbEtudiantsSession);
     }
 }

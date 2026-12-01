@@ -106,7 +106,7 @@ class DonneesOffreServiceTest {
         offre2.setId(2L);
         List<OffreDeStage> offresSansStagiaire = List.of(offre1, offre2);
 
-        when(offreDeStageRepository.findByCandidaturesIsEmptyAndDisplayEndDateIsAfter(any(LocalDate.class)))
+        when(offreDeStageRepository.findOffresSansStagiaireEtDisplayEndDateAfter(any(LocalDate.class)))
                 .thenReturn(offresSansStagiaire);
         when(sessionService.getSessionActuelle()).thenReturn(session);
         when(sessionService.filtrerParSession(eq(offresSansStagiaire), eq(Saison.AUTOMNE), eq(2026), any()))
@@ -118,7 +118,7 @@ class DonneesOffreServiceTest {
         assertThat(resultat).isEqualTo(1L);
 
         var captor = ArgumentCaptor.forClass(LocalDate.class);
-        verify(offreDeStageRepository).findByCandidaturesIsEmptyAndDisplayEndDateIsAfter(captor.capture());
+        verify(offreDeStageRepository).findOffresSansStagiaireEtDisplayEndDateAfter(captor.capture());
         assertThat(captor.getValue()).isBetween(avantAppel, apresAppel);
         verifyNoMoreInteractions(offreDeStageRepository);
     }

@@ -171,3 +171,9 @@ export async function getMetric(){
         method : "GET"
     })
 }
+
+export async function obtenirDonneesMetrique(endpoint) {
+    return fetchJson(endpoint, {
+        method: "GET"
+    });
+}

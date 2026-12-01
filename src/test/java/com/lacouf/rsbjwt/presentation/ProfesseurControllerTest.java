@@ -90,6 +90,7 @@ public class ProfesseurControllerTest {
                 "1234567",
                 "123-123-1234",
                 "INFORMATIQUE",
+                0,
                 null
         );
 

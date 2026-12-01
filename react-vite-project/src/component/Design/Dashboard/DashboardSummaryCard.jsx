@@ -2,11 +2,11 @@ import React from "react";
 import {toneClasses} from "../../../utils/tones.jsx";
 
 
-function DashboardSummaryCard({ icon, value, label, tone = "blue", onClick, ariaLabel, actionLabel, className = "" }) {
+function DashboardSummaryCard({ icon, value, label, tone = "blue", onClick, ariaLabel, actionLabel, className = "", onClickIsGlobal = false }) {
     const styles = toneClasses[tone] || toneClasses.blue;
 
     return (
-        <div className={`rounded-xl border ${styles.border} bg-white shadow-sm p-4 flex items-center justify-between ${className}`}>
+        <div className={`rounded-xl border ${styles.border} bg-white shadow-sm p-4 flex items-center justify-between ${className}`} onClick={onClickIsGlobal ? onClick : undefined}>
             <div className="flex items-center gap-3">
                 <div className={`shrink-0 size-11 rounded-xl flex items-center justify-center ${styles.icon}`}>
                     {typeof icon === "function" ? icon({ className: "size-5" }) : icon}
@@ -18,7 +18,7 @@ function DashboardSummaryCard({ icon, value, label, tone = "blue", onClick, aria
                 </div>
             </div>
 
-            {onClick && (
+            {onClick && !onClickIsGlobal && (
                 <button
                     type="button"
                     onClick={onClick}

@@ -24,6 +24,8 @@ class DonneesProfesseurServiceTest {
     @Mock ProfesseurRepository professeurRepository;
     @Mock
     SessionService sessionService;
+    @Mock
+    DonneesEtudiantService donneesEtudiantService;
     @InjectMocks DonneesProfesseurService donneesProfesseurService;
 
     @Test
@@ -72,14 +74,22 @@ class DonneesProfesseurServiceTest {
     @Test
     void compteLesProfesseursAvecEtudiantDansLaSessionActuelle() {
         SessionDTO session = new SessionDTO(Saison.AUTOMNE, 2026);
+        var etudiant = new Etudiant();
+        etudiant.setId(10L);
+
         var p1 = new Professeur();
         p1.setId(1L);
-        List<Professeur> avecEtudiants = List.of(p1);
+        p1.setDepartment(Departement.INFORMATIQUE);
+        p1.setEtudiants(List.of(etudiant));
 
-        when(professeurRepository.findByEtudiantsIsNotEmpty()).thenReturn(avecEtudiants);
+        List<Professeur> tousLesProfs = List.of(p1);
+
+        when(professeurRepository.findAll()).thenReturn(tousLesProfs);
         when(sessionService.getSessionActuelle()).thenReturn(session);
-        when(sessionService.filtrerUtilisateursParSession(avecEtudiants, Saison.AUTOMNE, 2026))
-                .thenReturn(avecEtudiants);
+        when(sessionService.filtrerUtilisateursParSession(tousLesProfs, Saison.AUTOMNE, 2026))
+                .thenReturn(tousLesProfs);
+        when(donneesEtudiantService.filtrerUtilisateurParSessionActuelle(List.of(etudiant)))
+                .thenReturn(List.of(etudiant));
 
         assertThat(donneesProfesseurService.countProfesseurAvecEtudiantSessionActuelle()).isEqualTo(1L);
     }
@@ -89,12 +99,17 @@ class DonneesProfesseurServiceTest {
         SessionDTO session = new SessionDTO(Saison.AUTOMNE, 2026);
         var p1 = new Professeur();
         p1.setId(1L);
-        List<Professeur> sansEtudiants = List.of(p1);
+        p1.setDepartment(Departement.INFORMATIQUE);
+        p1.setEtudiants(List.of());
 
-        when(professeurRepository.findByEtudiantsIsEmpty()).thenReturn(sansEtudiants);
+        List<Professeur> tousLesProfs = List.of(p1);
+
+        when(professeurRepository.findAll()).thenReturn(tousLesProfs);
         when(sessionService.getSessionActuelle()).thenReturn(session);
-        when(sessionService.filtrerUtilisateursParSession(sansEtudiants, Saison.AUTOMNE, 2026))
-                .thenReturn(sansEtudiants);
+        when(sessionService.filtrerUtilisateursParSession(tousLesProfs, Saison.AUTOMNE, 2026))
+                .thenReturn(tousLesProfs);
+        when(donneesEtudiantService.filtrerUtilisateurParSessionActuelle(List.of()))
+                .thenReturn(List.of());
 
         assertThat(donneesProfesseurService.countProfesseurSansEtudiantSessionActuelle()).isEqualTo(1L);
     }
@@ -117,52 +132,29 @@ class DonneesProfesseurServiceTest {
     @Test
     void compterMoyenneEtudiantParProfesseurCalculeLaMoyenneArrondieDansLaSession() {
         SessionDTO session = new SessionDTO(Saison.AUTOMNE, 2026);
+        var etudiantsP1 = List.of(new Etudiant(), new Etudiant(), new Etudiant());
+        var etudiantsP2 = List.of(new Etudiant(), new Etudiant());
+
         var p1 = new Professeur();
         p1.setId(1L);
-        p1.setEtudiants(List.of(new Etudiant(), new Etudiant(), new Etudiant()));
+        p1.setDepartment(Departement.INFORMATIQUE);
+        p1.setEtudiants(etudiantsP1);
 
         var p2 = new Professeur();
         p2.setId(2L);
-        p2.setEtudiants(List.of(new Etudiant(), new Etudiant()));
+        p2.setDepartment(Departement.INFORMATIQUE);
+        p2.setEtudiants(etudiantsP2);
 
         List<Professeur> tous = List.of(p1, p2);
         when(professeurRepository.findAll()).thenReturn(tous);
         when(sessionService.getSessionActuelle()).thenReturn(session);
         when(sessionService.filtrerUtilisateursParSession(tous, Saison.AUTOMNE, 2026))
                 .thenReturn(tous);
+        when(donneesEtudiantService.filtrerUtilisateurParSessionActuelle(etudiantsP1))
+                .thenReturn(etudiantsP1);
+        when(donneesEtudiantService.filtrerUtilisateurParSessionActuelle(etudiantsP2))
+                .thenReturn(etudiantsP2);
 
         assertThat(donneesProfesseurService.compterMoyenneEtudiantParProfesseur()).isEqualTo(3L);
-    }
-
-    @Test
-    void compterProfesseurSansEtudiantRetourneLeNombreAttendu() {
-        when(professeurRepository.countProfesseurByEtudiantsIsEmpty()).thenReturn(2L);
-
-        assertThat(donneesProfesseurService.compterProfesseurSansEtudiant()).isEqualTo(2L);
-        verify(professeurRepository).countProfesseurByEtudiantsIsEmpty();
-    }
-
-    @Test
-    void compterProfesseurAvecEtudiantRetourneLeNombreAttendu() {
-        when(professeurRepository.countProfesseurByEtudiantsIsNotEmpty()).thenReturn(5L);
-
-        assertThat(donneesProfesseurService.compterProfesseurAvecEtudiant()).isEqualTo(5L);
-        verify(professeurRepository).countProfesseurByEtudiantsIsNotEmpty();
-    }
-
-    @Test
-    void compterProfesseurSansEtudiantRetourneZeroQuandAucunProfesseurSansEtudiant() {
-        when(professeurRepository.countProfesseurByEtudiantsIsEmpty()).thenReturn(0L);
-
-        assertThat(donneesProfesseurService.compterProfesseurSansEtudiant()).isZero();
-        verify(professeurRepository).countProfesseurByEtudiantsIsEmpty();
-    }
-
-    @Test
-    void compterProfesseurAvecEtudiantRetourneZeroQuandAucunProfesseurAvecEtudiant() {
-        when(professeurRepository.countProfesseurByEtudiantsIsNotEmpty()).thenReturn(0L);
-
-        assertThat(donneesProfesseurService.compterProfesseurAvecEtudiant()).isZero();
-        verify(professeurRepository).countProfesseurByEtudiantsIsNotEmpty();
     }
 }

@@ -57,14 +57,22 @@ public class DonneesOffreService {
                 .toList();
     }
 
-    public Long compterOffreActiveSessionActuelle(){
+    public List<OffreDeStageDTO> obtenirOffreActiveSessionActuelle(){
         List<OffreDeStage> offreDeStages = offreDeStageRepository.findByDisplayEndDateAfterAndStatutAcceptee(LocalDate.now());
-        return (long) filtrerOffreSessionActuelle(offreDeStages).size();
+        return filtrerOffreSessionActuelle(offreDeStages).stream().map(OffreDeStageDTO::of).toList();
+    }
+
+    public Long compterOffreActiveSessionActuelle(){
+        return (long) obtenirOffreActiveSessionActuelle().size();
+    }
+
+    public List<OffreDeStageDTO> obtenirOffreSansStagiaireSessionActuelle(){
+        List<OffreDeStage> offreDeStages = offreDeStageRepository.findOffresSansStagiaireEtDisplayEndDateAfter(LocalDate.now());
+        return filtrerOffreSessionActuelle(offreDeStages).stream().map(OffreDeStageDTO::of).toList();
     }
 
     public Long compterOffreSansStagiaireSessionActuelle(){
-        List<OffreDeStage> offreDeStages = offreDeStageRepository.findByCandidaturesIsEmptyAndDisplayEndDateIsAfter(LocalDate.now());
-        return (long) filtrerOffreSessionActuelle(offreDeStages).size();
+        return (long) obtenirOffreSansStagiaireSessionActuelle().size();
     }
 
     public Long compterOffreAvecAuMoinsUnStagiaireSessionActuelle(){
