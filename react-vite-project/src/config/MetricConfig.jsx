@@ -65,7 +65,7 @@ export const metricConfig = [
         role: [Role.GESTIONNAIRE],
         tone: "cyan_background",
         cards: [
-            { id: "nombreContratASigner", label: "dashboard.gestionnaire.nombre_contrat_a_signer", key: "nombreContratASigner", icon: TbContract, endpoint : ""  },
+            { id: "nombreContratASigner", label: "dashboard.gestionnaire.nombre_contrat_a_signer", key: "nombreContratASigner", icon: TbContract, endpoint : "gestionnaire/contrat/attente-signature"  },
             { id: "contratSigne", label: "dashboard.gestionnaire.contrat_signe", key: "contratSigne", icon: FaFileContract, endpoint : ""  },
             { id: "nombreContratGenerer", label: "dashboard.gestionnaire.nombre_contrat_generer", key: "nombreContratGenerer", icon: FaRegFilePdf, endpoint : ""   },
             { id: "contratBloque", label: "dashboard.gestionnaire.contrat_bloque", key: "contratBloque", icon: FaFileCircleQuestion, endpoint : ""  },

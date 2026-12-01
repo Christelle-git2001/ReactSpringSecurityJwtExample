@@ -29,6 +29,7 @@ import com.lacouf.rsbjwt.service.dto.candidature.CandidatureDTO;
 import com.lacouf.rsbjwt.service.dto.commun.DepartementDTO;
 import com.lacouf.rsbjwt.service.dto.commun.SecteurEmployeurDTO;
 import com.lacouf.rsbjwt.service.dto.contrat.ContratDTO;
+import com.lacouf.rsbjwt.service.dto.contrat.ResumeContratDTO;
 import com.lacouf.rsbjwt.service.dto.cv.CvEtudiantDTO;
 import com.lacouf.rsbjwt.service.dto.donnee.MetricGestionnaireDTO;
 import com.lacouf.rsbjwt.service.dto.entrevue.EntrevueDTO;
@@ -543,13 +544,17 @@ public class GestionnaireService {
         return 0;
     }
 
-    public MetricGestionnaireDTO getMetric() throws ParametreDonneesInvalideException {
+    public MetricGestionnaireDTO obtenirMetric() throws ParametreDonneesInvalideException {
         return MetricGestionnaireDTO.builder()
                 .etudiants(getMetricEtudiant())
                 .professeurs(getMetricProfesseur())
                 .employeurs(getMetricEmployeur())
                 .contrats(getMetricContrat())
                 .build();
+    }
+
+    public List<ResumeContratDTO> obtenirContratEnAttenteSignature(){
+        return donneesContratService.obtenirContratsASignerGestionnaireSessionActuelle();
     }
 
     private MetricGestionnaireDTO.EtudiantsStats getMetricEtudiant() throws ParametreDonneesInvalideException {

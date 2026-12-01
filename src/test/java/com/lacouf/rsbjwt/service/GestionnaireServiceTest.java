@@ -1686,7 +1686,7 @@ class GestionnaireServiceTest {
         when(donneesContratService.countAllSessionActuelle()).thenReturn(8L);
         when(donneesContratService.contratBloque()).thenReturn(1L);
 
-        MetricGestionnaireDTO resultat = gestionnaireService.getMetric();
+        MetricGestionnaireDTO resultat = gestionnaireService.obtenirMetric();
 
         assertThat(resultat).isNotNull();
         assertThat(resultat.etudiants()).satisfies(stats -> {
@@ -1740,7 +1740,7 @@ class GestionnaireServiceTest {
         when(donneesContratService.countAllSessionActuelle()).thenReturn(0L);
         when(donneesContratService.contratBloque()).thenReturn(0L);
 
-        MetricGestionnaireDTO resultat = gestionnaireService.getMetric();
+        MetricGestionnaireDTO resultat = gestionnaireService.obtenirMetric();
 
         assertThat(resultat.employeurs().tauxOffres()).isZero();
         assertThat(resultat.contrats().tauxFinalisation()).isZero();

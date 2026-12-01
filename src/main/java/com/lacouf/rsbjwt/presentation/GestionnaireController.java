@@ -28,6 +28,7 @@ import com.lacouf.rsbjwt.service.dto.commun.RejectionCommentDTO;
 import com.lacouf.rsbjwt.service.dto.commun.SecteurEmployeurDTO;
 import com.lacouf.rsbjwt.service.dto.contrat.ConfirmationSignatureDTO;
 import com.lacouf.rsbjwt.service.dto.contrat.ContratDTO;
+import com.lacouf.rsbjwt.service.dto.contrat.ResumeContratDTO;
 import com.lacouf.rsbjwt.service.dto.cv.CvEtudiantDTO;
 import com.lacouf.rsbjwt.service.dto.donnee.MetricGestionnaireDTO;
 import com.lacouf.rsbjwt.service.dto.entrevue.EntrevueDTO;
@@ -238,6 +239,11 @@ public class GestionnaireController {
 
     @GetMapping("/metric")
     public ResponseEntity<MetricGestionnaireDTO> getMetricGestionnaire() throws ParametreDonneesInvalideException {
-        return ResponseEntity.ok(gestionnaireService.getMetric());
+        return ResponseEntity.ok(gestionnaireService.obtenirMetric());
+    }
+
+    @GetMapping("/contrat/attente-signature")
+    public ResponseEntity<List<ResumeContratDTO>> getContratEnAttenteDeSignatureGestionnaire(){
+        return ResponseEntity.ok(gestionnaireService.obtenirContratEnAttenteSignature());
     }
 }

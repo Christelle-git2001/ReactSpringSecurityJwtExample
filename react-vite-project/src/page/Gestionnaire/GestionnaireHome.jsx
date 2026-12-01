@@ -185,6 +185,7 @@ const GestionnaireHome = ({ user }) => {
     };
 
     const handleViewCandidature = (candidature) => {
+        console.log(candidature)
         navigate(`/gestionnaire/candidatures/${candidature.id}/contrat`, {
             state: { candidature, from: "/gestionnaire" }
         });
@@ -314,6 +315,49 @@ const GestionnaireHome = ({ user }) => {
                 {date.toLocaleString(i18n.language || "fr", { dateStyle: "short", timeStyle: "short" })}
             </time></span>
         );
+    };
+
+    const adapterResumeContrat = (item) => {
+        const contrat = item?.contrat || {};
+        const cand = item?.candidature || {};
+        const signaturesEtudiantEmployeurOk = Boolean(
+            contrat.dateSignatureEtudiant && contrat.dateSignatureEmployeur
+        );
+
+        return {
+            ...cand,
+            id: cand.id ?? contrat.candidatureId,
+            contratId: contrat.id,
+            dateCreationContrat: contrat.createdAt,
+            contratASigner: signaturesEtudiantEmployeurOk && !contrat.dateSignatureGestionnaire,
+            contratSigne:
+                Boolean(cand.contratSigne) ||
+                (signaturesEtudiantEmployeurOk && Boolean(contrat.dateSignatureGestionnaire)),
+        };
+    };
+
+    const contratsMetriqueAdaptes = useMemo(
+        () => donneesMetrique.map(adapterResumeContrat),
+        [donneesMetrique]
+    );
+
+    const vueCandidature = {
+        items: contratsMetriqueAdaptes,
+        totalCount: contratsMetriqueAdaptes.length,
+        singularKey: "dashboard.contrat_generated",
+        pluralKey: "dashboard.contrat_generated_plural",
+        emptyMessage: contratsMetriqueAdaptes.length === 0 ? t("dashboard.no_contracts_to_sign") : "",
+        sortOrder: sortContratsOrder,
+        onSortChange: setSortContratsOrder,
+        renderItem: (candidature) => (
+            <CandidatureListItem
+                key={candidature.id}
+                candidature={candidature}
+                onClick={() => handleViewCandidature(candidature)}
+                actionLabel={t("dashboard.view_contract")}
+                onRappel={handleRappelerSignature}
+            />
+        ),
     };
 
     const vueEtudiants = {
@@ -454,6 +498,10 @@ const GestionnaireHome = ({ user }) => {
             ...vueOffre,
             title: t("dashboard.gestionnaire.offre_sans_stagiaire")
         },
+        nombreContratASigner:{
+            ...vueCandidature,
+            title: t("dashboard.gestionnaire.nombre_contrat_a_signer"),
+        },
         template: {
             title: t(""),
             items: [],
@@ -481,13 +529,11 @@ const GestionnaireHome = ({ user }) => {
     const vueActive = activeMetrique
         ? vuesParMetrique[activeMetrique] ?? {
         title: activeCard ? t(activeCard.label) : "",
-        items: donneesMetriqueTriees,
-        totalCount: donneesMetriqueTriees.length,
+        items: donneesMetrique,
+        totalCount: donneesMetrique.length,
         singularKey: "dashboard.result_count",
         pluralKey: "dashboard.results_count",
         emptyMessage: t("dashboard.no_results", ""),
-        sortOrder: sortMetriqueOrder,
-        onSortChange: setSortMetriqueOrder,
         renderItem: (item) =>
             rendreLigneGenerique(item, {
                 tone: activeCategory?.tone,

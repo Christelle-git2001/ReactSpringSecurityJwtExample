@@ -2,6 +2,7 @@ package com.lacouf.rsbjwt.service.donnees;
 
 import com.lacouf.rsbjwt.model.Contrat;
 import com.lacouf.rsbjwt.service.SessionService;
+import com.lacouf.rsbjwt.service.dto.contrat.ContratDTO;
 import com.lacouf.rsbjwt.service.dto.contrat.ResumeContratDTO;
 import com.lacouf.rsbjwt.repository.ContratRepository;
 import com.lacouf.rsbjwt.service.dto.session.SessionDTO;
@@ -45,6 +46,11 @@ public class DonneesContratService {
     public Long countAllSessionActuelle() {
         List<Contrat> contrats = contratRepository.findAll();
         return (long) filtrerListeParSessionActuelle(contrats).size();
+    }
+
+    public List<ResumeContratDTO> obtenirContratsASignerGestionnaireSessionActuelle() {
+        List<Contrat> contrats = contratRepository.findByDateSignatureGestionnaireIsNullAndDateSignatureEtudiantIsNotNullAndDateSignatureEmployeurIsNotNull();
+        return filtrerListeParSessionActuelle(contrats).stream().map(ResumeContratDTO::of).toList();
     }
 
     public Long contratBloque() {
