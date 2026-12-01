@@ -160,7 +160,7 @@ public class DonneesEtudiantService {
         return (long) idsAvecStage.size();
     }
 
-    private List<Etudiant> filtrerUtilisateurParSessionActuelle(List<Etudiant> etudiants){
+    public List<Etudiant> filtrerUtilisateurParSessionActuelle(List<Etudiant> etudiants){
         SessionDTO sessionDTO = sessionService.getSessionActuelle();
         return sessionService.filtrerUtilisateursParSession(etudiants,sessionDTO.saison(),sessionDTO.annee());
     }

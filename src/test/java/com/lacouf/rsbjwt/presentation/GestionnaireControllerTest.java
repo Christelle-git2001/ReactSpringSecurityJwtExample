@@ -586,6 +586,7 @@ public class GestionnaireControllerTest {
                         "P001",
                         "5141111111",
                         "Informatique",
+                        0,
                         null
                 ),
                 new ProfesseurDTO(
@@ -596,6 +597,7 @@ public class GestionnaireControllerTest {
                         "P002",
                         "5142222222",
                         "Informatique",
+                        0,
                         null
                 )
         );

@@ -29,7 +29,7 @@ const InfoRow = ({ label, value }) => {
     );
 };
 
-const EtudiantInfoCard = ({ etudiant, isNew, entrevueEtudiantSelectedSetter }) => {
+const EtudiantInfoCard = ({ etudiant, isNew, entrevueEtudiantSelectedSetter, showDemandeStage = true }) => {
     const { t } = useTranslation();
     const [candidatures, setCandidatures] = useState([]);
     const [error, setError] = useState("");
@@ -78,20 +78,22 @@ const EtudiantInfoCard = ({ etudiant, isNew, entrevueEtudiantSelectedSetter }) =
                 <InfoRow label={t("general.departement")} value={t("departement." +getDepartmentKey(etudiant?.department))} />
             </CardSection>
 
-            <CardSection>
-                <CardSectionHeader title={t("etudiant.card_professeur.information_stage")} />
-                {candidatures && candidatures.length > 0 ? (
-                    <Button onClick={() => {
-                        entrevueEtudiantSelectedSetter({
-                        etudiant : etudiant,
-                        candidatures : candidatures
-                    })
-                    }}
-                            role="details" className="w-full">{t("etudiant.card_professeur.voir_entrevue")}</Button>
-                ) : (
-                    <EmptyContentMessage message={t("etudiant.card_professeur.aucune_candidature")} />
-                )}
-            </CardSection>
+            {showDemandeStage && (
+                <CardSection>
+                    <CardSectionHeader title={t("etudiant.card_professeur.information_stage")} />
+                    {candidatures && candidatures.length > 0 ? (
+                        <Button onClick={() => {
+                            entrevueEtudiantSelectedSetter({
+                                etudiant : etudiant,
+                                candidatures : candidatures
+                            })
+                        }}
+                                role="details" className="w-full">{t("etudiant.card_professeur.voir_entrevue")}</Button>
+                    ) : (
+                        <EmptyContentMessage message={t("etudiant.card_professeur.aucune_candidature")} />
+                    )}
+                </CardSection>
+            )}
 
             {error && (
                 <div className="bg-red-500 p-1 rounded text-white text-xs">

@@ -13,6 +13,7 @@ public record ProfesseurDTO(
         String matricule,
         String phoneNumber,
         String department,
+        int nombreEleveACharge,
         LocalDateTime previousLoginAt)
     implements UserDTO {
 
@@ -25,6 +26,21 @@ public record ProfesseurDTO(
                 professeur.getMatricule(),
                 professeur.getPhoneNumber(),
                 professeur.getDepartment().getLabel(),
+                professeur.getEtudiants().size(),
+                professeur.getPreviousLoginAt()
+        );
+    }
+
+    public static ProfesseurDTO of(Professeur professeur, int nombreEleveAChargeSessionActuelle) {
+        return new ProfesseurDTO(
+                professeur.getId(),
+                professeur.getFirstName(),
+                professeur.getLastName(),
+                professeur.getEmail(),
+                professeur.getMatricule(),
+                professeur.getPhoneNumber(),
+                professeur.getDepartment().getLabel(),
+                nombreEleveAChargeSessionActuelle,
                 professeur.getPreviousLoginAt()
         );
     }
@@ -37,6 +53,6 @@ public record ProfesseurDTO(
 
     public static ProfesseurDTO empty() {
         return new ProfesseurDTO(-1,null,null,null,
-                null, null,null, null);
+                null, null,null,0, null);
     }
 }

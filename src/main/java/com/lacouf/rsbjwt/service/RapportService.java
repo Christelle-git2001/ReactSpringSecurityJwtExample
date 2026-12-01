@@ -1,13 +1,12 @@
 package com.lacouf.rsbjwt.service;
-import com.lacouf.rsbjwt.service.donnees.DonneesCandidatureService;
-import com.lacouf.rsbjwt.service.donnees.DonneesEntrevueService;
-import com.lacouf.rsbjwt.service.donnees.DonneesEtudiantService;
-import com.lacouf.rsbjwt.service.donnees.DonneesOffreService;
+import com.lacouf.rsbjwt.service.donnees.*;
 import com.lacouf.rsbjwt.service.dto.candidature.CandidatureDTO;
 import com.lacouf.rsbjwt.service.dto.cv.CvEtudiantDTO;
 import com.lacouf.rsbjwt.service.dto.entrevue.EntrevueDTO;
 import com.lacouf.rsbjwt.service.dto.offre.OffreDeStageDTO;
+import com.lacouf.rsbjwt.service.dto.utilisateur.EmployeurDTO;
 import com.lacouf.rsbjwt.service.dto.utilisateur.EtudiantDTO;
+import com.lacouf.rsbjwt.service.dto.utilisateur.ProfesseurDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,14 +20,18 @@ public class RapportService {
     private final DonneesEtudiantService donneesEtudiantService;
     private final DonneesCandidatureService donneesCandidatureService;
     private final DonneesEntrevueService donneesEntrevueService;
+    private final DonneesProfesseurService donneesProfesseurService;
+    private final DonneesEmployeurService donneesEmployeurService;
 
     public RapportService(DonneesOffreService donneesOffreService, DonneesEtudiantService donneesEtudiantService,
                           DonneesCandidatureService donneesCandidatureService,
-                          DonneesEntrevueService donneesEntrevueService) {
+                          DonneesEntrevueService donneesEntrevueService, DonneesProfesseurService donneesProfesseurService, DonneesEmployeurService donneesEmployeurService) {
         this.donneesOffreService = donneesOffreService;
         this.donneesEtudiantService = donneesEtudiantService;
         this.donneesCandidatureService = donneesCandidatureService;
         this.donneesEntrevueService = donneesEntrevueService;
+        this.donneesProfesseurService = donneesProfesseurService;
+        this.donneesEmployeurService = donneesEmployeurService;
     }
 
     public List<OffreDeStageDTO> obtenirOffresEnAttente() {
@@ -37,6 +40,14 @@ public class RapportService {
 
     public List<OffreDeStageDTO> obtenirOffresApprouvees() {
         return donneesOffreService.obtenirOffresApprouvees();
+    }
+
+    public List<OffreDeStageDTO> obtenirOffresActives(){
+        return donneesOffreService.obtenirOffreActiveSessionActuelle();
+    }
+
+    public List<OffreDeStageDTO> obtenirOffresSansCandidature(){
+        return donneesOffreService.obtenirOffreSansStagiaireSessionActuelle();
     }
 
     public List<EtudiantDTO> obtenirEtudiantsInscrits() {
@@ -67,6 +78,10 @@ public class RapportService {
         return donneesEtudiantService.obtenirEtudiantsAyantTrouveStage();
     }
 
+    public List<EtudiantDTO> obtenirEtudiantsSansStage() {
+        return donneesEtudiantService.obtenirEtudiantsSansStage();
+    }
+
     public List<CandidatureDTO> obtenirCandidaturesSansEvaluation() {
         return donneesCandidatureService.obtenirCandidaturesSansEvaluation();
     }
@@ -75,4 +90,19 @@ public class RapportService {
         return donneesCandidatureService.obtenirCandidaturesSansEvaluationMilieuStage();
     }
 
+    public List<ProfesseurDTO> obtenirProfesseurInscrit() {
+        return donneesProfesseurService.obtenirProfesseurs();
+    }
+
+    public List<ProfesseurDTO> obtenitProfesseurAvecEtudiantACharge(){
+        return donneesProfesseurService.obtenirProfesseursAvecEtudiantsSessionActuelle();
+    }
+
+    public List<ProfesseurDTO> obtenitProfesseurSansEtudiantACharge(){
+        return donneesProfesseurService.obtenirProfesseursSansEtudiantsSessionActuelle();
+    }
+
+    public List<EmployeurDTO> obtenirEmployeurInscrit(){
+        return donneesEmployeurService.obtenirEmployeurSessionActuelle();
+    }
 }
