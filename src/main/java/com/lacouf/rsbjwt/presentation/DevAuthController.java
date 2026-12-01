@@ -217,7 +217,6 @@ public class DevAuthController {
         return ResponseEntity.ok(token);
     }
 
-
     @PostMapping("/create/offre")
     public ResponseEntity<HttpStatus> devCreeOffre() throws EmployeurIntrouvable {
         Employeur employeur = employeurRepository.findAll()
@@ -239,5 +238,20 @@ public class DevAuthController {
                 .build();
         offreDeStageRepository.save(offreDeStage);
         return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    @PostMapping("/login/charles-ancien")
+    public ResponseEntity<String> devLoginCharlesAncien() throws Exception {
+        Etudiant etudiant = etudiantRepository.findByMatricule("7777777")
+                .orElseThrow(EtudiantIntrouvableException::new);
+
+        etudiant.setPreviousLoginAt(etudiant.getLastLoginAt());
+        etudiant.setLastLoginAt(LocalDateTime.now());
+        etudiantRepository.save(etudiant);
+
+        Authentication auth = new UsernamePasswordAuthenticationToken(
+                etudiant.getEmail(), null, etudiant.getAuthorities()
+        );
+        return ResponseEntity.ok(jwtTokenProvider.generateToken(auth));
     }
 }
