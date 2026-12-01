@@ -21,11 +21,11 @@ export const SCORES = {
 };
 const NIVEAU_PAR_SCORE = Object.fromEntries(Object.entries(SCORES).map(([niveau, score]) => [score, niveau]));
 
-export const CHAMPS_SUPERVISEUR = ["nom", "fonction", "telephone", "email"];
-
+export const CHAMPS_SUPERVISEUR = ["firstName", "lastName", "fonction", "phone"];
 export const HEURES = ["heuresMois1", "heuresMois2", "heuresMois3"];
-const QUARTS_VIDES = [{ de: "", a: "" }, { de: "", a: "" }, { de: "", a: "" }];
-
+export const MAX_HEURES_SEMAINE = 40;
+export const MAX_QUARTS = 3;
+export const quartVide = () => ({ de: "", a: "" });
 export function formulaireVide() {
     return {
         superviseur: Object.fromEntries(CHAMPS_SUPERVISEUR.map(c => [c, ""])),
@@ -36,14 +36,13 @@ export function formulaireVide() {
         nbStagiaireAccueil: "",
         engagerMemeStagiaire: "",
         quartsVariables: "",
-        quarts: QUARTS_VIDES,
-    };
+        quarts: [quartVide()],    };
 }
 
 export function versDto(form, candidatureId) {
     const scores = Object.fromEntries(CRITERES.map(c => [c.dto, SCORES[form.reponses[c.id]]]));
     return {
-        candiatureId: candidatureId,
+        candidatureId: candidatureId,
         superviseurStageDTO: { ...form.superviseur },
         obersvationGeneralDTO: {
             noStagePrivilegier: Number(form.noStagePrivilegier),
@@ -77,6 +76,5 @@ export function depuisDto(dto) {
         nbStagiaireAccueil: obs.nbStagiaireAccueil != null ? String(obs.nbStagiaireAccueil) : "",
         engagerMemeStagiaire: obs.engagerMemeStagiaire == null ? "" : (obs.engagerMemeStagiaire ? "OUI" : "NON"),
         quartsVariables: quarts.length > 0 ? "OUI" : "NON",
-        quarts: [...quarts, ...QUARTS_VIDES].slice(0, 3),
-    };
+        quarts: quarts.length > 0 ? quarts : [quartVide()],    };
 }
