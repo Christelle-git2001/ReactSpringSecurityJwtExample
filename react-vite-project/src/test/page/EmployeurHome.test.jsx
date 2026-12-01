@@ -12,6 +12,10 @@ jest.mock('react-pdf', () => ({
     pdfjs: { GlobalWorkerOptions: { workerSrc: '' } }
 }));
 
+jest.mock('cally', () => ({}), { virtual: true });
+jest.mock('../../api/gestionnaire.jsx', () => ({ getContratByCandidatureId: jest.fn() }));
+jest.mock('../../api/pdf.jsx', () => ({ obtenirContratPDF: jest.fn(), obtenirEvaluationStagiairePDF: jest.fn() }));
+
 const mockOpenDrawer = jest.fn();
 const mockNavigate = jest.fn();
 
@@ -22,6 +26,7 @@ jest.mock('react-router-dom', () => ({
 }));
 
 jest.mock('../../api/employeur.jsx', () => ({
+    getEntrevuesEmployeur: jest.fn(() => Promise.resolve([])),
     getOffresEmployeur: jest.fn(() => Promise.resolve([
         { id: 1, title: 'Développeur Web Junior', statut: 'ACCEPTEE', domain: 'INFORMATIQUE', description: 'Stage dev web' }
     ])),
