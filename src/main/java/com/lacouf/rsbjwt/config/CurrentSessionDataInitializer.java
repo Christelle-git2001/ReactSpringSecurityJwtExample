@@ -11,6 +11,7 @@ import com.lacouf.rsbjwt.model.*;
 import com.lacouf.rsbjwt.model.Enum.*;
 import com.lacouf.rsbjwt.repository.*;
 import com.lacouf.rsbjwt.service.*;
+import com.lacouf.rsbjwt.utils.StockageFichierUtils;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.env.Environment;
@@ -102,15 +103,6 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
                 gestionnaireService.creerCompteGestionnaire(gestionnaireDto);
             } catch (Exception ignored) {}
         }
-
-        // Sébastien (Inscrit Automne 2026)
-        if (etudiantRepository.findByMatricule("6565656").isEmpty()) {
-            try {
-                InscriptionEtudiantDTO etudiantDTO = new InscriptionEtudiantDTO("Sebastien", "Castonguay", "450-716-1217", "Sebastien.Castonguay@hotmail.com", "6565656", Departement.INFORMATIQUE.name(), "NoNeedButStillNeed", "NoNeedButStillNeed");
-                etudiantService.creerCompteEtudiant(etudiantDTO);
-            } catch (Exception ignored) {}
-        }
-        ajouterInscriptionSecurisee("6565656", Saison.AUTOMNE, 2026);
 
         // --- SCÉNARIO DE RÉINSCRIPTION POUR JULIE ---
         // 1. S'assurer que Julie existe et possède son inscription de session passée (Hiver 2026)
@@ -205,6 +197,59 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
                 LocalDate.now().plusDays(3));
 
         Employeur employeur = employeurRepository.findByEmail(employeurEmail).orElseThrow(EmployeurIntrouvable::new);
+
+        // Sébastien (Inscrit Automne 2026)
+        if (etudiantRepository.findByMatricule("6565656").isEmpty()) {
+            try {
+                InscriptionEtudiantDTO etudiantDTO = new InscriptionEtudiantDTO("Sebastien", "Castonguay", "450-716-1217", "Sebastien.Castonguay@hotmail.com", "6565656", Departement.INFORMATIQUE.name(), "NoNeedButStillNeed", "NoNeedButStillNeed");
+                etudiantService.creerCompteEtudiant(etudiantDTO);
+            } catch (Exception ignored) {}
+        }
+        ajouterInscriptionSecurisee("6565656", Saison.AUTOMNE, 2026);
+
+        Etudiant etudiantSebastien = etudiantRepository.findByMatricule("6565656").orElseThrow();
+        if (cvEtudiantRepository.findByEtudiant(etudiantSebastien)
+                .map(cv -> cv.getStatut() != Statut.ACCEPTEE).orElse(true)) {
+            MultipartFile cvSebastien = new MockMultipartFile("file", "cv_sebastien.pdf", "application/pdf",
+                    pdfService.createCvPdf(etudiantSebastien).getInputStream());
+            CvEtudiantDTO cv = etudiantService.televerserCv(cvSebastien, etudiantSebastien.getEmail());
+            gestionnaireService.approuverCurriculumVitae(cv.id());
+        }
+
+        OffreDeStageDTO offreJava = creerEtApprouverOffre(new CreationOffreDeStageDTO(
+                "Développeur Java Junior",
+                "Développement d'API REST avec Java et Spring Boot, accès aux données et tests unitaires.",
+                23.00,
+                Departement.INFORMATIQUE,
+                LocalDate.now().plusDays(14),
+                LocalDate.now().plusMonths(3),
+                LocalDate.now().plusDays(10)), employeur);
+
+        OffreDeStageDTO offreQualite = creerEtApprouverOffre(new CreationOffreDeStageDTO(
+                "Stagiaire Assurance Qualité Logicielle",
+                "Préparation de scénarios de test, validation des fonctionnalités et suivi des anomalies.",
+                21.00,
+                Departement.INFORMATIQUE,
+                LocalDate.now().plusDays(21),
+                LocalDate.now().plusMonths(4),
+                LocalDate.now().plusDays(14)), employeur);
+
+        OffreDeStageDTO offreBasesDeDonnees = creerEtApprouverOffre(new CreationOffreDeStageDTO(
+                "Développeur de bases de données",
+                "Conception de schémas relationnels, développement SQL, optimisation des requêtes et migrations de données.",
+                23.50,
+                Departement.INFORMATIQUE,
+                LocalDate.now().plusDays(28),
+                LocalDate.now().plusMonths(4),
+                LocalDate.now().plusDays(21)), employeur);
+
+        preparerCandidatureSebastien(etudiantSebastien, offreJava, StatutCandidature.ENTREVUE_PLANIFIEE,
+                StatutEntrevue.A_CONFIRMER, LocalDate.now().plusDays(2).atTime(10, 0));
+        preparerCandidatureSebastien(etudiantSebastien, offreQualite, StatutCandidature.ENTREVUE_PLANIFIEE,
+                StatutEntrevue.CONFIRMEE, LocalDate.now().plusDays(3).atTime(14, 0));
+        preparerCandidatureSebastien(etudiantSebastien, offreBasesDeDonnees, StatutCandidature.ACCEPTEE,
+                StatutEntrevue.TERMINEE, LocalDate.now().minusDays(1).atTime(11, 0));
+        etudiantService.actualiserStatutEtudiant(etudiantSebastien);
 
         MultipartFile realCvAdrien = new MockMultipartFile("file", "cv.pdf", "application/pdf", pdfService.createCvPdf(etudiantAdrienObj).getInputStream());
 
@@ -577,7 +622,7 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
         }
     }
 
-    private void preparerCandidaturePourEvaluation(Etudiant etudiant, Employeur employeur) {
+    private void preparerCandidaturePourEvaluation(Etudiant etudiant, Employeur employeur) throws Exception {
         LocalDate aujourdHui = LocalDate.now();
         String titreOffre = "Soutien Informatique";
         OffreDeStage offre = offreDeStageRepository.findAll().stream()
@@ -592,8 +637,6 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
                         .endDate(aujourdHui.plusDays(14))
                         .displayEndDate(aujourdHui.minusDays(1))
                         .statut(Statut.ACCEPTEE)
-                        .fileName("offre_test_evaluation.pdf")
-                        .storagePath("uploads/offres")
                         .employeur(employeur)
                         .rejectionComment("")
                         .build());
@@ -602,6 +645,13 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
         offre.setDisplayEndDate(aujourdHui.minusDays(1));
         offre.setStatut(Statut.ACCEPTEE);
         offre.setEmployeur(employeur);
+        CreationOffreDeStageDTO dto = new CreationOffreDeStageDTO(offre.getTitle(), offre.getDescription(),
+                offre.getSalary(), offre.getDomain(), offre.getStartDate(), offre.getEndDate(), offre.getDisplayEndDate());
+        MultipartFile fichier = new MockMultipartFile("file", "offre_test_evaluation.pdf", "application/pdf",
+                pdfService.createOffreDeStagePdf(dto, employeur).getInputStream());
+        var chemin = StockageFichierUtils.sauvegarderPdf(fichier, java.nio.file.Path.of("uploads", "offres"));
+        offre.setFileName(fichier.getOriginalFilename());
+        offre.setStoragePath(chemin.toString());
         offre = offreDeStageRepository.save(offre);
 
         OffreDeStage offreFinale = offre;
@@ -647,5 +697,53 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
             Inscription nouvelleInscription = new Inscription(etudiant, saison, annee);
             inscriptionRepository.save(nouvelleInscription);
         }
+    }
+
+    private OffreDeStageDTO creerEtApprouverOffre(CreationOffreDeStageDTO dto, Employeur employeur) throws Exception {
+        OffreDeStageDTO offre = trouverOffreExistante(dto.title(), employeur);
+        if (offre == null) {
+            MultipartFile fichier = new MockMultipartFile("file", "offre.pdf", "application/pdf",
+                    pdfService.createOffreDeStagePdf(dto, employeur).getInputStream());
+            offre = employeurService.creerOffre(dto, fichier, employeur.getEmail());
+        }
+        if (offre.statut() == Statut.EN_ATTENTE) {
+            offre = gestionnaireService.approuverOffre(offre.id());
+        }
+        return offre;
+    }
+
+
+    private void preparerCandidatureSebastien(Etudiant etudiant, OffreDeStageDTO offreDto,
+            StatutCandidature statutCandidature, StatutEntrevue statutEntrevue, LocalDateTime dateEntrevue) {
+        OffreDeStage offre = offreDeStageRepository.findById(offreDto.id()).orElseThrow();
+        Candidature candidature = candidatureRepository.findByOffreDeStage(offre).stream()
+                .filter(c -> c.getEtudiant().getId().equals(etudiant.getId()))
+                .findFirst()
+                .orElseGet(() -> Candidature.builder()
+                        .etudiant(etudiant)
+                        .offreDeStage(offre)
+                        .dateCandidature(LocalDateTime.now().minusDays(7))
+                        .build());
+        if (candidature.getStatut() != StatutCandidature.SOUMISE
+                && candidature.getStatut() != StatutCandidature.RETENUE_POUR_ENTREVUE) return;
+        candidature = candidatureRepository.save(candidature);
+
+        Candidature candidaturePourEntrevue = candidature;
+        Entrevue entrevue = entrevueRepository.findByCandidatureId(candidature.getId())
+                .orElseGet(() -> Entrevue.builder()
+                        .candidature(candidaturePourEntrevue)
+                        .format(FormatEntrevue.EN_LIGNE)
+                        .dateHeureEntrevue(dateEntrevue)
+                        .dateCreation(LocalDateTime.now().minusDays(5))
+                        .duree(30)
+                        .build());
+        entrevue.setStatut(statutEntrevue);
+        entrevue.setDateHeureEntrevue(dateEntrevue);
+        entrevue.setDateConfirmation(statutEntrevue == StatutEntrevue.A_CONFIRMER
+                ? null : LocalDateTime.now().minusDays(4));
+        entrevue.setDateReponse(entrevue.getDateConfirmation());
+        entrevueRepository.save(entrevue);
+        candidature.setStatut(statutCandidature);
+        candidatureRepository.save(candidature);
     }
 }
