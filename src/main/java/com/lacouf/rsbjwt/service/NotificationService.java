@@ -39,20 +39,17 @@ public class NotificationService {
     private final EtudiantRepository etudiantRepository;
     private final CandidatureRepository candidatureRepository;
     private final EmployeurRepository employeurRepository;
-    private final ProfesseurRepository professeurRepository;
     private final ContratRepository contratRepository;
     private final EvaluationStagiaireRepository evaluationStagiaireRepository;
 
     public NotificationService(NotificationRepository notificationRepository, UserAppRepository userAppRepository,
-                               EtudiantRepository etudiantRepository, CandidatureRepository candidatureRepository,
-                               EmployeurRepository employeurRepository, ProfesseurRepository professeurRepository,
+                               EtudiantRepository etudiantRepository, CandidatureRepository candidatureRepository, EmployeurRepository employeurRepository,
                                ContratRepository contratRepository, EvaluationStagiaireRepository evaluationStagiaireRepository) {
         this.notificationRepository = notificationRepository;
         this.userAppRepository = userAppRepository;
         this.etudiantRepository = etudiantRepository;
         this.candidatureRepository = candidatureRepository;
         this.employeurRepository = employeurRepository;
-        this.professeurRepository = professeurRepository;
         this.contratRepository = contratRepository;
         this.evaluationStagiaireRepository = evaluationStagiaireRepository;
     }

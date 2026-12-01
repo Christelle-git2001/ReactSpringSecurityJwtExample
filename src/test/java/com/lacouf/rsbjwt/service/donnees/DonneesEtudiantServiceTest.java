@@ -380,4 +380,38 @@ class DonneesEtudiantServiceTest {
         verify(etudiantRepository).findAll();
         verify(candidatureRepository).findAll();
     }
+
+    @Test
+    void obtientLesEtudiantsAyantTrouveUnStageFiltresParSessionActuelle() {
+        Etudiant etudiantHorsSession = Etudiant.builder()
+                .firstName("Marc")
+                .lastName("HorsSession")
+                .email("marc@test.local")
+                .password("test")
+                .phoneNumber("5145550199")
+                .matricule("9876543")
+                .department(Departement.INFORMATIQUE)
+                .build();
+        etudiantHorsSession.setId(2L);
+        etudiantHorsSession.setStatut(StatutEtudiant.STAGE_TROUVE);
+
+        etudiant.setStatut(StatutEtudiant.STAGE_TROUVE);
+        List<Etudiant> etudiantsTrouves = List.of(etudiant, etudiantHorsSession);
+
+        when(etudiantRepository.findByStatut(StatutEtudiant.STAGE_TROUVE)).thenReturn(etudiantsTrouves);
+        when(sessionService.filtrerUtilisateursParSessionActuelle(etudiantsTrouves))
+                .thenReturn(List.of(etudiant));
+
+        var resultat = donneesEtudiantService.obtenirEtudiantsAyantTrouveStage();
+
+        assertThat(resultat)
+                .singleElement()
+                .satisfies(dto -> {
+                    assertThat(dto.id()).isEqualTo(1L);
+                    assertThat(dto.email()).isEqualTo("seb@test.local");
+                });
+
+        verify(etudiantRepository).findByStatut(StatutEtudiant.STAGE_TROUVE);
+        verify(sessionService).filtrerUtilisateursParSessionActuelle(etudiantsTrouves);
+    }
 }

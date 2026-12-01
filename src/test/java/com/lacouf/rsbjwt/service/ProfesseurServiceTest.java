@@ -8,15 +8,15 @@ import com.lacouf.rsbjwt.exception.utilisateur.MatriculeExistantException;
 import com.lacouf.rsbjwt.exception.utilisateur.MotDePasseNonCorrespondantException;
 import com.lacouf.rsbjwt.exception.utilisateur.NumeroTelephoneExistantException;
 import com.lacouf.rsbjwt.exception.utilisateur.UtilisateurIntrouvableException;
+import com.lacouf.rsbjwt.model.Enum.*;
 import com.lacouf.rsbjwt.service.dto.candidature.CandidatureDTO;
 import com.lacouf.rsbjwt.service.dto.candidature.ResumeStageEtudiantDTO;
+import com.lacouf.rsbjwt.service.dto.entrevue.EntrevueDTO;
+import com.lacouf.rsbjwt.service.dto.evaluation_stagiaire.StageEtudiantDTO;
 import com.lacouf.rsbjwt.service.dto.session.SessionDTO;
 import com.lacouf.rsbjwt.service.dto.utilisateur.InscriptionProfesseurDTO;
 import com.lacouf.rsbjwt.service.dto.utilisateur.ProfesseurDTO;
 import com.lacouf.rsbjwt.model.*;
-import com.lacouf.rsbjwt.model.Enum.Departement;
-import com.lacouf.rsbjwt.model.Enum.SecteurActivite;
-import com.lacouf.rsbjwt.model.Enum.Statut;
 import com.lacouf.rsbjwt.repository.*;
 import com.lacouf.rsbjwt.repository.EvaluationMillieuStageRepository;
 import com.lacouf.rsbjwt.service.dto.EvaluationMillieuStage.EvaluationMillieuStageDTO;
@@ -32,14 +32,13 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 import static org.assertj.core.api.Assertions.assertThat;
-
-import com.lacouf.rsbjwt.model.Enum.Saison;
 
 
 import static org.mockito.Mockito.when;
@@ -73,6 +72,9 @@ public class ProfesseurServiceTest {
 
     @Mock
     private InscriptionRepository inscriptionRepository;
+
+    @Mock
+    private EntrevueRepository entrevueRepository;
 
     @InjectMocks
     private ProfesseurService professeurService ;
@@ -470,6 +472,195 @@ public class ProfesseurServiceTest {
 
         verify(candidatureRepository).findById(candidatureId);
         verify(evaluationMillieuStageRepository, never()).save(any(EvaluationMillieuStage.class));
+    }
+
+    private Etudiant creerEtudiantAssigne(Long id, String prenom, String nom, String email, String matricule) {
+        Etudiant etudiant = new Etudiant(
+                prenom,
+                nom,
+                email,
+                "514-555-0100",
+                Departement.INFORMATIQUE,
+                matricule,
+                "password"
+        );
+        etudiant.setId(id);
+        return etudiant;
+    }
+
+    private void stubEtudiantsAssignes(List<Etudiant> assignes) {
+        when(userAppRepository.findUserAppByEmail("carole.test@gmail.com"))
+                .thenReturn(Optional.of(professeur));
+        when(etudiantRepository.findAllByProfesseurId(1L))
+                .thenReturn(assignes);
+        when(sessionService.filtrerUtilisateursParSessionActuelle(assignes))
+                .thenReturn(assignes);
+        when(sessionService.filtrerParSessionActuelle(eq(assignes), any()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+    }
+
+    @Test
+    void doitRetournerListeVideQuandAucunEtudiantAssignePourCandidatures() throws Exception {
+        stubEtudiantsAssignes(List.of());
+
+        List<CandidatureDTO> resultat = professeurService.getCandidaturesDeMesEtudiants();
+
+        assertThat(resultat).isEmpty();
+        verify(candidatureRepository, never()).findAllByEtudiantIdIn(any());
+    }
+
+    @Test
+    void doitRetournerLesCandidaturesDesEtudiantsAssignes() throws Exception {
+        Etudiant etudiant1 = creerEtudiantAssigne(10L, "Jean", "Dupuis", "jean.dupuis@test.com", "E001");
+        Etudiant etudiant2 = creerEtudiantAssigne(20L, "Claire", "Martin", "claire.martin@test.com", "E002");
+        stubEtudiantsAssignes(List.of(etudiant1, etudiant2));
+
+        Employeur employeur = Employeur.builder()
+                .firstName("Gerard")
+                .lastName("Robert")
+                .town("Mercier")
+                .phone("165-685-4569")
+                .email("Gerard.Robert@hotmail.com")
+                .businessName("Gerard inc")
+                .businessSector(SecteurActivite.AEROSPATIAL)
+                .password("Losange12%")
+                .build();
+        employeur.setId(99L);
+
+        OffreDeStage offre = new OffreDeStage();
+        offre.setId(100L);
+        offre.setTitle("Développeur Java");
+        offre.setEmployeur(employeur);
+        offre.setCreatedAt(LocalDateTime.of(2026, 10, 15, 9, 0));
+
+        Candidature candidature = new Candidature(etudiant1, offre, LocalDateTime.now());
+        candidature.setId(50L);
+
+        List<Candidature> candidatures = List.of(candidature);
+        when(candidatureRepository.findAllByEtudiantIdIn(List.of(10L, 20L)))
+                .thenReturn(candidatures);
+        when(sessionService.filtrerParSessionActuelle(eq(candidatures), any()))
+                .thenReturn(candidatures);
+
+        List<CandidatureDTO> resultat = professeurService.getCandidaturesDeMesEtudiants();
+
+        assertThat(resultat)
+                .hasSize(1)
+                .first()
+                .extracting(CandidatureDTO::id, CandidatureDTO::etudiantId, CandidatureDTO::offreId)
+                .containsExactly(50L, 10L, 100L);
+        verify(candidatureRepository).findAllByEtudiantIdIn(List.of(10L, 20L));
+    }
+
+    @Test
+    void doitRetournerListeVideQuandAucunEtudiantAssignePourEntrevues() throws Exception {
+        stubEtudiantsAssignes(List.of());
+
+        List<EntrevueDTO> resultat = professeurService.getEntrevuesDeMesEtudiants();
+
+        assertThat(resultat).isEmpty();
+        verify(entrevueRepository, never()).findByCandidatureEtudiantIdInOrderByDateHeureEntrevueAsc(any());
+    }
+
+    @Test
+    void doitRetournerLesEntrevuesDesEtudiantsAssignes() throws Exception {
+        Etudiant etudiant1 = creerEtudiantAssigne(10L, "Jean", "Dupuis", "jean.dupuis@test.com", "E001");
+        Etudiant etudiant2 = creerEtudiantAssigne(20L, "Claire", "Martin", "claire.martin@test.com", "E002");
+        stubEtudiantsAssignes(List.of(etudiant1, etudiant2));
+
+        Employeur employeur = Employeur.builder()
+                .firstName("Gerard")
+                .lastName("Robert")
+                .town("Mercier")
+                .phone("165-685-4569")
+                .email("Gerard.Robert@hotmail.com")
+                .businessName("Gerard inc")
+                .businessSector(SecteurActivite.AEROSPATIAL)
+                .password("Losange12%")
+                .build();
+        employeur.setId(99L);
+
+        OffreDeStage offre = new OffreDeStage();
+        offre.setId(100L);
+        offre.setTitle("Développeur Backend");
+        offre.setEmployeur(employeur);
+        offre.setCreatedAt(LocalDateTime.of(2026, 10, 20, 14, 0));
+
+        Candidature candidature = new Candidature(etudiant2, offre, LocalDateTime.now());
+        candidature.setId(60L);
+
+        Entrevue entrevue = Entrevue.builder()
+                .candidature(candidature)
+                .format(FormatEntrevue.EN_LIGNE)
+                .dateHeureEntrevue(LocalDateTime.now().plusDays(2))
+                .dateCreation(LocalDateTime.now())
+                .build();
+        entrevue.setId(70L);
+
+        List<Entrevue> entrevues = List.of(entrevue);
+        when(entrevueRepository.findByCandidatureEtudiantIdInOrderByDateHeureEntrevueAsc(List.of(10L, 20L)))
+                .thenReturn(entrevues);
+        when(sessionService.filtrerParSessionActuelle(eq(entrevues), any()))
+                .thenReturn(entrevues);
+
+        List<EntrevueDTO> resultat = professeurService.getEntrevuesDeMesEtudiants();
+
+        assertThat(resultat)
+                .hasSize(1)
+                .first()
+                .extracting(EntrevueDTO::id, EntrevueDTO::candidatureId)
+                .containsExactly(70L, 60L);
+    }
+
+    @Test
+    void doitRetournerUniquementLesEtudiantsAyantUnStageAssigne() throws Exception {
+        Etudiant etudiantAvecStage = creerEtudiantAssigne(10L, "Jean", "Dupuis", "jean.dupuis@test.com", "E001");
+        Etudiant etudiantSansStage = creerEtudiantAssigne(20L, "Claire", "Martin", "claire.martin@test.com", "E002");
+
+        Employeur employeur = Employeur.builder()
+                .firstName("Gerard")
+                .lastName("Robert")
+                .town("Mercier")
+                .phone("165-685-4569")
+                .email("Gerard.Robert@hotmail.com")
+                .businessName("Gerard inc")
+                .businessSector(SecteurActivite.AEROSPATIAL)
+                .password("Losange12%")
+                .build();
+        employeur.setId(99L);
+
+        OffreDeStage offre = new OffreDeStage();
+        offre.setId(200L);
+        offre.setTitle("Analyste QA");
+        offre.setEmployeur(employeur);
+
+        Candidature candidatureStage = new Candidature(etudiantAvecStage, offre, LocalDateTime.now());
+        candidatureStage.setId(80L);
+        etudiantAvecStage.setCandidatureStage(candidatureStage);
+        etudiantSansStage.setCandidatureStage(null);
+
+        stubEtudiantsAssignes(List.of(etudiantAvecStage, etudiantSansStage));
+
+        List<StageEtudiantDTO> resultat = professeurService.getStagesDeMesEtudiants();
+
+        assertThat(resultat).hasSize(1);
+        assertThat(resultat.getFirst().etudiant().id()).isEqualTo(10L);
+        assertThat(resultat.getFirst().stage().title()).isEqualTo("Analyste QA");
+    }
+
+    @Test
+    void doitLeverExceptionSiProfesseurIntrouvablePourCandidaturesEntrevuesEtStages() {
+        when(userAppRepository.findUserAppByEmail("carole.test@gmail.com"))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> professeurService.getCandidaturesDeMesEtudiants())
+                .isInstanceOf(UtilisateurIntrouvableException.class);
+        assertThatThrownBy(() -> professeurService.getEntrevuesDeMesEtudiants())
+                .isInstanceOf(UtilisateurIntrouvableException.class);
+        assertThatThrownBy(() -> professeurService.getStagesDeMesEtudiants())
+                .isInstanceOf(UtilisateurIntrouvableException.class);
+
+        verifyNoInteractions(etudiantRepository, candidatureRepository, entrevueRepository);
     }
 
 }

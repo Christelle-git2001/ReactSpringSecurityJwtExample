@@ -561,7 +561,7 @@ public class GestionnaireService {
         return donneesContratService.obtenirContratSignerGestionnaireSessionActuelle();
     }
 
-    private MetricGestionnaireDTO.EtudiantsStats getMetricEtudiant() throws ParametreDonneesInvalideException {
+    private MetricGestionnaireDTO.EtudiantsStats getMetricEtudiant() {
         Long etudiantInscrit = donneesEtudiantService.countEtudiantsInscritsSessionActuelle();
         Long etudiantSansStage = donneesEtudiantService.countEtudiantSansStageSessionActuelle();
         Long etudiantAvecStage = donneesEtudiantService.countEtudiantAvecStageSessionActuelle();

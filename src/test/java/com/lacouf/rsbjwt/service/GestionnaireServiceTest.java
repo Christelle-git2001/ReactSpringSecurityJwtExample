@@ -27,6 +27,7 @@ import com.lacouf.rsbjwt.service.dto.candidature.CandidatureDTO;
 import com.lacouf.rsbjwt.service.dto.commun.DepartementDTO;
 import com.lacouf.rsbjwt.service.dto.commun.SecteurEmployeurDTO;
 import com.lacouf.rsbjwt.service.dto.contrat.ContratDTO;
+import com.lacouf.rsbjwt.service.dto.contrat.ResumeContratDTO;
 import com.lacouf.rsbjwt.service.dto.cv.CvEtudiantDTO;
 import com.lacouf.rsbjwt.service.dto.donnee.MetricGestionnaireDTO;
 import com.lacouf.rsbjwt.service.dto.entrevue.EntrevueDTO;
@@ -1744,5 +1745,63 @@ class GestionnaireServiceTest {
 
         assertThat(resultat.employeurs().tauxOffres()).isZero();
         assertThat(resultat.contrats().tauxFinalisation()).isZero();
+    }
+
+    @Test
+    void doitRetournerLesContratsEnAttenteDeSignatureDuGestionnaire() throws Exception {
+        ResumeContratDTO resume = mock(ResumeContratDTO.class);
+        List<ResumeContratDTO> contratsAttendus = List.of(resume);
+
+        when(donneesContratService.obtenirContratsASignerGestionnaireSessionActuelle())
+                .thenReturn(contratsAttendus);
+
+        List<ResumeContratDTO> resultat = gestionnaireService.obtenirContratEnAttenteSignature();
+
+        assertThat(resultat)
+                .isSameAs(contratsAttendus)
+                .hasSize(1);
+        verify(donneesContratService, times(1))
+                .obtenirContratsASignerGestionnaireSessionActuelle();
+        verifyNoMoreInteractions(donneesContratService);
+    }
+
+    @Test
+    void doitRetournerListeVideQuandAucunContratEnAttenteDeSignature() throws Exception {
+        when(donneesContratService.obtenirContratsASignerGestionnaireSessionActuelle())
+                .thenReturn(List.of());
+
+        List<ResumeContratDTO> resultat = gestionnaireService.obtenirContratEnAttenteSignature();
+
+        assertThat(resultat).isEmpty();
+        verify(donneesContratService).obtenirContratsASignerGestionnaireSessionActuelle();
+    }
+
+    @Test
+    void doitRetournerLesContratsSignesParLeGestionnaire() throws Exception {
+        ResumeContratDTO resume = mock(ResumeContratDTO.class);
+        List<ResumeContratDTO> contratsAttendus = List.of(resume);
+
+        when(donneesContratService.obtenirContratSignerGestionnaireSessionActuelle())
+                .thenReturn(contratsAttendus);
+
+        List<ResumeContratDTO> resultat = gestionnaireService.obtenirContratSignee();
+
+        assertThat(resultat)
+                .isSameAs(contratsAttendus)
+                .hasSize(1);
+        verify(donneesContratService, times(1))
+                .obtenirContratSignerGestionnaireSessionActuelle();
+        verifyNoMoreInteractions(donneesContratService);
+    }
+
+    @Test
+    void doitRetournerListeVideQuandAucunContratSigne() throws Exception {
+        when(donneesContratService.obtenirContratSignerGestionnaireSessionActuelle())
+                .thenReturn(List.of());
+
+        List<ResumeContratDTO> resultat = gestionnaireService.obtenirContratSignee();
+
+        assertThat(resultat).isEmpty();
+        verify(donneesContratService).obtenirContratSignerGestionnaireSessionActuelle();
     }
 }

@@ -15,6 +15,7 @@ import com.lacouf.rsbjwt.exception.fichier.FichierIntrouvableException;
 import com.lacouf.rsbjwt.exception.fichier.FichierTropVolumineuxException;
 import com.lacouf.rsbjwt.exception.fichier.FichierTypeInvalideException;
 import com.lacouf.rsbjwt.exception.offre.OffreNonAutoriseeException;
+import com.lacouf.rsbjwt.service.dto.evaluation_stagiaire.EvaluationStagiaireDTO;
 import com.lacouf.rsbjwt.exception.utilisateur.EmailExistantException;
 import com.lacouf.rsbjwt.exception.utilisateur.MotDePasseInvalideException;
 import com.lacouf.rsbjwt.exception.utilisateur.MotDePasseNonCorrespondantException;
@@ -33,10 +34,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 
 import static org.mockito.ArgumentMatchers.anyLong;
 
-import static org.mockito.Mockito.never;
-
-import static org.mockito.Mockito.verify;
-
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 import com.lacouf.rsbjwt.model.Enum.*;
@@ -66,7 +64,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -880,5 +877,48 @@ public class EmployeurControllerTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("error.refusal_reason_invalid"));
+    }
+
+    @Test
+    void doitEvaluerUnStagiaireAvecSucces() throws Exception {
+        EvaluationStagiaireDTO dto = mock(EvaluationStagiaireDTO.class);
+
+        when(employeurService.evaluerStagiaire(any(EvaluationStagiaireDTO.class)))
+                .thenReturn(dto);
+
+        mockMvc.perform(put("/employeur/evaluer/candidature")
+                        .principal(principal)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk());
+
+        verify(employeurService).evaluerStagiaire(any(EvaluationStagiaireDTO.class));
+    }
+
+    @Test
+    void doitRetournerNotFoundQuandCandidatureIntrouvablePourEvaluation() throws Exception {
+        EvaluationStagiaireDTO dto = mock(EvaluationStagiaireDTO.class);
+
+        when(employeurService.evaluerStagiaire(any(EvaluationStagiaireDTO.class)))
+                .thenThrow(new CandidatureIntrouvableException());
+
+        mockMvc.perform(put("/employeur/evaluer/candidature")
+                        .principal(principal)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isNotFound());
+
+        verify(employeurService).evaluerStagiaire(any(EvaluationStagiaireDTO.class));
+    }
+
+    @Test
+    void doitRetournerBadRequestQuandCorpsEvaluationInvalide() throws Exception {
+        mockMvc.perform(put("/employeur/evaluer/candidature")
+                        .principal(principal)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+
+        verify(employeurService, never()).evaluerStagiaire(any(EvaluationStagiaireDTO.class));
     }
 }

@@ -107,11 +107,22 @@ class DonneesContratServiceTest {
 
     @Test
     void countContratSignerGestionnaireSessionActuelleRetourneLeNombreAttendu() {
+        Candidature candidature1 = new Candidature();
+        candidature1.setId(10L);
+
+        Gestionnaire gestionnaire1 = new Gestionnaire();
+        gestionnaire1.setId(20L);
+
         SessionDTO session = new SessionDTO(Saison.AUTOMNE, 2026);
         Contrat contrat1 = new Contrat();
         contrat1.setId(1L);
+        contrat1.setCandidature(candidature1);
+        contrat1.setGestionnaire(gestionnaire1);
+
         Contrat contrat2 = new Contrat();
         contrat2.setId(2L);
+        contrat2.setCandidature(candidature1);
+        contrat2.setGestionnaire(gestionnaire1);
         List<Contrat> contratsSignes = List.of(contrat1, contrat2);
 
         when(contratRepository.findByDateSignatureGestionnaireIsNotNullAndDateSignatureEtudiantIsNotNullAndDateSignatureEmployeurIsNotNull())
@@ -128,8 +139,18 @@ class DonneesContratServiceTest {
     void contratBloqueRasseUneDateLimiteEnvironDixJoursAvantMaintenant() {
         var avantAppel = LocalDateTime.now().minusDays(10).minusSeconds(1);
         SessionDTO session = new SessionDTO(Saison.AUTOMNE, 2026);
+
+        Candidature candidature1 = new Candidature();
+        candidature1.setId(10L);
+
+        Gestionnaire gestionnaire1 = new Gestionnaire();
+        gestionnaire1.setId(20L);
+
         Contrat contrat1 = new Contrat();
         contrat1.setId(1L);
+        contrat1.setCandidature(candidature1);
+        contrat1.setGestionnaire(gestionnaire1);
+
         Contrat contrat2 = new Contrat();
         contrat2.setId(2L);
         List<Contrat> contratsBloques = List.of(contrat1, contrat2);
@@ -148,5 +169,46 @@ class DonneesContratServiceTest {
         var captor = org.mockito.ArgumentCaptor.forClass(LocalDateTime.class);
         verify(contratRepository).findContratsBloquesOuEnRetard(captor.capture());
         assertThat(captor.getValue()).isBetween(avantAppel, apresAppel);
+    }
+
+    @Test
+    void obtientLesContratsASignerParLeGestionnaireFiltresParSessionActuelle() {
+        SessionDTO session = new SessionDTO(Saison.AUTOMNE, 2026);
+        var signature = LocalDateTime.of(2026, 11, 12, 10, 0);
+
+        Contrat contrat1 = creerContrat();
+        contrat1.setId(1L);
+        contrat1.setDateSignatureEtudiant(signature);
+        contrat1.setDateSignatureEmployeur(signature);
+        contrat1.setDateSignatureGestionnaire(null);
+
+        Contrat contrat2 = creerContrat();
+        contrat2.setId(2L);
+        contrat2.setDateSignatureEtudiant(signature);
+        contrat2.setDateSignatureEmployeur(signature);
+        contrat2.setDateSignatureGestionnaire(null);
+
+        List<Contrat> contratsBruts = List.of(contrat1, contrat2);
+
+        when(contratRepository
+                .findByDateSignatureGestionnaireIsNullAndDateSignatureEtudiantIsNotNullAndDateSignatureEmployeurIsNotNull())
+                .thenReturn(contratsBruts);
+        when(sessionService.getSessionActuelle()).thenReturn(session);
+        when(sessionService.filtrerParSession(any(), any(), anyInt(), any()))
+                .thenReturn(List.of(contrat1));
+
+        var resultat = donneesContratService.obtenirContratsASignerGestionnaireSessionActuelle();
+
+        assertThat(resultat)
+                .singleElement()
+                .satisfies(dto -> {
+                    assertThat(dto.contrat().id()).isEqualTo(1L);
+                    assertThat(dto.contrat().dateSignatureEtudiant()).isEqualTo(signature);
+                    assertThat(dto.contrat().dateSignatureEmployeur()).isEqualTo(signature);
+                    assertThat(dto.contrat().dateSignatureGestionnaire()).isNull();
+                });
+
+        verify(contratRepository)
+                .findByDateSignatureGestionnaireIsNullAndDateSignatureEtudiantIsNotNullAndDateSignatureEmployeurIsNotNull();
     }
 }

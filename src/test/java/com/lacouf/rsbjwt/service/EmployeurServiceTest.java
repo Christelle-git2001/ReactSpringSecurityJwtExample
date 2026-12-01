@@ -22,11 +22,13 @@ import com.lacouf.rsbjwt.exception.utilisateur.MotDePasseInvalideException;
 import com.lacouf.rsbjwt.exception.utilisateur.MotDePasseNonCorrespondantException;
 import com.lacouf.rsbjwt.exception.utilisateur.NumeroTelephoneExistantException;
 import com.lacouf.rsbjwt.exception.utilisateur.UtilisateurIntrouvableException;
+import com.lacouf.rsbjwt.model.Evaluation.QualiteSocial;
 import com.lacouf.rsbjwt.service.dto.candidature.CandidatureDTO;
 import com.lacouf.rsbjwt.service.dto.contrat.ContratDTO;
 import com.lacouf.rsbjwt.service.dto.contrat.ResumeContratDTO;
 import com.lacouf.rsbjwt.service.dto.entrevue.CreationEntrevueDTO;
 import com.lacouf.rsbjwt.service.dto.entrevue.EntrevueDTO;
+import com.lacouf.rsbjwt.service.dto.evaluation_stagiaire.*;
 import com.lacouf.rsbjwt.service.dto.offre.CreationOffreDeStageDTO;
 import com.lacouf.rsbjwt.service.dto.offre.OffreDeStageDTO;
 import com.lacouf.rsbjwt.service.dto.session.SessionDTO;
@@ -108,6 +110,9 @@ public class EmployeurServiceTest {
 
     @Mock
     private InscriptionRepository inscriptionRepository;
+
+    @Mock
+    private EvaluationStagiaireRepository evaluationStagiaireRepository;
 
 
     InscriptionEmployeurDTO inscriptionEmployeurDTO;
@@ -1273,6 +1278,54 @@ public class EmployeurServiceTest {
         assertThat(resultat).hasSize(1);
         assertThat(resultat.get(0).statut()).isEqualTo(StatutEntrevue.CONFIRMEE);
         verify(convocationRepository).findByEmployeurId(employeur.getId());
+    }
+
+    @Test
+    void doitEvaluerStagiaireAvecSucces() throws Exception {
+        LocalDateTime avantSignature = LocalDateTime.now();
+
+        SuperviseurStageDTO superviseurDto = new SuperviseurStageDTO("Patrick","Gerard","Director","458-965-8586");
+        EvaluationProductiviteDTO productiviteDto = new EvaluationProductiviteDTO(5L,0L,5L,3L,1L,"En general cela va bien");
+        QualiteTravailDTO qualiteTravailDto = new QualiteTravailDTO(5L,0L,5L,3L, 1L,"En general cela va bien");
+        QualiteSocialeDTO qualiteSocialeDto = new QualiteSocialeDTO(5L,0L,5L,3L,1L,2L,"En general cela va bien");
+        HabiletePersonelleDTO habileteDto = new HabiletePersonelleDTO(5L,0L,5L,3L,1L,2L,"En general cela va bien");
+        AppreciationGlobaleDTO appreciationDto = new AppreciationGlobaleDTO(5L,"Il est apprécié",true,3.5,ChoixAccueil.PEUT_ETRE,"En general cela va bien");
+
+        EvaluationStagiaireDTO dtoEntree = new EvaluationStagiaireDTO(
+                candidature.getId(),
+                superviseurDto,
+                productiviteDto,
+                qualiteTravailDto,
+                qualiteSocialeDto,
+                habileteDto,
+                appreciationDto
+        );
+
+        when(candidatureRepository.findById(candidature.getId()))
+                .thenReturn(Optional.of(candidature));
+
+        when(evaluationStagiaireRepository.save(any(EvaluationStagiaire.class)))
+                .thenAnswer(invocation -> {
+                    EvaluationStagiaire entite = invocation.getArgument(0);
+                    entite.setId(50L);
+                    return entite;
+                });
+
+        EvaluationStagiaireDTO resultat = employeurService.evaluerStagiaire(dtoEntree);
+        LocalDateTime apresSignature = LocalDateTime.now();
+
+        assertThat(resultat).isNotNull();
+        assertThat(resultat.candidatureID()).isEqualTo(candidature.getId());
+
+        ArgumentCaptor<EvaluationStagiaire> captor = ArgumentCaptor.forClass(EvaluationStagiaire.class);
+        verify(evaluationStagiaireRepository).save(captor.capture());
+
+        EvaluationStagiaire sauvegarde = captor.getValue();
+        assertThat(sauvegarde.getCandidature()).isSameAs(candidature);
+        assertThat(sauvegarde.getDateSignature()).isBetween(avantSignature, apresSignature);
+
+        verify(candidatureRepository).findById(candidature.getId());
+        verifyNoMoreInteractions(evaluationStagiaireRepository);
     }
 
     private <T> void simulerFiltrageSession() {

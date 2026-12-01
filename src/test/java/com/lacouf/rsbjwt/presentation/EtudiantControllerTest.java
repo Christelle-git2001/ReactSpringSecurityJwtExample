@@ -11,18 +11,14 @@ import com.lacouf.rsbjwt.exception.entrevue.ConvocationInvalideException;
 import com.lacouf.rsbjwt.exception.fichier.FichierIntrouvableException;
 import com.lacouf.rsbjwt.exception.offre.OffreDeStageIndisponibleException;
 import com.lacouf.rsbjwt.exception.offre.OffreNonAutoriseeException;
-import com.lacouf.rsbjwt.exception.utilisateur.EmailExistantException;
-import com.lacouf.rsbjwt.exception.utilisateur.MatriculeExistantException;
-import com.lacouf.rsbjwt.exception.utilisateur.MatriculeNonConforme;
-import com.lacouf.rsbjwt.exception.utilisateur.MotDePasseInvalideException;
-import com.lacouf.rsbjwt.exception.utilisateur.MotDePasseNonCorrespondantException;
-import com.lacouf.rsbjwt.exception.utilisateur.NumeroTelephoneExistantException;
+import com.lacouf.rsbjwt.exception.utilisateur.*;
 import com.lacouf.rsbjwt.service.dto.candidature.CandidatureDTO;
 import com.lacouf.rsbjwt.service.dto.contrat.ContratDTO;
 import com.lacouf.rsbjwt.service.dto.cv.CvEtudiantDTO;
 import com.lacouf.rsbjwt.service.dto.entrevue.EntrevueDTO;
 import com.lacouf.rsbjwt.service.dto.entrevue.ReponseConvocationDTO;
 import com.lacouf.rsbjwt.service.dto.offre.OffreDeStageDTO;
+import com.lacouf.rsbjwt.service.dto.session.InscriptionDTO;
 import com.lacouf.rsbjwt.service.dto.utilisateur.EtudiantDTO;
 import com.lacouf.rsbjwt.service.dto.utilisateur.InscriptionEtudiantDTO;
 import com.lacouf.rsbjwt.model.Enum.StatutEtudiant;
@@ -56,14 +52,10 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.times;
 
 
 @SpringBootTest
@@ -842,5 +834,92 @@ public class EtudiantControllerTest {
         mockMvc.perform(put("/etudiant/convocations/1/accepter"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("error.internship_found_locked"));
+    }
+
+    @Test
+    void doitReinscrireEtudiantAvecSucces() throws Exception {
+        Authentication authentication = new UsernamePasswordAuthenticationToken(
+                "christelle@gmail.com",
+                null
+        );
+
+        mockMvc.perform(post("/etudiant/reinscription")
+                        .principal(authentication))
+                .andExpect(status().isOk());
+
+        verify(etudiantService).reinscrireEtudiant();
+    }
+
+    @Test
+    void doitRetournerNotFoundQuandEtudiantIntrouvablePourReinscription() throws Exception {
+        Authentication authentication = new UsernamePasswordAuthenticationToken(
+                "christelle@gmail.com",
+                null
+        );
+
+        doThrow(new EtudiantIntrouvableException())
+                .when(etudiantService).reinscrireEtudiant();
+
+        mockMvc.perform(post("/etudiant/reinscription")
+                        .principal(authentication))
+                .andExpect(status().isNotFound());
+
+        verify(etudiantService).reinscrireEtudiant();
+    }
+
+    @Test
+    void doitRetournerLesInscriptionsEtudiant() throws Exception {
+        Authentication authentication = new UsernamePasswordAuthenticationToken(
+                "christelle@gmail.com",
+                null
+        );
+
+        InscriptionDTO inscription = mock(InscriptionDTO.class);
+        when(etudiantService.getInscriptionsEtudiant())
+                .thenReturn(List.of(inscription));
+
+        mockMvc.perform(get("/etudiant/inscriptions")
+                        .principal(authentication))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(1));
+
+        verify(etudiantService).getInscriptionsEtudiant();
+    }
+
+    @Test
+    void doitRetournerListeVideQuandAucuneInscription() throws Exception {
+        Authentication authentication = new UsernamePasswordAuthenticationToken(
+                "christelle@gmail.com",
+                null
+        );
+
+        when(etudiantService.getInscriptionsEtudiant())
+                .thenReturn(List.of());
+
+        mockMvc.perform(get("/etudiant/inscriptions")
+                        .principal(authentication))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        verify(etudiantService).getInscriptionsEtudiant();
+    }
+
+    @Test
+    void doitRetournerNotFoundQuandEtudiantIntrouvablePourInscriptions() throws Exception {
+        Authentication authentication = new UsernamePasswordAuthenticationToken(
+                "christelle@gmail.com",
+                null
+        );
+
+        when(etudiantService.getInscriptionsEtudiant())
+                .thenThrow(new EtudiantIntrouvableException());
+
+        mockMvc.perform(get("/etudiant/inscriptions")
+                        .principal(authentication))
+                .andExpect(status().isNotFound());
+
+        verify(etudiantService).getInscriptionsEtudiant();
     }
 }

@@ -1,5 +1,6 @@
 package com.lacouf.rsbjwt.service;
 
+import com.lacouf.rsbjwt.exception.utilisateur.EtudiantIntrouvableException;
 import com.lacouf.rsbjwt.service.dto.notification.NotificationDTO;
 import com.lacouf.rsbjwt.exception.utilisateur.AucunRoleDefini;
 import com.lacouf.rsbjwt.exception.utilisateur.EmployeurIntrouvable;
@@ -1206,5 +1207,179 @@ public class NotificationServiceTest {
         contrat.setDateSignatureGestionnaire(LocalDateTime.now());
         notificationService.rappelerSignatureContrat(contrat);
         verifyNoInteractions(notificationRepository);
+    }
+
+    @Test
+    void doitRetournerUniquementLesNotificationsNonLuesDeLEtudiant() throws Exception {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(etudiant.getEmail(), null)
+        );
+
+        Notification notificationNonLue = new Notification(
+                "notification.titre",
+                "notification.description",
+                NotificationType.CV_STATUT_CHANGE,
+                LocalDateTime.now(),
+                "/cv",
+                etudiant,
+                Role.ETUDIANT,
+                new HashMap<>()
+        );
+        notificationNonLue.setId(70L);
+        notificationNonLue.setEstLu(false);
+
+        notificationWithUser.setEstLu(true);
+
+        when(etudiantRepository.findByCredentialsEmail(etudiant.getEmail()))
+                .thenReturn(Optional.of(etudiant));
+        when(notificationRepository.getNotificationByDestinataire(etudiant))
+                .thenReturn(List.of(notificationNonLue, notificationWithUser));
+
+        try {
+            List<NotificationDTO> resultat = notificationService.getNotificationsNonLuesEtudiant();
+
+            assertThat(resultat)
+                    .hasSize(1)
+                    .first()
+                    .satisfies(dto -> {
+                        assertThat(dto.id()).isEqualTo(70L);
+                        assertThat(dto.estLu()).isFalse();
+                    });
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void doitLeverExceptionSiEtudiantIntrouvablePourNotificationsNonLues() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("etudiant.inconnu@test.com", null)
+        );
+
+        when(etudiantRepository.findByCredentialsEmail("etudiant.inconnu@test.com"))
+                .thenReturn(Optional.empty());
+
+        try {
+            assertThatThrownBy(() -> notificationService.getNotificationsNonLuesEtudiant())
+                    .isInstanceOf(EtudiantIntrouvableException.class);
+
+            verify(notificationRepository, never()).getNotificationByDestinataire(any());
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void doitRetournerUniquementLesNotificationsNonLuesDuProfesseur() throws Exception {
+        Professeur professeur = new Professeur(
+                "Marie",
+                "Tremblay",
+                "marie.tremblay@example.com",
+                "password",
+                "P123",
+                "514-555-0100",
+                Departement.INFORMATIQUE
+        );
+        professeur.setId(99L);
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(professeur.getEmail(), null)
+        );
+
+        Notification nonLue = new Notification(
+                "notification.teacher.assignation.title",
+                "notification.teacher.assignation.description",
+                NotificationType.PROFESSEUR_ASSIGNE_ETUDIANT,
+                LocalDateTime.now(),
+                "",
+                professeur,
+                Role.PROFESSEUR,
+                new HashMap<>()
+        );
+        nonLue.setId(80L);
+        nonLue.setEstLu(false);
+
+        Notification lue = new Notification();
+        lue.setId(81L);
+        lue.setEstLu(true);
+
+        when(userAppRepository.findUserAppByEmail(professeur.getEmail()))
+                .thenReturn(Optional.of(professeur));
+        when(notificationRepository.getNotificationByDestinataire(professeur))
+                .thenReturn(List.of(nonLue, lue));
+
+        try {
+            List<NotificationDTO> resultat = notificationService.getNotificationsNonLuesProfesseur();
+
+            assertThat(resultat)
+                    .hasSize(1)
+                    .first()
+                    .satisfies(dto -> {
+                        assertThat(dto.id()).isEqualTo(80L);
+                        assertThat(dto.estLu()).isFalse();
+                    });
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void doitLeverExceptionSiUtilisateurProfesseurIntrouvableOuMauvaisType() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(etudiant.getEmail(), null)
+        );
+
+        when(userAppRepository.findUserAppByEmail(etudiant.getEmail()))
+                .thenReturn(Optional.of(etudiant));
+
+        try {
+            assertThatThrownBy(() -> notificationService.getNotificationsNonLuesProfesseur())
+                    .isInstanceOf(UtilisateurIntrouvableException.class);
+
+            verify(notificationRepository, never()).getNotificationByDestinataire(any());
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void doitDeclencherLaNotificationEvaluationStagePourLaDateCourante() {
+        LocalDate aujourdHui = LocalDate.now();
+        OffreDeStage offre = OffreDeStage.builder()
+                .title("Stage informatique")
+                .endDate(aujourdHui.plusDays(14))
+                .employeur(employeur)
+                .build();
+        Candidature candidature = Candidature.builder()
+                .offreDeStage(offre)
+                .etudiant(etudiant)
+                .build();
+        candidature.setId(25L);
+        offre.setCandidatures(List.of(candidature));
+
+        Contrat contrat = Contrat.builder().candidature(candidature).build();
+        contrat.setDateSignatureGestionnaire(LocalDateTime.now());
+        contrat.setDateSignatureEmployeur(LocalDateTime.now());
+        contrat.setDateSignatureEtudiant(LocalDateTime.now());
+
+        when(candidatureRepository.findByStatut(StatutCandidature.STAGE_TROUVE))
+                .thenReturn(List.of(candidature));
+        when(contratRepository.findByCandidatureId(25L)).thenReturn(Optional.of(contrat));
+        when(evaluationStagiaireRepository.findEvaluationStagiaireByCandidature_Id(25L))
+                .thenReturn(Optional.empty());
+        when(notificationRepository.findByNotificationTypeAndUrlCible(
+                NotificationType.EVALUATION_STAGE_A_FAIRE, "/employeur?candidatureId=25"))
+                .thenReturn(Optional.empty());
+        when(notificationRepository.save(any(Notification.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        notificationService.notifierEmployeursEvaluationStage();
+
+        ArgumentCaptor<Notification> captor = ArgumentCaptor.forClass(Notification.class);
+        verify(notificationRepository).save(captor.capture());
+        assertThat(captor.getValue().getNotificationType())
+                .isEqualTo(NotificationType.EVALUATION_STAGE_A_FAIRE);
+        assertThat(captor.getValue().getVariables())
+                .containsEntry(VariableMapKey.CANDIDATURE_ID, "25");
     }
 }
