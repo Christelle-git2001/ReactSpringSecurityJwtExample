@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import OffreStageCard from "../../component/Design/Cards/OffreStageCard.jsx";
 import { getOffresEmployeur, getCandidaturesEmployeur, getEntrevuesEmployeur } from "../../api/employeur.jsx";
@@ -39,7 +39,7 @@ const EmployeurHome = ({ user }) => {
     const [selectedOfferId, setSelectedOfferId] = useState(null);
     const [sortOrder, setSortOrder] = useState("desc");
     const [selectedActions, setSelectedActions] = useState("TOUS");
-    const [activeMetric, setActiveMetric] = useState("offers");
+    const [activeMetric, setActiveMetric] = useState(null);
     const initialMetricSelected = useRef(false);
     const [loadingOffres, setLoadingOffres] = useState(true);
     const [loadingCandidatures, setLoadingCandidatures] = useState(true);
@@ -121,10 +121,8 @@ const EmployeurHome = ({ user }) => {
         });
     const targetCandidatureId = focusedCandidatureId ?? candidaturesAffichees[0]?.id;
     const interviewMetrics = ["interviews", "interviewsToPlan", "applicationsToAccept"];
-    const isLoading = loadingOffres || loadingCandidatures
-        || (interviewMetrics.includes(activeMetric) && loadingEntrevues)
-        || (contractMetrics.includes(activeMetric) && loadingContrats)
-        || (evaluationMetrics.includes(activeMetric) && (loadingContrats || loadingEvaluations));
+    const isLoading = !activeMetric || loadingOffres || loadingCandidatures
+        || loadingEntrevues || loadingContrats || loadingEvaluations;
     const resultCount = activeMetric === "interviews" ? entrevuesAffichees.length
         : isOfferMetric ? filteredOffres.length
         : candidaturesAffichees.length;
@@ -150,7 +148,13 @@ const EmployeurHome = ({ user }) => {
         return () => cancelAnimationFrame(frame);
     }, [scrollRequest, isLoading, activeMetric, resultCount]);
 
-    const metricLabel = metric => t(`employeur.dashboard.${metric}`);
+    useLayoutEffect(() => {
+        const cible = firstResultRef.current;
+        const liste = activeMetric === "newApplications" ? cible?.closest("ul") : null;
+        if (liste) liste.scrollTop += cible.getBoundingClientRect().top - liste.getBoundingClientRect().top - 16;
+    }, [activeMetric, targetCandidatureId, isLoading]);
+
+    const metricLabel = metric => t(metric ? `employeur.dashboard.${metric}` : "employeur.dashboard.loading");
     const categoriesDashboard = [
         { key: "offers", tone: "green", wrapperClass: "border-green-200 bg-green-50/70", titleClass: "text-green-900", metrics: [
             ["pendingOffers", <FaClock className="size-5" />, loadingOffres ? "—" : offres.filter(o => o.statut === "EN_ATTENTE").length],
@@ -235,48 +239,60 @@ const EmployeurHome = ({ user }) => {
     };
 
     useEffect(() => {
+        let actif = true;
         getOffresEmployeur()
-            .then((res) => setOffres(res || []))
+            .then((res) => { if (actif) setOffres(res || []); })
             .catch((err) => {
+                if (!actif) return;
                 console.error("Erreur lors du chargement des offres:", err);
                 if (err?.message === "UNAUTHORIZED" || err?.status === 401) {
                     navigate("/login");
                 }
             })
-            .finally(() => setLoadingOffres(false));
+            .finally(() => { if (actif) setLoadingOffres(false); });
+        return () => { actif = false; };
     }, [navigate]);
 
     useEffect(() => {
+        let actif = true;
         getCandidaturesEmployeur()
             .then((res) => {
+                if (!actif) return;
                 const liste = res || [];
                 setCandidatures(liste);
-                if (!initialMetricSelected.current) {
+                if (!initialMetricSelected.current && (!localStorage.getItem("token") || localStorage.getItem("sessionCible"))) {
                     setActiveMetric(liste.some(c => statutCandidatureEmployeur(c) === "SOUMISE")
                         ? "newApplications" : "offers");
                     initialMetricSelected.current = true;
                 }
             })
             .catch((err) => {
+                if (!actif) return;
                 console.error("Erreur lors du chargement des candidatures:", err);
+                if (!initialMetricSelected.current) setActiveMetric("offers");
                 if (err?.message === "UNAUTHORIZED" || err?.status === 401) {
                     navigate("/login");
                 }
             })
-            .finally(() => setLoadingCandidatures(false));
+            .finally(() => { if (actif) setLoadingCandidatures(false); });
+        return () => { actif = false; };
     }, [navigate]);
 
     useEffect(() => {
+        let actif = true;
         getEntrevuesEmployeur()
-            .then(res => setEntrevues(res || []))
+            .then(res => { if (actif) setEntrevues(res || []); })
             .catch(error => {
+                if (!actif) return;
                 console.error("Erreur lors du chargement des entrevues:", error);
                 setEntrevuesError(true);
             })
-            .finally(() => setLoadingEntrevues(false));
+            .finally(() => { if (actif) setLoadingEntrevues(false); });
+        return () => { actif = false; };
     }, []);
 
     useEffect(() => {
+        if (loadingCandidatures) return;
         let actif = true;
         setLoadingContrats(true);
         setContratsError(false);
@@ -289,7 +305,7 @@ const EmployeurHome = ({ user }) => {
             })
             .finally(() => { if (actif) setLoadingContrats(false); });
         return () => { actif = false; };
-    }, [candidatures]);
+    }, [candidatures, loadingCandidatures]);
 
     useEffect(() => {
         if (loadingOffres || loadingCandidatures || loadingContrats) return;
@@ -319,6 +335,10 @@ const EmployeurHome = ({ user }) => {
             .finally(() => { if (actif) setLoadingEvaluations(false); });
         return () => { actif = false; };
     }, [candidatures, offres, contrats, loadingOffres, loadingCandidatures, loadingContrats]);
+
+    if (isLoading) return (
+        <div role="status" aria-label={t("employeur.dashboard.loading")} className="p-8 text-center"><span className="loading loading-spinner" /></div>
+    );
 
     const renderCategory = category => (
         <section key={category.key} aria-labelledby={`employeur-${category.key}-title`}
@@ -376,7 +396,7 @@ const EmployeurHome = ({ user }) => {
 
                     <summary className="collapse-title text-xl font-bold text-[#043462] px-0">
                         <span> {metricLabel(activeMetric)} </span>
-                        <span> ({resultCount}) </span>
+                        {activeMetric && <span> ({resultCount}) </span>}
                     </summary>
 
                     <div className="collapse-content transition-all duration-300 ease-in-out px-0">
@@ -443,7 +463,7 @@ const EmployeurHome = ({ user }) => {
                                                 offer={offer}
                                                 candidatures={activeMetric === "interviewsToPlan" ? candidaturesFiltrees : candidatures.filter(candidature => selectedActions === "TOUS"
                                                     || (statutCandidatureEmployeur(candidature) === "OFFRE_DECLINEE") === (selectedActions === "DESACTIVEES"))}
-                                                highlightedCandidatureId={!isOfferMetric && scrollRequest ? targetCandidatureId : null}
+                                                highlightedCandidatureId={!isOfferMetric && (scrollRequest || activeMetric === "newApplications") ? targetCandidatureId : null}
                                                 highlightedCandidatureRef={firstResultRef}
                                                 highlightRequest={scrollRequest}
                                                 entrevues={entrevues}
