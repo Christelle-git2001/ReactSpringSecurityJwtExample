@@ -6,6 +6,7 @@ import { FaBriefcase, FaCalendarAlt, FaCheckCircle, FaClock, FaHourglassHalf, Fa
 import Button from "../Design/Button.jsx";
 import EmptyContentMessage from "../Design/EmptyContentMessage.jsx";
 import CandidatureTimeline from "./CandidatureTimeline.jsx";
+import ActionsDesactivees from "./ActionsDesactivees.jsx";
 import { actionsCandidatureDesactivees } from "../../utils/candidatureActions.js";
 import DecisionStageModal from "./DecisionStageModal.jsx";
 import Sort from "../Design/Sort.jsx";
@@ -269,6 +270,11 @@ function MesCandidatures({ title, candidatures: candidaturesProp, onCandidatures
                                             )}
 
                                             </fieldset>
+                                            {actionsDesactivees && (
+                                                <div className="mx-4 mb-4">
+                                                    <ActionsDesactivees />
+                                                </div>
+                                            )}
                                             </div>
 
                                             <details ref={element => {
@@ -278,11 +284,10 @@ function MesCandidatures({ title, candidatures: candidaturesProp, onCandidatures
                                                 <summary className="collapse-title min-h-0 px-5 py-3 text-sm font-semibold text-[#043462]">
                                                     {t("convocation.application_progress")}
                                                 </summary>
-                                                <div className="collapse-content overflow-x-auto px-4">
+                                                <div className="collapse-content min-w-0 px-4">
                                                     {candidature ? (
-                                                        <div className="min-w-max py-2">
-                                                            <CandidatureTimeline statut={candidature.statut} statutEntrevue={c.statut} motifRefus={candidature.motifRefus} contratSigne={candidature.contratSigne} afficherRetenue={false} regrouperEntrevue afficherSignature />
-
+                                                        <div className="w-full min-w-0 py-2">
+                                                            <CandidatureTimeline fitContainer statut={candidature.statut} statutEntrevue={c.statut} motifRefus={candidature.motifRefus} contratSigne={candidature.contratSigne} afficherRetenue={false} regrouperEntrevue afficherSignature />
                                                         </div>
                                                     ) : (
                                                         <p role="alert" className="text-sm text-gray-500">{t("error.generic")}</p>
