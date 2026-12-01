@@ -13,6 +13,7 @@ import ConnexionRapideToru from "../../config/ConnexionRapideToru.jsx";
 import ConnexionRapideStudentNicolas from "../../config/ConnexionRapideStudentNicolas.jsx";
 import ConnexionRapideStudentJacob from "../../config/ConnexionRapideStudentJacob.jsx";
 import ConnexionRapideStudentSephiroth from "../../config/ConnexionRapideStudentSephiroth.jsx";
+import ConnexionRapideStudentCharles from "../../config/ConnexionRapideStudentCharles.jsx";
 
 const LoginForm = ({ user, setError }) => {
     const navigate = useNavigate();
@@ -339,6 +340,7 @@ const LoginForm = ({ user, setError }) => {
                                 <ConnexionRapideStudentNicolas/>
                                 <ConnexionRapideStudentJacob/>
                                 <ConnexionRapideStudentSephiroth/>
+                                <ConnexionRapideStudentCharles/>
                             </div>
                             <div className="col-span-3">
                                 <ConnexionRapideToru/>

@@ -411,6 +411,34 @@
     "noCvFound": "Cv not found"
   },
   "employeur": {
+    "dashboard": {
+      "groups": {
+        "offers": "Internship offers",
+        "applications": "Applications",
+        "interviews": "Interviews",
+        "contracts": "Contracts",
+        "evaluations": "Evaluations"
+      },
+      "pendingOffers": "Offers awaiting approval",
+      "offers": "All my offers",
+      "newApplications": "New applications",
+      "applicationsToAccept": "Applications to accept",
+      "evaluationsToComplete": "Evaluations to complete",
+      "evaluationsCompleted": "Completed evaluations",
+      "evaluationStatusToComplete": "Evaluation to complete",
+      "evaluationStatusCompleted": "Completed evaluation",
+      "applications": "All applications",
+      "interviewsToPlan": "Interviews to schedule",
+      "interviews": "Scheduled interviews",
+      "contractsToSign": "Contracts to sign",
+      "contractsInProgress": "Signatures in progress",
+      "contractsSigned": "Signed contracts",
+      "contractStatusSigned": "Contract signed",
+      "contractStatusInProgress": "Signing in progress",
+      "contractStatusToSign": "Contract to sign",
+      "empty": "No results match this selection.",
+      "loading": "Loading…"
+    },
     "card": {
       "view_offers": "View your created offers, their status, and details",
       "new_offer": "Create a new internship offer to allow students to join your company!"

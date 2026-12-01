@@ -467,6 +467,34 @@
     "noCvFound": "Cv non trouvé"
   },
   "employeur": {
+    "dashboard": {
+      "groups": {
+        "offers": "Offres de stage",
+        "applications": "Candidatures",
+        "interviews": "Entrevues",
+        "contracts": "Contrats",
+        "evaluations": "Évaluations"
+      },
+      "pendingOffers": "Offres en attente d’approbation",
+      "offers": "Toutes mes offres",
+      "newApplications": "Nouvelles candidatures",
+      "applicationsToAccept": "Candidatures à accepter",
+      "evaluationsToComplete": "Évaluations à compléter",
+      "evaluationsCompleted": "Évaluations complétées",
+      "evaluationStatusToComplete": "Évaluation à compléter",
+      "evaluationStatusCompleted": "Évaluation complétée",
+      "applications": "Toutes les candidatures",
+      "interviewsToPlan": "Entrevues à planifier",
+      "interviews": "Entrevues planifiées",
+      "contractsToSign": "Contrats à signer",
+      "contractsInProgress": "Signatures en cours",
+      "contractsSigned": "Contrats signés",
+      "contractStatusSigned": "Contrat signé",
+      "contractStatusInProgress": "Signature en cours",
+      "contractStatusToSign": "Contrat à signer",
+      "empty": "Aucun résultat ne correspond à cette sélection.",
+      "loading": "Chargement…"
+    },
     "card": {
       "view_offers": "Consultez vos offres créées, leur statut ainsi que leurs informations",
       "new_offer": "Créez une nouvelle offre de stage pour permettre à des étudiants de rejoindre votre entreprise !"

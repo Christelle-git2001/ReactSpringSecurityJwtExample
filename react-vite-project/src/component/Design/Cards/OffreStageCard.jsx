@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiArrowDown, FiArrowUp, FiEdit, FiStar, FiUser } from 'react-icons/fi';
 import { getDepartmentKey } from "../../../utils/departementConverter.js";
@@ -10,9 +10,15 @@ import PdfPreviewDialog from "../../PDF/PdfPreviewDialog.jsx";
 import { getStatusConfig } from "../../../utils/getStatusConfig.jsx";
 import { statutCandidatureEmployeur } from "../../../utils/candidatureActions.js";
 
-function OffreStageCard({ offer, candidatures = [], entrevues = [], onViewCandidature, onEdit = false, showPdfActions = true, onRead }) {
+function OffreStageCard({ offer, candidatures = [], entrevues = [], contrats = {}, statutsEvaluation = {}, onViewCandidature, onEdit = false, showPdfActions = true, onRead, className = "", highlightedCandidatureId = null, highlightedCandidatureRef, highlightRequest = 0 }) {
     const { t } = useTranslation();
     const [sortCandidaturesOrder, setSortCandidaturesOrder] = useState("desc");
+    const candidaturesRef = useRef(null);
+    useEffect(() => {
+        if (highlightedCandidatureId !== null && candidaturesRef.current) {
+            candidaturesRef.current.open = true;
+        }
+    }, [highlightedCandidatureId, highlightRequest]);
     const {
         pdfUrl,
         dialogRef,
@@ -57,7 +63,7 @@ function OffreStageCard({ offer, candidatures = [], entrevues = [], onViewCandid
 
     return (
         <>
-            <div className="card relative w-full max-w-sm bg-base-100 gap-6 shadow-sm bg-[radial-gradient(circle_at_top_left,_#00CCCB33,_transparent_70%)]">
+            <div className={`card relative w-full max-w-sm bg-base-100 gap-6 shadow-sm bg-[radial-gradient(circle_at_top_left,_#00CCCB33,_transparent_70%)] ${className}`}>
 
                 {offer?.isTarget && (
                     <span className="absolute top-3 right-3 badge badge-xs bg-amber-200 text-amber-800 border border-amber-300 flex items-center gap-1">
@@ -140,7 +146,7 @@ function OffreStageCard({ offer, candidatures = [], entrevues = [], onViewCandid
                         </details>
                     )}
 
-                    <details open className="collapse collapse-arrow mt-4 rounded-none border-t border-gray-200">
+                    <details ref={candidaturesRef} open className="collapse collapse-arrow mt-4 rounded-none border-t border-gray-200">
                         <summary onClick={() => onRead?.(offer?.id)} className="collapse-title min-h-0 py-3 pl-0 text-xs font-bold text-[#043462]">
                             {t("candidature.list_title")} ({candidaturesOffre.length})
                         </summary>
@@ -165,12 +171,31 @@ function OffreStageCard({ offer, candidatures = [], entrevues = [], onViewCandid
                                         </button>
                                     </div>
                                 )}
-                                <ul className="max-h-48 space-y-1 overflow-y-auto">
+                                <ul className="max-h-48 space-y-2 overflow-y-auto p-4">
                                     {candidaturesOffre.map(candidature => {
                                         let statutCandidature = getStatusConfig(
                                             statutCandidatureEmployeur(candidature),
                                             t, "candidature"
                                         );
+                                        const contrat = contrats[candidature.id];
+                                        if (contrat && ["CONTRAT_CREE", "CONTRAT_SIGNE"].includes(candidature.statut)) {
+                                            if (contrat.dateSignatureEmployeur && contrat.dateSignatureEtudiant && contrat.dateSignatureGestionnaire) {
+                                                statutCandidature = {
+                                                    label: t("employeur.dashboard.contractStatusSigned"),
+                                                    className: "bg-emerald-100 text-emerald-800 border-emerald-200",
+                                                };
+                                            } else if (!contrat.dateSignatureEmployeur) {
+                                                statutCandidature = {
+                                                    label: t("employeur.dashboard.contractStatusToSign"),
+                                                    className: "bg-amber-100 text-amber-800 border-amber-200",
+                                                };
+                                            } else {
+                                                statutCandidature = {
+                                                    label: t("employeur.dashboard.contractStatusInProgress"),
+                                                    className: "bg-cyan-100 text-cyan-800 border-cyan-200",
+                                                };
+                                            }
+                                        }
                                         const entrevue = entrevues.find(e => e.candidatureId === candidature.id);
                                         if (statutCandidatureEmployeur(candidature) === "ENTREVUE_PLANIFIEE") {
                                             if (entrevue?.statut === "CONFIRMEE") {
@@ -185,6 +210,15 @@ function OffreStageCard({ offer, candidatures = [], entrevues = [], onViewCandid
                                                 };
                                             }
                                         }
+                                        const statutEvaluation = statutsEvaluation[candidature.id];
+                                        if (statutEvaluation) {
+                                            statutCandidature = {
+                                                label: t(`employeur.dashboard.${statutEvaluation}`),
+                                                className: statutEvaluation === "evaluationStatusCompleted"
+                                                    ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+                                                    : "bg-amber-100 text-amber-800 border-amber-200",
+                                            };
+                                        }
                                         const dateCandidature = candidature.dateCandidature
                                             ? new Date(candidature.dateCandidature)
                                             : null;
@@ -197,15 +231,17 @@ function OffreStageCard({ offer, candidatures = [], entrevues = [], onViewCandid
                                                 : dateCandidatureFormatee
                                             : null;
                                         return (
-                                        <li key={candidature.id}>
+                                        <li key={candidature.id} id={`employeur-candidature-${candidature.id}`}
+                                            ref={highlightedCandidatureId !== null && String(highlightedCandidatureId) === String(candidature.id) ? highlightedCandidatureRef : undefined}
+                                            className="scroll-mt-24">
                                             <button
                                                 type="button"
                                                 onClick={() => onViewCandidature?.(candidature)}
-                                                className="flex w-full items-center gap-3 rounded p-2 text-left text-sm text-[#043462] hover:bg-blue-50"
+                                                className={`flex w-full items-center gap-3 rounded p-2 text-left text-sm text-[#043462] hover:bg-blue-50 ${highlightedCandidatureId !== null && String(highlightedCandidatureId) === String(candidature.id) ? "employeur-result-highlight" : ""}`}
                                             >
                                                 <FiUser className="size-4 shrink-0" aria-hidden="true" />
                                                 <span className="min-w-0 flex-1 break-words">
-                                                    <span className="block">{candidature.etudiantFirstName} {candidature.etudiantLastName}</span>
+                                                    <span className="block employeur-candidature-name">{candidature.etudiantFirstName} {candidature.etudiantLastName}</span>
                                                     {dateCandidatureAffichee && <span className="mt-1 block text-xs text-gray-500">{dateCandidatureAffichee}</span>}
                                                 </span>
                                                 <span className="ml-auto flex max-w-[55%] shrink-0 flex-col items-end gap-1 text-right">
