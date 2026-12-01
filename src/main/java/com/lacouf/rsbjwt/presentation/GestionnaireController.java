@@ -246,4 +246,9 @@ public class GestionnaireController {
     public ResponseEntity<List<ResumeContratDTO>> getContratEnAttenteDeSignatureGestionnaire(){
         return ResponseEntity.ok(gestionnaireService.obtenirContratEnAttenteSignature());
     }
+
+    @GetMapping("contrat/contrat-signee")
+    public ResponseEntity<List<ResumeContratDTO>> getContratSigneeParGestionnaire(){
+        return ResponseEntity.ok(gestionnaireService.obtenirContratSignee());
+    }
 }

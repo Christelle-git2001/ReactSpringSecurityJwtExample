@@ -245,12 +245,11 @@ const GestionnaireHome = ({ user }) => {
     }, [chargerCvs, chargerOffres, chargerCandidaturesContrat]);
 
     const chargementMetriqueApi = useCallback(async (card) => {
-        if (activeMetrique === card.id) return;
+        if (activeMetrique === card.id || card.clickOff) return;
 
         setActiveMetrique(card.id);
 
         if (!card.endpoint) {
-            setActiveMetrique(null);
             setDonneesMetrique([]);
             return;
         }
@@ -347,8 +346,6 @@ const GestionnaireHome = ({ user }) => {
         singularKey: "dashboard.contrat_generated",
         pluralKey: "dashboard.contrat_generated_plural",
         emptyMessage: contratsMetriqueAdaptes.length === 0 ? t("dashboard.no_contracts_to_sign") : "",
-        sortOrder: sortContratsOrder,
-        onSortChange: setSortContratsOrder,
         renderItem: (candidature) => (
             <CandidatureListItem
                 key={candidature.id}
@@ -437,11 +434,9 @@ const GestionnaireHome = ({ user }) => {
             title: t("dashboard.contrat_generated"),
             items: candidaturesContratCree,
             totalCount: candidaturesContratCree.length,
-            singularKey: t("dashboard.contrat_generated"),
-            pluralKey: t("dashboard.contrat_generated_plural"),
+            singularKey: t("dashboard.contrat"),
+            pluralKey: t("dashboard.contrat_plural"),
             emptyMessage: candidaturesContratCree.length === 0 ? t("dashboard.no_contracts_to_sign") : t(""),
-            sortOrder: sortOffresOrder,
-            onSortChange: setSortOffresOrder,
             renderItem: (candidature) => (
                 <CandidatureListItem
                     key={candidature.id}
@@ -502,24 +497,13 @@ const GestionnaireHome = ({ user }) => {
             ...vueCandidature,
             title: t("dashboard.gestionnaire.nombre_contrat_a_signer"),
         },
-        template: {
-            title: t(""),
-            items: [],
-            totalCount: [].length,
-            singularKey: "",
-            pluralKey: "",
-            emptyMessage: [].length === 0 ? t("") : t(""),
-            sortOrder: sortOffresOrder,
-            onSortChange: setSortOffresOrder,
-            renderItem: (offer) => (
-                <OfferListItem
-                    key={offer.id}
-                    offer={offer}
-                    footer={formaterDateFooter(offer.createdAt, "")}
-                    onClick={() => handleViewOffer(offer)}
-                    actionLabel={t("")}
-                />
-            ),
+        contratSigne:{
+          ...vueCandidature,
+          title: t("dashboard.gestionnaire.contrat_signe")
+        },
+        contratBloque:{
+            ...vueCandidature,
+            title: t("dashboard.gestionnaire.contrat_bloque")
         }
     };
 
@@ -598,6 +582,8 @@ const GestionnaireHome = ({ user }) => {
                                     card.suffix)}
                                 onClick={() => chargementMetriqueApi(card)}
                                 onClickIsGlobal={true}
+                                isClickable={!card.clickOff}
+                                isSelected={card.id === activeMetrique}
                             />
                         ))}
                     </DashboardMetricSection>
@@ -707,7 +693,7 @@ const GestionnaireHome = ({ user }) => {
                 )}
             </div>
             {vueActive && (
-                <div className="mt-5 pe-25 ps-25">
+                <div className="mt-5 mx-auto flex w-full max-w-7xl flex-col gap-5 px-4">
                     <DashboardSection
                         title={vueActive.title}
                         headerAction={

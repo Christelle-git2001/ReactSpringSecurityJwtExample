@@ -2,6 +2,7 @@ package com.lacouf.rsbjwt.presentation;
 
 import com.lacouf.rsbjwt.service.RapportService;
 import com.lacouf.rsbjwt.service.dto.candidature.CandidatureDTO;
+import com.lacouf.rsbjwt.service.dto.contrat.ResumeContratDTO;
 import com.lacouf.rsbjwt.service.dto.cv.CvEtudiantDTO;
 import com.lacouf.rsbjwt.service.dto.entrevue.EntrevueDTO;
 import com.lacouf.rsbjwt.service.dto.offre.OffreDeStageDTO;
@@ -124,6 +125,13 @@ public class RapportController {
     public ResponseEntity<List<EmployeurDTO>> obtenirEmployeurInscrit(){
         return ResponseEntity.ok(
           rapportService.obtenirEmployeurInscrit()
+        );
+    }
+
+    @GetMapping("/contrat-bloquee")
+    public ResponseEntity<List<ResumeContratDTO>> obtenirContratBloquee(){
+        return ResponseEntity.ok(
+                rapportService.obtenirContratBloque()
         );
     }
 }

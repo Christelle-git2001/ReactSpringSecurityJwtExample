@@ -1684,7 +1684,7 @@ class GestionnaireServiceTest {
         when(donneesContratService.countContratsASignerGestionnaireSessionActuelle()).thenReturn(2L);
         when(donneesContratService.countContratSignerGestionnaireSessionActuelle()).thenReturn(6L);
         when(donneesContratService.countAllSessionActuelle()).thenReturn(8L);
-        when(donneesContratService.contratBloque()).thenReturn(1L);
+        when(donneesContratService.countContratBloque()).thenReturn(1L);
 
         MetricGestionnaireDTO resultat = gestionnaireService.obtenirMetric();
 
@@ -1738,7 +1738,7 @@ class GestionnaireServiceTest {
         when(donneesContratService.countContratsASignerGestionnaireSessionActuelle()).thenReturn(0L);
         when(donneesContratService.countContratSignerGestionnaireSessionActuelle()).thenReturn(0L);
         when(donneesContratService.countAllSessionActuelle()).thenReturn(0L);
-        when(donneesContratService.contratBloque()).thenReturn(0L);
+        when(donneesContratService.countContratBloque()).thenReturn(0L);
 
         MetricGestionnaireDTO resultat = gestionnaireService.obtenirMetric();
 

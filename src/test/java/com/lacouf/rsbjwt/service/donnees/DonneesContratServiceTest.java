@@ -140,7 +140,7 @@ class DonneesContratServiceTest {
         when(sessionService.filtrerParSession(any(), any(), anyInt(), any()))
                 .thenReturn(List.of(contrat1));
 
-        long resultat = donneesContratService.contratBloque();
+        long resultat = donneesContratService.countContratBloque();
 
         var apresAppel = LocalDateTime.now().minusDays(10).plusSeconds(1);
         assertThat(resultat).isEqualTo(1L);

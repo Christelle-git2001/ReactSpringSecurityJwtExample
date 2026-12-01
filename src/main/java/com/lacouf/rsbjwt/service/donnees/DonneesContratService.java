@@ -2,7 +2,6 @@ package com.lacouf.rsbjwt.service.donnees;
 
 import com.lacouf.rsbjwt.model.Contrat;
 import com.lacouf.rsbjwt.service.SessionService;
-import com.lacouf.rsbjwt.service.dto.contrat.ContratDTO;
 import com.lacouf.rsbjwt.service.dto.contrat.ResumeContratDTO;
 import com.lacouf.rsbjwt.repository.ContratRepository;
 import com.lacouf.rsbjwt.service.dto.session.SessionDTO;
@@ -38,9 +37,13 @@ public class DonneesContratService {
         return (long) filtrerListeParSessionActuelle(contrats).size();
     }
 
-    public Long countContratSignerGestionnaireSessionActuelle() {
+    public List<ResumeContratDTO> obtenirContratSignerGestionnaireSessionActuelle() {
         List<Contrat> contrats = contratRepository.findByDateSignatureGestionnaireIsNotNullAndDateSignatureEtudiantIsNotNullAndDateSignatureEmployeurIsNotNull();
-        return (long) filtrerListeParSessionActuelle(contrats).size();
+        return filtrerListeParSessionActuelle(contrats).stream().map(ResumeContratDTO::of).toList();
+    }
+
+    public Long countContratSignerGestionnaireSessionActuelle() {
+        return (long) obtenirContratSignerGestionnaireSessionActuelle().size();
     }
 
     public Long countAllSessionActuelle() {
@@ -53,10 +56,14 @@ public class DonneesContratService {
         return filtrerListeParSessionActuelle(contrats).stream().map(ResumeContratDTO::of).toList();
     }
 
-    public Long contratBloque() {
+    public List<ResumeContratDTO> obtenirContratBloque(){
         LocalDateTime limiteDixJours = LocalDateTime.now().minusDays(10);
         List<Contrat> contrats = contratRepository.findContratsBloquesOuEnRetard(limiteDixJours);
-        return (long) filtrerListeParSessionActuelle(contrats).size();
+        return filtrerListeParSessionActuelle(contrats).stream().map(ResumeContratDTO::of).toList();
+    }
+
+    public Long countContratBloque() {
+        return (long) obtenirContratBloque().size();
     }
 
     private List<Contrat> filtrerListeParSessionActuelle(List<Contrat> contrats){

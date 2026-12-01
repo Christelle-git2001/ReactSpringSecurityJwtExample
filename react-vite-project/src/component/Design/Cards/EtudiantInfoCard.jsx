@@ -41,11 +41,17 @@ const EtudiantInfoCard = ({ etudiant, isNew, entrevueEtudiantSelectedSetter, sho
 
     useEffect(() => {
         const getInfoEtudiant = async () => {
-            if (!etudiant?.id) return;
-            setCandidatures(await getCandidatureParEtudidant(etudiant?.id));
+            if (!etudiant?.id || !showDemandeStage) return;
+            try {
+                const data = await getCandidatureParEtudidant(etudiant.id);
+                setCandidatures(data || []);
+            } catch (err) {
+                console.error("Erreur chargement candidatures étudiant :", err);
+                setCandidatures([]);
+            }
         };
         getInfoEtudiant();
-    }, [etudiant?.id]);
+    }, [etudiant?.id, showDemandeStage]);
 
     return (
         <div className="card relative w-full bg-base-100 shadow-sm border border-gray-200 p-4 gap-3 bg-[radial-gradient(circle_at_top_left,_#00CCCB15,_transparent_70%)]">

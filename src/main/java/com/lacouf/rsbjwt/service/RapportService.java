@@ -1,6 +1,7 @@
 package com.lacouf.rsbjwt.service;
 import com.lacouf.rsbjwt.service.donnees.*;
 import com.lacouf.rsbjwt.service.dto.candidature.CandidatureDTO;
+import com.lacouf.rsbjwt.service.dto.contrat.ResumeContratDTO;
 import com.lacouf.rsbjwt.service.dto.cv.CvEtudiantDTO;
 import com.lacouf.rsbjwt.service.dto.entrevue.EntrevueDTO;
 import com.lacouf.rsbjwt.service.dto.offre.OffreDeStageDTO;
@@ -22,16 +23,18 @@ public class RapportService {
     private final DonneesEntrevueService donneesEntrevueService;
     private final DonneesProfesseurService donneesProfesseurService;
     private final DonneesEmployeurService donneesEmployeurService;
+    private final DonneesContratService donneesContratService;
 
     public RapportService(DonneesOffreService donneesOffreService, DonneesEtudiantService donneesEtudiantService,
                           DonneesCandidatureService donneesCandidatureService,
-                          DonneesEntrevueService donneesEntrevueService, DonneesProfesseurService donneesProfesseurService, DonneesEmployeurService donneesEmployeurService) {
+                          DonneesEntrevueService donneesEntrevueService, DonneesProfesseurService donneesProfesseurService, DonneesEmployeurService donneesEmployeurService, DonneesContratService donneesContratService) {
         this.donneesOffreService = donneesOffreService;
         this.donneesEtudiantService = donneesEtudiantService;
         this.donneesCandidatureService = donneesCandidatureService;
         this.donneesEntrevueService = donneesEntrevueService;
         this.donneesProfesseurService = donneesProfesseurService;
         this.donneesEmployeurService = donneesEmployeurService;
+        this.donneesContratService = donneesContratService;
     }
 
     public List<OffreDeStageDTO> obtenirOffresEnAttente() {
@@ -104,5 +107,9 @@ public class RapportService {
 
     public List<EmployeurDTO> obtenirEmployeurInscrit(){
         return donneesEmployeurService.obtenirEmployeurSessionActuelle();
+    }
+
+    public List<ResumeContratDTO> obtenirContratBloque(){
+        return donneesContratService.obtenirContratBloque();
     }
 }

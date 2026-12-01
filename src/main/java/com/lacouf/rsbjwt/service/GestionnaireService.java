@@ -557,6 +557,10 @@ public class GestionnaireService {
         return donneesContratService.obtenirContratsASignerGestionnaireSessionActuelle();
     }
 
+    public List<ResumeContratDTO> obtenirContratSignee(){
+        return donneesContratService.obtenirContratSignerGestionnaireSessionActuelle();
+    }
+
     private MetricGestionnaireDTO.EtudiantsStats getMetricEtudiant() throws ParametreDonneesInvalideException {
         Long etudiantInscrit = donneesEtudiantService.countEtudiantsInscritsSessionActuelle();
         Long etudiantSansStage = donneesEtudiantService.countEtudiantSansStageSessionActuelle();
@@ -611,7 +615,7 @@ public class GestionnaireService {
         Long nombreContratASginer = donneesContratService.countContratsASignerGestionnaireSessionActuelle();
         Long contratSigne = donneesContratService.countContratSignerGestionnaireSessionActuelle();
         Long nombreContratGenerer = donneesContratService.countAllSessionActuelle();
-        Long contratBloque = donneesContratService.contratBloque();
+        Long contratBloque = donneesContratService.countContratBloque();
         Long tauxFinalaisation = nombreContratGenerer == 0 ? 0L : Math.round((contratSigne * 100.0)/nombreContratGenerer);
 
         return MetricGestionnaireDTO.ContratsStats.builder()
