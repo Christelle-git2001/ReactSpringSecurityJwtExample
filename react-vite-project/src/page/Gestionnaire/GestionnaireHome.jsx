@@ -475,9 +475,9 @@ const GestionnaireHome = ({ user }) => {
             title: t("dashboard.gestionnaire.employeur_inscrit"),
             items: donneesMetrique,
             totalCount: donneesMetrique.length,
-            singularKey: "dashboard.professeur",
-            pluralKey: "dashboard.professeur_plural",
-            emptyMessage: donneesMetrique.length === 0 ? t("dashboard.no_teacher") : "",
+            singularKey: "dashboard.employeur",
+            pluralKey: "dashboard.employeur_plural",
+            emptyMessage: donneesMetrique.length === 0 ? t("dashboard.no_employers") : "",
             renderItem: (employeur) => (
                 <EmployeurListItem
                     key={employeur.id}
@@ -570,6 +570,8 @@ const GestionnaireHome = ({ user }) => {
                         activeTabId={activeTabId}
                         tone={activeCategory.tone}
                         onTabChange={setActiveTabId}
+                        onClick={() => setActiveMetrique(null)}
+                        activeMetrique={activeMetrique}
                     >
                         {activeCategory.cards.map((card) => (
                             <DashboardSummaryCard

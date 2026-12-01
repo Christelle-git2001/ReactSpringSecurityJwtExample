@@ -296,6 +296,7 @@
     "welcome": "Bienvenue"
   },
   "dashboard": {
+    "delete_selection": "Désélectionner la métrique en cours",
     "cv_uploaded_on": "Téléversé le",
     "offer_created_on": "Créée le",
     "remind_signatures": "Rappeler de signer",

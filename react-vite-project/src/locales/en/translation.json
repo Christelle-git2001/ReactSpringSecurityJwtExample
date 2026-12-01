@@ -239,6 +239,7 @@
     "welcome": "Welcome"
   },
   "dashboard": {
+    "delete_selection": "Deselect current metric",
     "cv_uploaded_on": "Uploaded on",
     "offer_created_on": "Created on",
     "remind_signatures": "Send signing reminder",
