@@ -1,18 +1,22 @@
 package com.lacouf.rsbjwt.service.donnees;
 
 import com.lacouf.rsbjwt.exception.donnees.ParametreDonneesInvalideException;
+import com.lacouf.rsbjwt.model.Enum.Saison;
 import com.lacouf.rsbjwt.model.Enum.Statut;
 import com.lacouf.rsbjwt.model.OffreDeStage;
 import com.lacouf.rsbjwt.repository.OffreDeStageRepository;
 import com.lacouf.rsbjwt.service.SessionService;
+import com.lacouf.rsbjwt.service.dto.session.SessionDTO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.*;
@@ -20,14 +24,10 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class DonneesOffreServiceTest {
+    @Mock OffreDeStageRepository offreDeStageRepository;
     @Mock
-    OffreDeStageRepository offres;
-
-    @InjectMocks
-    DonneesOffreService service;
-
-    @Mock
-    private SessionService sessionService;
+    SessionService sessionService;
+    @InjectMocks DonneesOffreService donneesOffreService;
 
     @ParameterizedTest
     @EnumSource(value = Statut.class, names = {"EN_ATTENTE", "ACCEPTEE"})
@@ -36,14 +36,13 @@ class DonneesOffreServiceTest {
         offre.setId(5L);
         offre.setTitle("Dev junior");
         offre.setStatut(statut);
-        when(offres.findByStatut(statut)).thenReturn(List.of(offre));
+        when(offreDeStageRepository.findByStatut(statut)).thenReturn(List.of(offre));
         when(sessionService.filtrerParSessionActuelle(
                 anyList(),
                 any()
         )).thenAnswer(invocation -> invocation.getArgument(0));
-
         var resultat = statut == Statut.EN_ATTENTE
-                ? service.obtenirOffresEnAttente() : service.obtenirOffresApprouvees();
+                ? donneesOffreService.obtenirOffresEnAttente() : donneesOffreService.obtenirOffresApprouvees();
 
         assertThat(resultat).singleElement().satisfies(dto -> {
             assertThat(dto.id()).isEqualTo(5L);
@@ -55,18 +54,114 @@ class DonneesOffreServiceTest {
     @ParameterizedTest
     @EnumSource(Statut.class)
     void compteLesOffresSansChargerLaListe(Statut statut) throws ParametreDonneesInvalideException {
-        when(offres.countByStatut(statut)).thenReturn(4L);
+        when(offreDeStageRepository.countByStatut(statut)).thenReturn(4L);
 
-        assertThat(service.compterOffresParStatut(statut)).isEqualTo(4L);
-        verify(offres).countByStatut(statut);
-        verifyNoMoreInteractions(offres);
+        assertThat(donneesOffreService.compterOffresParStatut(statut)).isEqualTo(4L);
+        verify(offreDeStageRepository).countByStatut(statut);
+        verifyNoMoreInteractions(offreDeStageRepository);
     }
 
     @Test
     void refuseUnStatutAbsent() {
         assertThatExceptionOfType(ParametreDonneesInvalideException.class)
-                .isThrownBy(() -> service.compterOffresParStatut(null))
+                .isThrownBy(() -> donneesOffreService.compterOffresParStatut(null))
                 .withMessage("chatbot.errors.offer_status_required");
-        verifyNoInteractions(offres);
+        verifyNoInteractions(offreDeStageRepository);
+    }
+
+    @Test
+    void compterOffreActiveSessionActuellePasseLaDateDuJourEtRetourneLeNombreAttendu() {
+        var avantAppel = LocalDate.now();
+        SessionDTO session = new SessionDTO(Saison.AUTOMNE, 2026);
+        OffreDeStage offre1 = new OffreDeStage();
+        offre1.setId(1L);
+        OffreDeStage offre2 = new OffreDeStage();
+        offre2.setId(2L);
+        List<OffreDeStage> offresActives = List.of(offre1, offre2);
+
+        when(offreDeStageRepository.findByDisplayEndDateAfterAndStatutAcceptee(any(LocalDate.class)))
+                .thenReturn(offresActives);
+        when(sessionService.getSessionActuelle()).thenReturn(session);
+        when(sessionService.filtrerParSession(eq(offresActives), eq(Saison.AUTOMNE), eq(2026), any()))
+                .thenReturn(List.of(offre1));
+
+        Long resultat = donneesOffreService.compterOffreActiveSessionActuelle();
+
+        var apresAppel = LocalDate.now();
+        assertThat(resultat).isEqualTo(1L);
+
+        var captor = ArgumentCaptor.forClass(LocalDate.class);
+        verify(offreDeStageRepository).findByDisplayEndDateAfterAndStatutAcceptee(captor.capture());
+        assertThat(captor.getValue()).isBetween(avantAppel, apresAppel);
+        verifyNoMoreInteractions(offreDeStageRepository);
+    }
+
+    @Test
+    void compterOffreSansStagiaireSessionActuellePasseLaDateDuJourEtRetourneLeNombreAttendu() {
+        var avantAppel = LocalDate.now();
+        SessionDTO session = new SessionDTO(Saison.AUTOMNE, 2026);
+        OffreDeStage offre1 = new OffreDeStage();
+        offre1.setId(1L);
+        OffreDeStage offre2 = new OffreDeStage();
+        offre2.setId(2L);
+        List<OffreDeStage> offresSansStagiaire = List.of(offre1, offre2);
+
+        when(offreDeStageRepository.findOffresSansStagiaireEtDisplayEndDateAfter(any(LocalDate.class)))
+                .thenReturn(offresSansStagiaire);
+        when(sessionService.getSessionActuelle()).thenReturn(session);
+        when(sessionService.filtrerParSession(eq(offresSansStagiaire), eq(Saison.AUTOMNE), eq(2026), any()))
+                .thenReturn(List.of(offre1));
+
+        Long resultat = donneesOffreService.compterOffreSansStagiaireSessionActuelle();
+
+        var apresAppel = LocalDate.now();
+        assertThat(resultat).isEqualTo(1L);
+
+        var captor = ArgumentCaptor.forClass(LocalDate.class);
+        verify(offreDeStageRepository).findOffresSansStagiaireEtDisplayEndDateAfter(captor.capture());
+        assertThat(captor.getValue()).isBetween(avantAppel, apresAppel);
+        verifyNoMoreInteractions(offreDeStageRepository);
+    }
+
+    @Test
+    void compterOffreAvecAuMoinsUnStagiaireSessionActuelleRetourneLeNombreAttendu() {
+        SessionDTO session = new SessionDTO(Saison.AUTOMNE, 2026);
+        OffreDeStage offre1 = new OffreDeStage();
+        offre1.setId(1L);
+        OffreDeStage offre2 = new OffreDeStage();
+        offre2.setId(2L);
+        List<OffreDeStage> offresComblees = List.of(offre1, offre2);
+
+        when(offreDeStageRepository.countOffresComblees()).thenReturn(offresComblees);
+        when(sessionService.getSessionActuelle()).thenReturn(session);
+        when(sessionService.filtrerParSession(eq(offresComblees), eq(Saison.AUTOMNE), eq(2026), any()))
+                .thenReturn(List.of(offre1));
+
+        Long resultat = donneesOffreService.compterOffreAvecAuMoinsUnStagiaireSessionActuelle();
+
+        assertThat(resultat).isEqualTo(1L);
+        verify(offreDeStageRepository).countOffresComblees();
+        verifyNoMoreInteractions(offreDeStageRepository);
+    }
+
+    @Test
+    void getOffresRetourneLeNombreTotalDOffres() {
+        SessionDTO session = new SessionDTO(Saison.AUTOMNE, 2026);
+        OffreDeStage offre1 = new OffreDeStage();
+        offre1.setId(1L);
+        OffreDeStage offre2 = new OffreDeStage();
+        offre2.setId(2L);
+        List<OffreDeStage> offres = List.of(offre1, offre2);
+
+        when(sessionService.getSessionActuelle()).thenReturn(session);
+        when(offreDeStageRepository.findAll()).thenReturn(offres);
+        when(sessionService.filtrerParSession(eq(offres), eq(Saison.AUTOMNE), eq(2026), any()))
+                .thenReturn(offres);
+
+        Long resultat = donneesOffreService.getOffres();
+
+        assertThat(resultat).isEqualTo(2L);
+        verify(offreDeStageRepository).findAll();
+        verifyNoMoreInteractions(offreDeStageRepository);
     }
 }

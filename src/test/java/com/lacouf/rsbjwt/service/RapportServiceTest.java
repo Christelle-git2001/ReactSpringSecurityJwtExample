@@ -1,15 +1,15 @@
 package com.lacouf.rsbjwt.service;
 
-import com.lacouf.rsbjwt.service.donnees.DonneesCandidatureService;
-import com.lacouf.rsbjwt.service.donnees.DonneesEntrevueService;
-import com.lacouf.rsbjwt.service.donnees.DonneesEtudiantService;
-import com.lacouf.rsbjwt.service.donnees.DonneesOffreService;
+import com.lacouf.rsbjwt.service.donnees.*;
+import com.lacouf.rsbjwt.service.dto.contrat.ResumeContratDTO;
 import com.lacouf.rsbjwt.service.dto.offre.OffreDeStageDTO;
+import com.lacouf.rsbjwt.service.dto.utilisateur.EmployeurDTO;
 import com.lacouf.rsbjwt.service.dto.utilisateur.EtudiantDTO;
 import com.lacouf.rsbjwt.service.dto.cv.CvEtudiantDTO;
 import com.lacouf.rsbjwt.service.dto.candidature.CandidatureDTO;
 import com.lacouf.rsbjwt.service.dto.entrevue.EntrevueDTO;
 
+import com.lacouf.rsbjwt.service.dto.utilisateur.ProfesseurDTO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -36,6 +36,15 @@ class RapportServiceTest {
 
     @Mock
     private DonneesEntrevueService donneesEntrevueService;
+
+    @Mock
+    private DonneesProfesseurService donneesProfesseurService;
+
+    @Mock
+    private DonneesEmployeurService donneesEmployeurService;
+
+    @Mock
+    private DonneesContratService donneesContratService;
 
     @InjectMocks
     private RapportService rapportService;
@@ -214,5 +223,117 @@ class RapportServiceTest {
 
         verify(donneesCandidatureService)
                 .obtenirCandidaturesSansEvaluationMilieuStage();
+    }
+
+    @Test
+    void obtenirOffresActives_retourneOffresDuService() {
+        List<OffreDeStageDTO> offres = List.of(mock(OffreDeStageDTO.class));
+
+        when(donneesOffreService.obtenirOffreActiveSessionActuelle())
+                .thenReturn(offres);
+
+        List<OffreDeStageDTO> resultat =
+                rapportService.obtenirOffresActives();
+
+        assertEquals(offres, resultat);
+        verify(donneesOffreService).obtenirOffreActiveSessionActuelle();
+    }
+
+    @Test
+    void obtenirOffresSansCandidature_retourneOffresDuService() {
+        List<OffreDeStageDTO> offres = List.of(mock(OffreDeStageDTO.class));
+
+        when(donneesOffreService.obtenirOffreSansStagiaireSessionActuelle())
+                .thenReturn(offres);
+
+        List<OffreDeStageDTO> resultat =
+                rapportService.obtenirOffresSansCandidature();
+
+        assertEquals(offres, resultat);
+        verify(donneesOffreService).obtenirOffreSansStagiaireSessionActuelle();
+    }
+
+    @Test
+    void obtenirEtudiantsSansStage_retourneEtudiantsDuService() {
+        List<EtudiantDTO> etudiants = List.of(mock(EtudiantDTO.class));
+
+        when(donneesEtudiantService.obtenirEtudiantsSansStage())
+                .thenReturn(etudiants);
+
+        List<EtudiantDTO> resultat =
+                rapportService.obtenirEtudiantsSansStage();
+
+        assertEquals(etudiants, resultat);
+        verify(donneesEtudiantService).obtenirEtudiantsSansStage();
+    }
+
+    @Test
+    void obtenirProfesseurInscrit_retourneProfesseursDuService() {
+        List<ProfesseurDTO> professeurs = List.of(mock(ProfesseurDTO.class));
+
+        when(donneesProfesseurService.obtenirProfesseurs())
+                .thenReturn(professeurs);
+
+        List<ProfesseurDTO> resultat =
+                rapportService.obtenirProfesseurInscrit();
+
+        assertEquals(professeurs, resultat);
+        verify(donneesProfesseurService).obtenirProfesseurs();
+    }
+
+    @Test
+    void obtenitProfesseurAvecEtudiantACharge_retourneProfesseursDuService() {
+        List<ProfesseurDTO> professeurs = List.of(mock(ProfesseurDTO.class));
+
+        when(donneesProfesseurService.obtenirProfesseursAvecEtudiantsSessionActuelle())
+                .thenReturn(professeurs);
+
+        List<ProfesseurDTO> resultat =
+                rapportService.obtenitProfesseurAvecEtudiantACharge();
+
+        assertEquals(professeurs, resultat);
+        verify(donneesProfesseurService).obtenirProfesseursAvecEtudiantsSessionActuelle();
+    }
+
+    @Test
+    void obtenitProfesseurSansEtudiantACharge_retourneProfesseursDuService() {
+        List<ProfesseurDTO> professeurs = List.of(mock(ProfesseurDTO.class));
+
+        when(donneesProfesseurService.obtenirProfesseursSansEtudiantsSessionActuelle())
+                .thenReturn(professeurs);
+
+        List<ProfesseurDTO> resultat =
+                rapportService.obtenitProfesseurSansEtudiantACharge();
+
+        assertEquals(professeurs, resultat);
+        verify(donneesProfesseurService).obtenirProfesseursSansEtudiantsSessionActuelle();
+    }
+
+    @Test
+    void obtenirEmployeurInscrit_retourneEmployeursDuService() {
+        List<EmployeurDTO> employeurs = List.of(mock(EmployeurDTO.class));
+
+        when(donneesEmployeurService.obtenirEmployeurSessionActuelle())
+                .thenReturn(employeurs);
+
+        List<EmployeurDTO> resultat =
+                rapportService.obtenirEmployeurInscrit();
+
+        assertEquals(employeurs, resultat);
+        verify(donneesEmployeurService).obtenirEmployeurSessionActuelle();
+    }
+
+    @Test
+    void obtenirContratBloque_retourneContratsDuService() {
+        List<ResumeContratDTO> contrats = List.of(mock(ResumeContratDTO.class));
+
+        when(donneesContratService.obtenirContratBloque())
+                .thenReturn(contrats);
+
+        List<ResumeContratDTO> resultat =
+                rapportService.obtenirContratBloque();
+
+        assertEquals(contrats, resultat);
+        verify(donneesContratService).obtenirContratBloque();
     }
 }

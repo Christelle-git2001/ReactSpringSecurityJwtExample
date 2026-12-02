@@ -2206,4 +2206,86 @@ public class EtudiantServiceTest {
                 .isInstanceOf(DecisionStageInvalideException.class);
         verifyNoInteractions(contratRepository, gestionnaireRepository);
     }
+
+    @Test
+    void doitReinscrireEtudiantAvecEmailQuandNonInscrit() throws Exception {
+        SessionDTO session = new SessionDTO(Saison.HIVER, 2027);
+        when(sessionService.getSessionActuelle()).thenReturn(session);
+        when(etudiantRepository.findByCredentialsEmail(etudiant.getEmail()))
+                .thenReturn(Optional.of(etudiant));
+        when(inscriptionRepository.existsByUtilisateurAndSaisonAndAnnee(
+                etudiant, Saison.HIVER, 2027))
+                .thenReturn(false);
+        when(inscriptionRepository.save(any(Inscription.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(cvEtudiantRepository.findByEtudiant(etudiant))
+                .thenReturn(Optional.empty());
+
+        etudiant.setStatut(StatutEtudiant.STAGE_TROUVE);
+        etudiant.setCandidatureStage(new Candidature());
+        etudiant.setProfesseur(new Professeur());
+        etudiant.setProfessorAssignedAt(LocalDateTime.now().minusDays(5));
+
+        etudiantService.reinscrireEtudiant(etudiant.getEmail());
+
+        verify(inscriptionRepository).save(any(Inscription.class));
+        verify(etudiantRepository).save(etudiant);
+        assertThat(etudiant.getStatut()).isEqualTo(StatutEtudiant.EN_RECHERCHE);
+        assertThat(etudiant.getCandidatureStage()).isNull();
+        assertThat(etudiant.getProfesseur()).isNull();
+        assertThat(etudiant.getProfessorAssignedAt()).isNull();
+    }
+
+    @Test
+    void doitReinscrireEtudiantConnecteEtReinitialiserLeCv() throws Exception {
+        SessionDTO session = new SessionDTO(Saison.AUTOMNE, 2026);
+        when(sessionService.getSessionActuelle()).thenReturn(session);
+        when(etudiantRepository.findByCredentialsEmail(etudiant.getEmail()))
+                .thenReturn(Optional.of(etudiant));
+        when(inscriptionRepository.existsByUtilisateurAndSaisonAndAnnee(
+                etudiant, Saison.AUTOMNE, 2026))
+                .thenReturn(false);
+
+        CvEtudiant cv = new CvEtudiant();
+        cv.setStatut(Statut.REFUSEE);
+        cv.setRejectionComment("CV incomplet");
+        when(cvEtudiantRepository.findByEtudiant(etudiant))
+                .thenReturn(Optional.of(cv));
+
+        etudiantService.reinscrireEtudiant();
+
+        assertThat(cv.getStatut()).isEqualTo(Statut.EN_ATTENTE);
+        assertThat(cv.getRejectionComment()).isNull();
+        assertThat(cv.getUploadDate()).isNotNull();
+        verify(cvEtudiantRepository).save(cv);
+        verify(etudiantRepository).save(etudiant);
+    }
+
+    @Test
+    void neDoitPasCreerDeuxInscriptionsPourLaMemeSession() throws Exception {
+        SessionDTO session = new SessionDTO(Saison.HIVER, 2027);
+        when(sessionService.getSessionActuelle()).thenReturn(session);
+        when(etudiantRepository.findByCredentialsEmail(etudiant.getEmail()))
+                .thenReturn(Optional.of(etudiant));
+        when(inscriptionRepository.existsByUtilisateurAndSaisonAndAnnee(
+                etudiant, Saison.HIVER, 2027))
+                .thenReturn(true);
+
+        etudiantService.reinscrireEtudiant(etudiant.getEmail());
+
+        verify(inscriptionRepository, never()).save(any(Inscription.class));
+        verify(cvEtudiantRepository, never()).findByEtudiant(any());
+        verify(etudiantRepository, never()).save(any());
+    }
+
+    @Test
+    void doitLeverExceptionSiEtudiantIntrouvableLorsDeLaReinscription() {
+        when(etudiantRepository.findByCredentialsEmail("inconnu@example.com"))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> etudiantService.reinscrireEtudiant("inconnu@example.com"))
+                .isInstanceOf(EtudiantIntrouvableException.class);
+
+        verifyNoInteractions(inscriptionRepository, cvEtudiantRepository);
+    }
 }

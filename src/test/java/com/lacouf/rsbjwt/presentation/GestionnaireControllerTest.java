@@ -7,6 +7,7 @@ import com.lacouf.rsbjwt.exception.dates.DateFinAffichageApresDateDebutException
 import com.lacouf.rsbjwt.exception.contrat.ContratIntrouvableException;
 import com.lacouf.rsbjwt.exception.cv.CurriculumVitaeIntrouvable;
 import com.lacouf.rsbjwt.exception.cv.CurriculumVitaeNonEnAttente;
+import com.lacouf.rsbjwt.exception.donnees.ParametreDonneesInvalideException;
 import com.lacouf.rsbjwt.exception.fichier.FichierIntrouvableException;
 import com.lacouf.rsbjwt.exception.offre.OffreNonEnAttenteException;
 import com.lacouf.rsbjwt.exception.utilisateur.MotDePasseInvalideException;
@@ -15,7 +16,9 @@ import com.lacouf.rsbjwt.service.dto.commun.DepartementDTO;
 import com.lacouf.rsbjwt.service.dto.commun.RejectionCommentDTO;
 import com.lacouf.rsbjwt.service.dto.commun.SecteurEmployeurDTO;
 import com.lacouf.rsbjwt.service.dto.contrat.ContratDTO;
+import com.lacouf.rsbjwt.service.dto.contrat.ResumeContratDTO;
 import com.lacouf.rsbjwt.service.dto.cv.CvEtudiantDTO;
+import com.lacouf.rsbjwt.service.dto.donnee.MetricGestionnaireDTO;
 import com.lacouf.rsbjwt.service.dto.entrevue.EntrevueDTO;
 import com.lacouf.rsbjwt.service.dto.offre.CreationOffreCibleeDTO;
 import com.lacouf.rsbjwt.service.dto.offre.OffreDeStageDTO;
@@ -56,8 +59,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -586,6 +588,7 @@ public class GestionnaireControllerTest {
                         "P001",
                         "5141111111",
                         "Informatique",
+                        0,
                         null
                 ),
                 new ProfesseurDTO(
@@ -596,6 +599,7 @@ public class GestionnaireControllerTest {
                         "P002",
                         "5142222222",
                         "Informatique",
+                        0,
                         null
                 )
         );
@@ -899,5 +903,82 @@ public class GestionnaireControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().string("2"));
         verify(gestionnaireService).rappelerSignatureContrat(42L);
+    }
+
+    @Test
+    void doitRetournerLesMetriquesGestionnaire() throws Exception {
+        MetricGestionnaireDTO metricDTO = mock(MetricGestionnaireDTO.class);
+        when(gestionnaireService.obtenirMetric()).thenReturn(metricDTO);
+
+        mockMvc.perform(get("/gestionnaire/metric")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk());
+
+        verify(gestionnaireService).obtenirMetric();
+    }
+
+    @Test
+    void doitRetournerBadRequestQuandParametreMetriqueInvalide() throws Exception {
+        when(gestionnaireService.obtenirMetric()).thenThrow(new ParametreDonneesInvalideException(ParametreDonneesInvalideException.Code.STATUT_OFFRE_OBLIGATOIRE));
+
+        mockMvc.perform(get("/gestionnaire/metric")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+
+        verify(gestionnaireService).obtenirMetric();
+    }
+
+    @Test
+    void doitRetournerContratsEnAttenteDeSignatureGestionnaire() throws Exception {
+        ResumeContratDTO contrat = mock(ResumeContratDTO.class);
+        when(gestionnaireService.obtenirContratEnAttenteSignature()).thenReturn(List.of(contrat));
+
+        mockMvc.perform(get("/gestionnaire/contrat/attente-signature")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(1));
+
+        verify(gestionnaireService).obtenirContratEnAttenteSignature();
+    }
+
+    @Test
+    void doitRetournerListeVideQuandAucunContratEnAttenteDeSignatureGestionnaire() throws Exception {
+        when(gestionnaireService.obtenirContratEnAttenteSignature()).thenReturn(List.of());
+
+        mockMvc.perform(get("/gestionnaire/contrat/attente-signature")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        verify(gestionnaireService).obtenirContratEnAttenteSignature();
+    }
+
+    @Test
+    void doitRetournerContratsSignesParGestionnaire() throws Exception {
+        ResumeContratDTO contrat = mock(ResumeContratDTO.class);
+        when(gestionnaireService.obtenirContratSignee()).thenReturn(List.of(contrat));
+
+        mockMvc.perform(get("/gestionnaire/contrat/contrat-signee")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(1));
+
+        verify(gestionnaireService).obtenirContratSignee();
+    }
+
+    @Test
+    void doitRetournerListeVideQuandAucunContratSigneParGestionnaire() throws Exception {
+        when(gestionnaireService.obtenirContratSignee()).thenReturn(List.of());
+
+        mockMvc.perform(get("/gestionnaire/contrat/contrat-signee")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        verify(gestionnaireService).obtenirContratSignee();
     }
 }

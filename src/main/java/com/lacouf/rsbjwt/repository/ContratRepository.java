@@ -34,4 +34,13 @@ public interface ContratRepository extends JpaRepository<Contrat, Long> {
                          @Param("debut") LocalDateTime debut, @Param("fin") LocalDateTime fin);
 
     List<Contrat> findByCandidatureOffreDeStageEmployeurId(Long id);
-}
+
+
+    List<Contrat> findByDateSignatureGestionnaireIsNotNullAndDateSignatureEtudiantIsNotNullAndDateSignatureEmployeurIsNotNull();
+
+    @Query("""
+    SELECT c FROM Contrat c
+    WHERE (c.dateSignatureEtudiant IS NULL OR c.dateSignatureEmployeur IS NULL)
+      AND c.createdAt < :dateLimite
+    """)
+    List<Contrat> findContratsBloquesOuEnRetard(@Param("dateLimite") LocalDateTime dateLimite);}

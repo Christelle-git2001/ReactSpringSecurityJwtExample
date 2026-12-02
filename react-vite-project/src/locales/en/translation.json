@@ -241,6 +241,7 @@
     "welcome": "Welcome"
   },
   "dashboard": {
+    "delete_selection": "Deselect current metric",
     "cv_uploaded_on": "Uploaded on",
     "offer_created_on": "Created on",
     "remind_signatures": "Send signing reminder",
@@ -254,6 +255,9 @@
     "view_created_contracts": "View created agreements",
     "view_candidature_details": "View application",
     "view_contract": "View contract",
+    "contrat_generated": "Generated Contract",
+    "contrat": "{{count}} Generated Contract",
+    "contrat_plural" : "{{count}} Generated Contracts",
     "contracts_to_create_count": "Contracts to create",
     "contracts_to_sign_count": "Contracts to sign",
     "contracts_signed_count": "Signed contracts",
@@ -294,7 +298,36 @@
     "contracts_title": "Contracts",
     "sign_contract": "Sign",
     "application_count": "{{count}} application",
-    "application_count_plural": "{{count}} applications"
+    "application_count_plural": "{{count}} applications",
+    "etudiant" : "{{count}} Student",
+    "etudiant_plural" : "{{count}} Students",
+    "employeur": "{{count}} Employer",
+    "employeur_plural": "{{count}} Employers",
+    "no_student" : "No students found",
+    "no_teacher" : "Aucun professeur trouvé",
+    "no_employers" : "No Employers",
+    "professeur" : "{{count}} Professeur",
+    "professeur_plural" : "{{count}} Professeurs",
+    "gestionnaire": {
+      "etudiants_inscrits": "Enrolled Students",
+      "aucun_stage_trouve": "Student without an internship",
+      "stage_trouve": "Student with an internship",
+      "taux_placement": "Placement rate",
+      "professeur_eleves": "Teachers with students",
+      "professeur_sans_eleves": "Teachers without students",
+      "professeur_moyenne": "Average students per teacher",
+      "offreVerification": "Offers pending verification",
+      "employeur_inscrit": "Registered employers",
+      "offre_active": "Active offers",
+      "offre_sans_stagiaire": "Offers without an intern",
+      "taux_offres": "Filled offers",
+      "nombre_contrat_a_signer": "Contracts awaiting your signature",
+      "contrat_signe": "Signed contracts",
+      "nombre_contrat_generer": "Generated contracts",
+      "contrat_bloque": "Blocked contracts",
+      "taux_finalisation": "Completion rate",
+      "professeur_inscrit" : "Enrolled Teacher"
+    }
   },
   "etudiant": {
     "assigned_professor": "Assigned professor",
@@ -378,6 +411,34 @@
     "noCvFound": "Cv not found"
   },
   "employeur": {
+    "dashboard": {
+      "groups": {
+        "offers": "Internship offers",
+        "applications": "Applications",
+        "interviews": "Interviews",
+        "contracts": "Contracts",
+        "evaluations": "Evaluations"
+      },
+      "pendingOffers": "Offers awaiting approval",
+      "offers": "All my offers",
+      "newApplications": "New applications",
+      "applicationsToAccept": "Applications to accept",
+      "evaluationsToComplete": "Evaluations to complete",
+      "evaluationsCompleted": "Completed evaluations",
+      "evaluationStatusToComplete": "Evaluation to complete",
+      "evaluationStatusCompleted": "Completed evaluation",
+      "applications": "All applications",
+      "interviewsToPlan": "Interviews to schedule",
+      "interviews": "Scheduled interviews",
+      "contractsToSign": "Contracts to sign",
+      "contractsInProgress": "Signatures in progress",
+      "contractsSigned": "Signed contracts",
+      "contractStatusSigned": "Contract signed",
+      "contractStatusInProgress": "Signing in progress",
+      "contractStatusToSign": "Contract to sign",
+      "empty": "No results match this selection.",
+      "loading": "Loading…"
+    },
     "card": {
       "view_offers": "View your created offers, their status, and details",
       "new_offer": "Create a new internship offer to allow students to join your company!"

@@ -5,6 +5,7 @@ import com.lacouf.rsbjwt.model.Enum.Saison;
 import com.lacouf.rsbjwt.context.SessionContext;
 import com.lacouf.rsbjwt.model.Inscription;
 import com.lacouf.rsbjwt.model.UserApp;
+import com.lacouf.rsbjwt.model.auth.Role;
 import com.lacouf.rsbjwt.repository.InscriptionRepository;
 import com.lacouf.rsbjwt.repository.UserAppRepository;
 import com.lacouf.rsbjwt.service.dto.session.SessionDTO;
@@ -335,5 +336,108 @@ class SessionServiceTest {
         );
 
         SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    void doitRetournerSessionsDistinctesPourUnEtudiant() throws Exception {
+        UserApp etudiant = mock(UserApp.class);
+        when(etudiant.getRole()).thenReturn(Role.ETUDIANT);
+
+        Inscription ins1 = mock(Inscription.class);
+        when(ins1.getSaison()).thenReturn(Saison.AUTOMNE);
+        when(ins1.getAnnee()).thenReturn(2026);
+
+        Inscription doublonIns1 = mock(Inscription.class);
+        when(doublonIns1.getSaison()).thenReturn(Saison.AUTOMNE);
+        when(doublonIns1.getAnnee()).thenReturn(2026);
+
+        Inscription ins2 = mock(Inscription.class);
+        when(ins2.getSaison()).thenReturn(Saison.HIVER);
+        when(ins2.getAnnee()).thenReturn(2027);
+
+        when(etudiant.getInscriptions()).thenReturn(List.of(ins1, doublonIns1, ins2));
+        when(userAppRepository.findUserAppByEmail("etudiant@test.com")).thenReturn(Optional.of(etudiant));
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("etudiant@test.com", null)
+        );
+        try {
+            List<SessionDTO> resultat = sessionService.getSessionsDisponibles();
+
+            assertEquals(
+                    List.of(
+                            new SessionDTO(Saison.AUTOMNE, 2026),
+                            new SessionDTO(Saison.HIVER, 2027)
+                    ),
+                    resultat
+            );
+            verifyNoInteractions(inscriptionRepository);
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void doitFiltrerSessionsDepuisLaDateDeCreationPourUnNonEtudiant() throws Exception {
+        UserApp gestionnaire = mock(UserApp.class);
+        when(gestionnaire.getRole()).thenReturn(Role.GESTIONNAIRE);
+        when(gestionnaire.getCreatedAt()).thenReturn(LocalDateTime.of(2026, 9, 15, 10, 0));
+        when(userAppRepository.findUserAppByEmail("gestionnaire@test.com")).thenReturn(Optional.of(gestionnaire));
+
+        when(inscriptionRepository.findSessionsDisponibles()).thenReturn(List.of(
+                new Object[]{Saison.HIVER, 2026},
+                new Object[]{Saison.AUTOMNE, 2026},
+                new Object[]{Saison.HIVER, 2027}
+        ));
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("gestionnaire@test.com", null)
+        );
+        try {
+            List<SessionDTO> resultat = sessionService.getSessionsDisponibles();
+
+            assertEquals(
+                    List.of(
+                            new SessionDTO(Saison.AUTOMNE, 2026),
+                            new SessionDTO(Saison.HIVER, 2027)
+                    ),
+                    resultat
+            );
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void doitUtiliserLaDateCouranteQuandCreatedAtEstNulPourUnNonEtudiant() throws Exception {
+        UserApp employeur = mock(UserApp.class);
+        when(employeur.getRole()).thenReturn(Role.EMPLOYEUR);
+        when(employeur.getCreatedAt()).thenReturn(null);
+        when(userAppRepository.findUserAppByEmail("employeur@test.com")).thenReturn(Optional.of(employeur));
+
+        SessionDTO sessionCourante = sessionService.getSession(LocalDate.now());
+        SessionDTO sessionAnterieure = sessionCourante.saison() == Saison.AUTOMNE
+                ? new SessionDTO(Saison.HIVER, sessionCourante.annee())
+                : new SessionDTO(Saison.AUTOMNE, sessionCourante.annee() - 1);
+        SessionDTO sessionFuture = sessionCourante.saison() == Saison.AUTOMNE
+                ? new SessionDTO(Saison.HIVER, sessionCourante.annee() + 1)
+                : new SessionDTO(Saison.AUTOMNE, sessionCourante.annee());
+
+        when(inscriptionRepository.findSessionsDisponibles()).thenReturn(List.of(
+                new Object[]{sessionAnterieure.saison(), sessionAnterieure.annee()},
+                new Object[]{sessionCourante.saison(), sessionCourante.annee()},
+                new Object[]{sessionFuture.saison(), sessionFuture.annee()}
+        ));
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("employeur@test.com", null)
+        );
+        try {
+            List<SessionDTO> resultat = sessionService.getSessionsDisponibles();
+
+            assertEquals(List.of(sessionCourante, sessionFuture), resultat);
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 }

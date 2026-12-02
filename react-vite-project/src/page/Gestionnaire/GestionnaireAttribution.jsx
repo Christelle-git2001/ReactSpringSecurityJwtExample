@@ -195,7 +195,7 @@ const GestionnaireAttribution = () => {
                                     />
                                 )}
                                 {!professeurSelectione && (
-                                    <>
+                                    <div className="flex flex-col gap-4">
                                         <SearchBar onChange={filtreActif} value={filtreValueProfesseur}/>
                                         <FilterBar
                                             selectedDomain={selectedDepartment}
@@ -222,7 +222,7 @@ const GestionnaireAttribution = () => {
                                                 )}
                                             />
                                         </div>
-                                    </>
+                                    </div>
                                 )}
                             </div>
                         </div>
@@ -256,7 +256,7 @@ const GestionnaireAttribution = () => {
                 )}
             </div>
             {professeurSelectione && (
-                <div className="mt-5">
+                <div className="mt-5 space-y-4">
                     {isAssign ? (
                         <div className="flex">
                             <FaCheckCircle  className="text-5xl text-green-900 " />

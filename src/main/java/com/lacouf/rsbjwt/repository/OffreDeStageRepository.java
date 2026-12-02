@@ -24,6 +24,24 @@ public interface OffreDeStageRepository extends JpaRepository<OffreDeStage, Long
     List<OffreDeStage> findByDisplayEndDateBetweenOrderByDisplayEndDateAsc(LocalDate debut, LocalDate fin);
     List<OffreDeStage> findByStartDateBetweenOrderByStartDateAsc(LocalDate debut, LocalDate fin);
 
+
+    @Query("""
+    SELECT o FROM OffreDeStage o
+    WHERE o.displayEndDate > :fin
+      AND NOT EXISTS (
+          SELECT c FROM Candidature c
+          WHERE c.offreDeStage = o
+            AND c.statut IN (
+                com.lacouf.rsbjwt.model.Enum.StatutCandidature.STAGE_TROUVE,
+                com.lacouf.rsbjwt.model.Enum.StatutCandidature.CONTRAT_CREE
+            )
+      )
+""")
+    List<OffreDeStage> findOffresSansStagiaireEtDisplayEndDateAfter(@Param("fin") LocalDate fin);
+
+    @Query("SELECT DISTINCT o FROM OffreDeStage o JOIN o.candidatures c WHERE c.statut = com.lacouf.rsbjwt.model.Enum.StatutCandidature.STAGE_TROUVE OR c.statut = com.lacouf.rsbjwt.model.Enum.StatutCandidature.CONTRAT_CREE")
+    List<OffreDeStage> countOffresComblees();
+
     @Query("SELECT o FROM OffreDeStage o WHERE o.statut = :statut " +
             "AND o.domain = :domain " +
             "AND o.displayEndDate >= :today " +
@@ -44,4 +62,11 @@ public interface OffreDeStageRepository extends JpaRepository<OffreDeStage, Long
             @Param("today") LocalDate today,
             @Param("etudiant") Etudiant etudiant
     );
+
+    @Query("""
+    SELECT o FROM OffreDeStage o
+    WHERE o.displayEndDate > :date
+      AND o.statut = com.lacouf.rsbjwt.model.Enum.Statut.ACCEPTEE
+""")
+    List<OffreDeStage> findByDisplayEndDateAfterAndStatutAcceptee(@Param("date") LocalDate date);
 }

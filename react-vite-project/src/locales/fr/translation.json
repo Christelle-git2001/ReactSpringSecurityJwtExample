@@ -297,6 +297,7 @@
     "welcome": "Bienvenue"
   },
   "dashboard": {
+    "delete_selection": "Désélectionner la métrique en cours",
     "cv_uploaded_on": "Téléversé le",
     "offer_created_on": "Créée le",
     "remind_signatures": "Rappeler de signer",
@@ -310,6 +311,9 @@
     "view_created_contracts": "Voir les contrats créés",
     "view_candidature_details": "Voir la candidature",
     "view_contract": "Voir le contrat",
+    "contrat_generated": "Contrats Générés",
+    "contrat": "{{count}} Contrat",
+    "contrat_plural" : "{{count}} Contrats",
     "contracts_to_create_count": "Contrats à créer",
     "contracts_to_sign_count": "Contrats à signer",
     "contracts_signed_count": "Contrats signés",
@@ -320,7 +324,7 @@
     "contracts_pending_title": "Candidatures prêtes pour démarrer le processus de signature de contrat",
     "no_pending_contracts": "Aucune candidature en attente de contrat.",
     "view_pending_contracts": "Voir les candidatures prêtes pour contrat",
-    "applications": "candidatures",
+    "applications": "Candidatures",
     "create_contract": "Voir le processus",
     "manager_subtitle": "Suivi des CV et des offres de stage en attente.",
     "pending_cvs_count": "CV en attente",
@@ -349,7 +353,36 @@
     "contracts_title": "Contrats",
     "sign_contract": "Signer",
     "application_count": "{{count}} candidature",
-    "application_count_plural": "{{count}} candidatures"
+    "application_count_plural": "{{count}} candidatures",
+    "etudiant" : "{{count}} Etudiant",
+    "etudiant_plural" : "{{count}} Étudiants",
+    "employeur" : "{{count}} Employeur",
+    "employeur_plural" : "{{count}} Employeur",
+    "professeur" : "{{count}} Professeur",
+    "professeur_plural" : "{{count}} Professeurs",
+    "no_student" : "Aucun étudiant trouvé",
+    "no_teacher" : "Aucun professeur trouvé",
+    "no_employers" : "Aucun Employer",
+    "gestionnaire" : {
+      "etudiants_inscrits" : "Étudiants Inscrits",
+      "aucun_stage_trouve": "Étudiant n'ayant pas de stage",
+      "stage_trouve" : "Étudiant ayant trouvé un stage",
+      "taux_placement" : "Taux de placement",
+      "professeur_eleves" : "Professeur avec des étudiants",
+      "professeur_sans_eleves" : "Professeur sans étudiants",
+      "professeur_moyenne" : "Élèves par professeur en moyenne",
+      "offreVerification" : "Offres en attente de vérification",
+      "employeur_inscrit" : "Employeurs inscrits",
+      "offre_active" : "Offres actives",
+      "offre_sans_stagiaire" : "Offres sans stagiaire",
+      "taux_offres" : "Offres comblées",
+      "nombre_contrat_a_signer" : "Contrats attendant votre signature",
+      "contrat_signe" : "Contrats signés",
+      "nombre_contrat_generer" : "Contrats générés",
+      "contrat_bloque" : "Contrats bloqués",
+      "taux_finalisation" : "Taux de finalisation",
+      "professeur_inscrit" : "Professeur inscrit"
+    }
   },
   "etudiant": {
     "assigned_professor": "Professeur assigné",
@@ -434,6 +467,34 @@
     "noCvFound": "Cv non trouvé"
   },
   "employeur": {
+    "dashboard": {
+      "groups": {
+        "offers": "Offres de stage",
+        "applications": "Candidatures",
+        "interviews": "Entrevues",
+        "contracts": "Contrats",
+        "evaluations": "Évaluations"
+      },
+      "pendingOffers": "Offres en attente d’approbation",
+      "offers": "Toutes mes offres",
+      "newApplications": "Nouvelles candidatures",
+      "applicationsToAccept": "Candidatures à accepter",
+      "evaluationsToComplete": "Évaluations à compléter",
+      "evaluationsCompleted": "Évaluations complétées",
+      "evaluationStatusToComplete": "Évaluation à compléter",
+      "evaluationStatusCompleted": "Évaluation complétée",
+      "applications": "Toutes les candidatures",
+      "interviewsToPlan": "Entrevues à planifier",
+      "interviews": "Entrevues planifiées",
+      "contractsToSign": "Contrats à signer",
+      "contractsInProgress": "Signatures en cours",
+      "contractsSigned": "Contrats signés",
+      "contractStatusSigned": "Contrat signé",
+      "contractStatusInProgress": "Signature en cours",
+      "contractStatusToSign": "Contrat à signer",
+      "empty": "Aucun résultat ne correspond à cette sélection.",
+      "loading": "Chargement…"
+    },
     "card": {
       "view_offers": "Consultez vos offres créées, leur statut ainsi que leurs informations",
       "new_offer": "Créez une nouvelle offre de stage pour permettre à des étudiants de rejoindre votre entreprise !"

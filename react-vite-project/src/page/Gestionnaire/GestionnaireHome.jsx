@@ -8,15 +8,24 @@ import CandidatureListItem from "../../component/Design/Lists/CandidatureListIte
 import ExpandableList from "../../component/Design/Lists/ExpandableList.jsx";
 import SearchBar from "../../component/Design/Bars/SearchBar.jsx";
 import FilterBar from "../../component/Design/Bars/FilterBar.jsx";
-import { getOffresEnAttente, getCvsEnAttente, getCandidaturesByStatus, getContratByCandidatureId, rappelerSignatureContrat } from "../../api/gestionnaire.jsx";
+import {
+    getOffresEnAttente, getCvsEnAttente, getCandidaturesByStatus, getContratByCandidatureId, rappelerSignatureContrat,
+    getMetric, obtenirDonneesMetrique
+} from "../../api/gestionnaire.jsx";
 import { getNotifications, marquerNotificationLue } from "../../api/notification.jsx";
 import { useNavigate } from "react-router-dom";
 import EmptyContentMessage from "../../component/Design/EmptyContentMessage.jsx";
-import { FaBriefcase, FaCheckCircle, FaFileAlt, FaPenNib } from "react-icons/fa";
 import { useFilters } from "../../utils/useFilters.jsx";
 import WelcomeMessage from "../../component/Design/WelcomeMessage.jsx";
 import Sort from "../../component/Design/Sort.jsx";
 import toast from "react-hot-toast";
+import DashboardMetricSection from "../../component/Design/Dashboard/DashboardMetricSection.jsx";
+import {formatCardValue, metricConfig} from "../../config/MetricConfig.jsx";
+import {removeSuffixRole} from "../../enum/Role.jsx";
+import ListItem from "../../component/Design/Lists/ListItem.jsx";
+import EtudiantListItem from "../../component/Design/Lists/EtudiantListItem.jsx";
+import ProfesseurListItem from "../../component/Design/Lists/ProfesseurListItem.jsx";
+import EmployeurListItem from "../../component/Design/Lists/EmployeurListItem.jsx";
 
 const trierParDate = (items, getDate, ordre) => {
     return [...items].sort((itemA, itemB) => {
@@ -38,8 +47,50 @@ const GestionnaireHome = ({ user }) => {
     const [sortCvsOrder, setSortCvsOrder] = useState("desc");
     const [sortOffresOrder, setSortOffresOrder] = useState("desc");
     const [isInitialLoading, setIsInitialLoading] = useState(true);
-    const nombreContratsSignes = candidaturesContratCree.filter(c => c.contratSigne).length;
-    const nombreContratsASigner = candidaturesContratCree.filter(c => c.contratASigner).length;
+    const [activeMetrique, setActiveMetrique] = useState(null);
+    const [donneesMetrique, setDonneesMetrique] = useState([]);
+    const [chargementMetrique, setChargementMetrique] = useState(false)
+    const [statsMetrique, setStatsMetrique] = useState({
+        "etudiants": {
+            "etudiantInscrits": '-',
+            "aucunStageTrouve": '-',
+            "stageTrouve": '-',
+            "tauxPlacement": '-',
+            "cvVerification": '-'
+        },
+        "professeurs": {
+            "professeurInscrit" : '-',
+            "professeurEleve": '-',
+            "professeurSansEleve": '-',
+            "moyenneEleve": '-'
+        },
+        "employeurs": {
+            "employeursInscrits": '-',
+            "offresActives": '-',
+            "offreVerification": '-',
+            "offreSansStagiaire" : '-',
+            "tauxOffres" : "-"
+        },
+        "contrats": {
+            "nombreContratASigner" : '-',
+            "contratSigne" : '-',
+            "nombreContratGenerer" : '-',
+            "contratBloque" : '-',
+            "tauxFinalisation" : "-"
+        }
+    })
+
+    const allowedSections = metricConfig.filter((section) => {
+        const allowed = section.roles ?? section.role;
+        return !allowed || (Array.isArray(allowed) && allowed.includes(removeSuffixRole(user?.role)));
+    });
+    const [activeTabId, setActiveTabId] = useState(allowedSections[0]?.id ?? "");
+    const activeCategory =
+        allowedSections.find((cat) => cat.id === activeTabId) ?? allowedSections[0];
+    const sectionTabs = allowedSections.map((category) => ({
+        id: category.id,
+        label: t(category.title),
+    }));
 
     const contratsTries = useMemo(() => [...candidaturesContratCree].sort((a, b) => {
         const dateA = Date.parse(a.dateCreationContrat || "");
@@ -85,6 +136,7 @@ const GestionnaireHome = ({ user }) => {
         () => trierParDate(offreFilters.itemsFiltres, (offer) => offer.createdAt, sortOffresOrder),
         [offreFilters.itemsFiltres, sortOffresOrder]
     );
+
 
     const hasActiveFilters = cvFilters.searchTerm.trim() !== "" || cvFilters.selectedDomain !== "TOUS";
 
@@ -133,6 +185,7 @@ const GestionnaireHome = ({ user }) => {
     };
 
     const handleViewCandidature = (candidature) => {
+        console.log(candidature)
         navigate(`/gestionnaire/candidatures/${candidature.id}/contrat`, {
             state: { candidature, from: "/gestionnaire" }
         });
@@ -191,9 +244,58 @@ const GestionnaireHome = ({ user }) => {
         ]);
     }, [chargerCvs, chargerOffres, chargerCandidaturesContrat]);
 
+    const chargementMetriqueApi = useCallback(async (card) => {
+        if (activeMetrique === card.id || card.clickOff) return;
+
+        setActiveMetrique(card.id);
+
+        if (!card.endpoint) {
+            setDonneesMetrique([]);
+            return;
+        }
+
+        setChargementMetrique(true);
+        try {
+            const data = await obtenirDonneesMetrique(card.endpoint);
+            setDonneesMetrique(Array.isArray(data) ? data : []);
+        } catch (err) {
+            console.error("Erreur lors du chargement de la métrique :", err);
+            setDonneesMetrique([]);
+        } finally {
+            setChargementMetrique(false);
+        }
+    }, [activeMetrique]);
+
+    const rendreLigneGenerique = (item, section) => {
+        const titre =
+            item.fullName ||
+            [item.firstName, item.lastName].filter(Boolean).join(" ") ||
+            item.title ||
+            item.name ||
+            `#${item.id}`;
+
+        const sousTitre = item.email || item.department || item.domain || null;
+        const metaInfo = item.statut || item.status || null;
+
+        return (
+            <ListItem
+                key={item.id}
+                variant="row"
+                tone={section?.tone || "blue"}
+                icon={section?.icon ? <section.icon className="size-4" /> : null}
+                title={titre}
+                subtitle={sousTitre}
+                meta={metaInfo}
+                onClick={() => console.log("Item sélectionné :", item)}
+            />
+        );
+    };
+
     useEffect(() => {
         chargerDonnees().finally(() => setIsInitialLoading(false));
     }, [chargerDonnees]);
+
+
 
     const handleRappelerSignature = async (candidature) => {
         try {
@@ -214,61 +316,281 @@ const GestionnaireHome = ({ user }) => {
         );
     };
 
+    const adapterResumeContrat = (item) => {
+        const contrat = item?.contrat || {};
+        const cand = item?.candidature || {};
+        const signaturesEtudiantEmployeurOk = Boolean(
+            contrat.dateSignatureEtudiant && contrat.dateSignatureEmployeur
+        );
+
+        return {
+            ...cand,
+            id: cand.id ?? contrat.candidatureId,
+            contratId: contrat.id,
+            dateCreationContrat: contrat.createdAt,
+            contratASigner: signaturesEtudiantEmployeurOk && !contrat.dateSignatureGestionnaire,
+            contratSigne:
+                Boolean(cand.contratSigne) ||
+                (signaturesEtudiantEmployeurOk && Boolean(contrat.dateSignatureGestionnaire)),
+        };
+    };
+
+    const contratsMetriqueAdaptes = useMemo(
+        () => donneesMetrique.map(adapterResumeContrat),
+        [donneesMetrique]
+    );
+
+    const vueCandidature = {
+        items: contratsMetriqueAdaptes,
+        totalCount: contratsMetriqueAdaptes.length,
+        singularKey: "dashboard.contrat_generated",
+        pluralKey: "dashboard.contrat_generated_plural",
+        emptyMessage: contratsMetriqueAdaptes.length === 0 ? t("dashboard.no_contracts_to_sign") : "",
+        renderItem: (candidature) => (
+            <CandidatureListItem
+                key={candidature.id}
+                candidature={candidature}
+                onClick={() => handleViewCandidature(candidature)}
+                actionLabel={t("dashboard.view_contract")}
+                onRappel={handleRappelerSignature}
+            />
+        ),
+    };
+
+    const vueEtudiants = {
+        items: donneesMetrique,
+        totalCount: donneesMetrique.length,
+        singularKey: "dashboard.etudiant",
+        pluralKey: "dashboard.etudiant_plural",
+        emptyMessage: donneesMetrique.length === 0 ? t("dashboard.no_student") : "",
+        renderItem: (etudiant) => (
+            <EtudiantListItem
+                key={etudiant.id}
+                etudiant={etudiant}
+                showDemandeStage={false}
+            />
+        ),
+    };
+
+    const vueProfesseur = {
+        items: donneesMetrique,
+        totalCount: donneesMetrique.length,
+        singularKey: "dashboard.professeur",
+        pluralKey: "dashboard.professeur_plural",
+        emptyMessage: donneesMetrique.length === 0 ? t("dashboard.no_teacher") : "",
+        renderItem: (professeur) => (
+            <ProfesseurListItem
+                key={professeur.id}
+                professeur={professeur}
+                nbStudent={professeur.nombreEleveACharge}
+            />
+        ),
+    };
+
+    const vueOffre= {
+        items: donneesMetrique,
+        totalCount: donneesMetrique.length,
+        singularKey: "dashboard.offer_count",
+        pluralKey: "dashboard.offer_count_plural",
+        emptyMessage: donneesMetrique.length === 0 ? t("offre.no_offers") : t("offre.no_matching_offers"),
+        renderItem: (offer) => (
+            <OfferListItem
+                key={offer.id}
+                offer={offer}
+                footer={formaterDateFooter(offer.createdAt, "dashboard.offer_created_on")}
+                onClick={() => handleViewOffer(offer)}
+                actionLabel={t("dashboard.view_offer")}
+                actionClassName="bg-[#043462] text-white hover:bg-[#03284d]"
+            />
+        )
+    }
+
+    const vuesParMetrique = {
+        cvVerification: {
+            title: t("cv.pending_cvs_title"),
+            items: cvsFiltresRecents,
+            totalCount: cvs.length,
+            singularKey: "dashboard.cv_count",
+            pluralKey: "dashboard.cv_count_plural",
+            emptyMessage: cvs.length === 0 ? t("cv.none_pending") : t("offre.no_matching_offers"),
+            sortOrder: sortCvsOrder,
+            onSortChange: setSortCvsOrder,
+            renderItem: (cv) => (
+                <CvListItem
+                    key={cv.id}
+                    cv={cv}
+                    footer={formaterDateFooter(cv.uploadDate, "dashboard.cv_uploaded_on")}
+                    onClick={() => handleViewCv(cv)}
+                    actionLabel={t("dashboard.view_cv")}
+                    actionClassName="bg-[#043462] text-white hover:bg-[#03284d]"
+                />
+            ),
+        },
+        offreVerification: {
+            ...vueOffre,
+            title: t("offre.pending_offers")
+        },
+        nombreContratGenerer: {
+            title: t("dashboard.contrat_generated"),
+            items: candidaturesContratCree,
+            totalCount: candidaturesContratCree.length,
+            singularKey: t("dashboard.contrat"),
+            pluralKey: t("dashboard.contrat_plural"),
+            emptyMessage: candidaturesContratCree.length === 0 ? t("dashboard.no_contracts_to_sign") : t(""),
+            renderItem: (candidature) => (
+                <CandidatureListItem
+                    key={candidature.id}
+                    candidature={candidature}
+                    onClick={() => handleViewCandidature(candidature)}
+                    actionLabel={t("dashboard.view_contract")}
+                    onRappel={handleRappelerSignature}
+                />
+            ),
+        },
+        etudiantInscrits: {
+            ...vueEtudiants,
+            title: t("dashboard.gestionnaire.etudiants_inscrits"),
+        },
+        aucunStageTrouve: {
+            ...vueEtudiants,
+            title: t("dashboard.gestionnaire.aucun_stage_trouve"),
+        },
+        stageTrouve: {
+            ...vueEtudiants,
+            title: t("dashboard.gestionnaire.stage_trouve"),
+        },
+        professeurInscrit: {
+            ...vueProfesseur,
+            title: t("dashboard.gestionnaire.professeur_inscrit")
+        },
+        professeurEleve: {
+            ...vueProfesseur,
+            title: t("dashboard.gestionnaire.professeur_eleves")
+        },
+        professeurSansEleve: {
+            ...vueProfesseur,
+            title: t("dashboard.gestionnaire.professeur_sans_eleves")
+        },
+        employeursInscrits: {
+            title: t("dashboard.gestionnaire.employeur_inscrit"),
+            items: donneesMetrique,
+            totalCount: donneesMetrique.length,
+            singularKey: "dashboard.employeur",
+            pluralKey: "dashboard.employeur_plural",
+            emptyMessage: donneesMetrique.length === 0 ? t("dashboard.no_employers") : "",
+            renderItem: (employeur) => (
+                <EmployeurListItem
+                    key={employeur.id}
+                    employeur={employeur}
+                />
+            ),
+        },
+        offresActives : {
+            ...vueOffre,
+            title: t("dashboard.gestionnaire.offre_active")
+        },
+        offreSansStagiaire : {
+            ...vueOffre,
+            title: t("dashboard.gestionnaire.offre_sans_stagiaire")
+        },
+        nombreContratASigner:{
+            ...vueCandidature,
+            title: t("dashboard.gestionnaire.nombre_contrat_a_signer"),
+        },
+        contratSigne:{
+          ...vueCandidature,
+          title: t("dashboard.gestionnaire.contrat_signe")
+        },
+        contratBloque:{
+            ...vueCandidature,
+            title: t("dashboard.gestionnaire.contrat_bloque")
+        }
+    };
+
+
+    const activeCard = activeCategory?.cards.find((c) => c.id === activeMetrique);
+
+    const vueActive = activeMetrique
+        ? vuesParMetrique[activeMetrique] ?? {
+        title: activeCard ? t(activeCard.label) : "",
+        items: donneesMetrique,
+        totalCount: donneesMetrique.length,
+        singularKey: "dashboard.result_count",
+        pluralKey: "dashboard.results_count",
+        emptyMessage: t("dashboard.no_results", ""),
+        renderItem: (item) =>
+            rendreLigneGenerique(item, {
+                tone: activeCategory?.tone,
+                icon: activeCard?.icon,
+            }),
+    }
+        : null;
+
+    useEffect(() => {
+        if (!allowedSections.some((cat) => cat.id === activeTabId)) {
+            setActiveTabId(allowedSections[0]?.id ?? "");
+        }
+    }, [allowedSections, activeTabId]);
+
+    useEffect(() => {
+        const getMetrique = async () => {
+            setStatsMetrique(await getMetric());
+        };
+
+        getMetrique();
+    }, []);
+
+
     return (
         <div className="pt-5 h-full">
-            <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4">
+                <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4">
                 <WelcomeMessage user={user}/>
+                    {!vueActive && (
+                        <>
+                            <SearchBar
+                            value={cvFilters.searchTerm}
+                            onChange={handleSearchChange}
+                            onClear={() => handleSearchChange("")}
+                            placeholder={t("dashboard.search_placeholder")}
+                            className="mx-auto max-w-4xl"
+                            />
 
-                <SearchBar
-                    value={cvFilters.searchTerm}
-                    onChange={handleSearchChange}
-                    onClear={() => handleSearchChange("")}
-                    placeholder={t("dashboard.search_placeholder")}
-                    className="mx-auto max-w-4xl"
-                />
+                            <FilterBar
+                            selectedDomain={cvFilters.selectedDomain}
+                            onDomainChange={handleDomainChange}
+                            availableDomains={combinedDomains}
+                            className="mx-auto max-w-4xl"
+                            />
+                        </>
+                        )}
 
-                <FilterBar
-                    selectedDomain={cvFilters.selectedDomain}
-                    onDomainChange={handleDomainChange}
-                    availableDomains={combinedDomains}
-                    className="mx-auto max-w-4xl"
-                />
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 w-full">
-                    <DashboardSummaryCard
-                        icon={<FaFileAlt className="size-5" />}
-                        value={cvs.length}
-                        label={t("dashboard.pending_cvs_count")}
-                        tone="blue"
-                        ariaLabel={t("dashboard.view_pending_cvs")}
-                        className="w-full"
-                    />
-
-                    <DashboardSummaryCard
-                        icon={<FaBriefcase className="size-5" />}
-                        value={offres.length}
-                        label={t("dashboard.pending_offers_count")}
-                        tone="green"
-                        ariaLabel={t("dashboard.view_pending_offers")}
-                        className="w-full"
-                    />
-
-                    <DashboardSummaryCard
-                        icon={<FaPenNib className="size-5" />}
-                        value={nombreContratsASigner}
-                        label={t("dashboard.contracts_to_sign_count")}
-                        tone="purple"
-                        ariaLabel={t("dashboard.view_created_contracts")}
-                        className="w-full"
-                    />
-                    <DashboardSummaryCard
-                        icon={<FaCheckCircle className="size-5" />}
-                        value={nombreContratsSignes}
-                        label={t("dashboard.contracts_signed_count")}
-                        tone="green"
-                        className="w-full"
-                    />
-                </div>
-
+                {activeCategory && (
+                    <DashboardMetricSection
+                        tabs={sectionTabs}
+                        activeTabId={activeTabId}
+                        tone={activeCategory.tone}
+                        onTabChange={setActiveTabId}
+                        onClick={() => setActiveMetrique(null)}
+                        activeMetrique={activeMetrique}
+                    >
+                        {activeCategory.cards.map((card) => (
+                            <DashboardSummaryCard
+                                key={card.id}
+                                icon={card.icon}
+                                tone={activeCategory.tone}
+                                label={t(card.label)}
+                                value={formatCardValue(
+                                    statsMetrique?.[activeCategory.dataKey]?.[card.key],
+                                    card.suffix)}
+                                onClick={() => chargementMetriqueApi(card)}
+                                onClickIsGlobal={true}
+                                isClickable={!card.clickOff}
+                                isSelected={card.id === activeMetrique}
+                            />
+                        ))}
+                    </DashboardMetricSection>
+                )}
+                {!vueActive && (
                 <div className="flex flex-col gap-5 pb-4">
                     <DashboardSection
                         title={t("cv.pending_cvs_title")}
@@ -370,8 +692,39 @@ const GestionnaireHome = ({ user }) => {
                         )}
                     </DashboardSection>
                 </div>
+                )}
             </div>
-        </div>
+            {vueActive && (
+                <div className="mt-5 mx-auto flex w-full max-w-7xl flex-col gap-5 px-4">
+                    <DashboardSection
+                        title={vueActive.title}
+                        headerAction={
+                            <span className={sectionCountClassName}>
+                    {getSectionCountLabel(
+                        vueActive.items.length,
+                        vueActive.totalCount,
+                        vueActive.singularKey,
+                        vueActive.pluralKey
+                    )}
+                </span>
+                        }
+                    >
+                        {!isInitialLoading && vueActive.items.length === 0 ? (
+                            <EmptyContentMessage message={vueActive.emptyMessage} />
+                        ) : (
+                            <div className="space-y-3">
+                                {vueActive.onSortChange && (
+                                    <div className="flex justify-end">
+                                        <Sort sortOrder={vueActive.sortOrder} onSortChange={vueActive.onSortChange} />
+                                    </div>
+                                )}
+                                {vueActive.items.map(vueActive.renderItem)}
+                            </div>
+                        )}
+                    </DashboardSection>
+                </div>
+                )}
+            </div>
     );
 };
 

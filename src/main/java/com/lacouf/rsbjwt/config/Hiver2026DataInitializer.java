@@ -172,6 +172,18 @@ public class Hiver2026DataInitializer implements CommandLineRunner {
         });
         ajouterInscriptionSecurisee("5555555", Saison.HIVER, 2026);
 
+        employeur = employeurRepository.findByEmail(employeurEmail).orElseGet(() -> {
+            InscriptionEmployeurDTO empDTO = new InscriptionEmployeurDTO("Roger", "Malinois", "450-874-6586", employeurEmail, "Laval", "Malinois inc", SecteurActivite.INFORMATIQUE, "password", "password");
+            try {
+                employeurService.creeCompteEmployeur(empDTO);
+            } catch (Exception ignored) {}
+
+            Employeur emp = employeurRepository.findByEmail(employeurEmail).orElseThrow();
+            emp.setCreatedAt(LocalDateTime.of(2026, 1, 3, 12, 0)); // Janvier 2026
+            return employeurRepository.save(emp);
+        });
+        ajouterInscriptionUtilisateurSecurise(employeur.getEmail(), Saison.HIVER, 2026);
+
         LocalDateTime dateAssignationHiver = LocalDateTime.of(2026, 2, 5, 10, 0);
 
         etudiantCharles.setProfesseur(toru);
@@ -262,6 +274,7 @@ public class Hiver2026DataInitializer implements CommandLineRunner {
                 contratCharles.setDateSignatureEtudiant(LocalDateTime.of(2026, 2, 15, 10, 0));
                 contratCharles.setDateSignatureEmployeur(LocalDateTime.of(2026, 2, 15, 11, 0));
                 contratCharles.setDateSignatureGestionnaire(LocalDateTime.of(2026, 2, 15, 12, 0));
+                contratCharles.setCreatedAt(LocalDateTime.of(2026, 2, 15, 12, 0));
                 contratRepository.save(contratCharles);
                 candCharles.setStatut(StatutCandidature.CONTRAT_CREE);
                 candidatureRepository.save(candCharles);
@@ -274,6 +287,7 @@ public class Hiver2026DataInitializer implements CommandLineRunner {
                         .build();
                 contratJulie.setDateSignatureEtudiant(LocalDateTime.of(2026, 2, 16, 14, 0));
                 contratJulie.setDateSignatureEmployeur(LocalDateTime.of(2026, 2, 16, 15, 0));
+                contratJulie.setCreatedAt(LocalDateTime.of(2026, 2, 16, 15, 0));
                 contratRepository.save(contratJulie);
                 candJulie.setStatut(StatutCandidature.CONTRAT_CREE);
                 candidatureRepository.save(candJulie);

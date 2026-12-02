@@ -8,9 +8,11 @@ import com.lacouf.rsbjwt.exception.donnees.ParametreDonneesInvalideException.Cod
 
 import com.lacouf.rsbjwt.model.Enum.Statut;
 import com.lacouf.rsbjwt.repository.OffreDeStageRepository;
+import com.lacouf.rsbjwt.service.dto.session.SessionDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -53,5 +55,38 @@ public class DonneesOffreService {
                 .stream()
                 .map(OffreDeStageDTO::of)
                 .toList();
+    }
+
+    public List<OffreDeStageDTO> obtenirOffreActiveSessionActuelle(){
+        List<OffreDeStage> offreDeStages = offreDeStageRepository.findByDisplayEndDateAfterAndStatutAcceptee(LocalDate.now());
+        return filtrerOffreSessionActuelle(offreDeStages).stream().map(OffreDeStageDTO::of).toList();
+    }
+
+    public Long compterOffreActiveSessionActuelle(){
+        return (long) obtenirOffreActiveSessionActuelle().size();
+    }
+
+    public List<OffreDeStageDTO> obtenirOffreSansStagiaireSessionActuelle(){
+        List<OffreDeStage> offreDeStages = offreDeStageRepository.findOffresSansStagiaireEtDisplayEndDateAfter(LocalDate.now());
+        return filtrerOffreSessionActuelle(offreDeStages).stream().map(OffreDeStageDTO::of).toList();
+    }
+
+    public Long compterOffreSansStagiaireSessionActuelle(){
+        return (long) obtenirOffreSansStagiaireSessionActuelle().size();
+    }
+
+    public Long compterOffreAvecAuMoinsUnStagiaireSessionActuelle(){
+        List<OffreDeStage> offreDeStages = offreDeStageRepository.countOffresComblees();
+        return (long) filtrerOffreSessionActuelle(offreDeStages).size();
+    }
+
+    public Long getOffres(){
+        List<OffreDeStage> offreDeStages = offreDeStageRepository.findAll();
+        return (long) filtrerOffreSessionActuelle(offreDeStages).size();
+    }
+
+    private List<OffreDeStage> filtrerOffreSessionActuelle(List<OffreDeStage> offreDeStages){
+        SessionDTO sessionDTO = sessionService.getSessionActuelle();
+        return sessionService.filtrerParSession(offreDeStages,sessionDTO.saison(),sessionDTO.annee(),OffreDeStage::getCreatedAt);
     }
 }

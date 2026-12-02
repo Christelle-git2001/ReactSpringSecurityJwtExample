@@ -6,6 +6,9 @@ import com.lacouf.rsbjwt.service.dto.utilisateur.EtudiantDTO;
 import com.lacouf.rsbjwt.service.dto.cv.CvEtudiantDTO;
 import com.lacouf.rsbjwt.service.dto.candidature.CandidatureDTO;
 import com.lacouf.rsbjwt.service.dto.entrevue.EntrevueDTO;
+import com.lacouf.rsbjwt.service.dto.contrat.ResumeContratDTO;
+import com.lacouf.rsbjwt.service.dto.utilisateur.EmployeurDTO;
+import com.lacouf.rsbjwt.service.dto.utilisateur.ProfesseurDTO;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -223,5 +226,245 @@ class RapportControllerTest {
                 .andExpect(content().json("[]"));
 
         verify(rapportService).obtenirCandidaturesSansEvaluationMilieuStage();
+    }
+
+    @Test
+    void obtenirEtudiantNAyantPasTrouveStage_retourne200() throws Exception {
+        when(rapportService.obtenirEtudiantsSansStage())
+                .thenReturn(List.of(mock(EtudiantDTO.class)));
+
+        mockMvc.perform(get("/gestionnaire/rapports/etudiants/stage-non-trouve")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(1));
+
+        verify(rapportService).obtenirEtudiantsSansStage();
+    }
+
+    @Test
+    void obtenirEtudiantNAyantPasTrouveStage_sansDonnees_retourneListeVide() throws Exception {
+        when(rapportService.obtenirEtudiantsSansStage())
+                .thenReturn(List.of());
+
+        mockMvc.perform(get("/gestionnaire/rapports/etudiants/stage-non-trouve")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        verify(rapportService).obtenirEtudiantsSansStage();
+    }
+
+    // --------------------------------------------------
+    // PROFESSEURS
+    // --------------------------------------------------
+
+    @Test
+    void obtenirProfesseursInscrits_retourne200() throws Exception {
+        when(rapportService.obtenirProfesseurInscrit())
+                .thenReturn(List.of(mock(ProfesseurDTO.class)));
+
+        mockMvc.perform(get("/gestionnaire/rapports/professeurs")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(1));
+
+        verify(rapportService).obtenirProfesseurInscrit();
+    }
+
+    @Test
+    void obtenirProfesseursInscrits_sansDonnees_retourneListeVide() throws Exception {
+        when(rapportService.obtenirProfesseurInscrit())
+                .thenReturn(List.of());
+
+        mockMvc.perform(get("/gestionnaire/rapports/professeurs")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        verify(rapportService).obtenirProfesseurInscrit();
+    }
+
+    @Test
+    void obtenirProfesseursAvecDesEtudiantACharge_retourne200() throws Exception {
+        when(rapportService.obtenitProfesseurAvecEtudiantACharge())
+                .thenReturn(List.of(mock(ProfesseurDTO.class)));
+
+        mockMvc.perform(get("/gestionnaire/rapports/professeurs/etudiant-a-charge")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(1));
+
+        verify(rapportService).obtenitProfesseurAvecEtudiantACharge();
+    }
+
+    @Test
+    void obtenirProfesseursAvecDesEtudiantACharge_sansDonnees_retourneListeVide() throws Exception {
+        when(rapportService.obtenitProfesseurAvecEtudiantACharge())
+                .thenReturn(List.of());
+
+        mockMvc.perform(get("/gestionnaire/rapports/professeurs/etudiant-a-charge")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        verify(rapportService).obtenitProfesseurAvecEtudiantACharge();
+    }
+
+    @Test
+    void obtenirProfesseursSansDesEtudiantACharge_retourne200() throws Exception {
+        when(rapportService.obtenitProfesseurSansEtudiantACharge())
+                .thenReturn(List.of(mock(ProfesseurDTO.class)));
+
+        mockMvc.perform(get("/gestionnaire/rapports/professeurs/sans-etudiant-a-charge")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(1));
+
+        verify(rapportService).obtenitProfesseurSansEtudiantACharge();
+    }
+
+    @Test
+    void obtenirProfesseursSansDesEtudiantACharge_sansDonnees_retourneListeVide() throws Exception {
+        when(rapportService.obtenitProfesseurSansEtudiantACharge())
+                .thenReturn(List.of());
+
+        mockMvc.perform(get("/gestionnaire/rapports/professeurs/sans-etudiant-a-charge")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        verify(rapportService).obtenitProfesseurSansEtudiantACharge();
+    }
+
+    // --------------------------------------------------
+    // EMPLOYEURS
+    // --------------------------------------------------
+
+    @Test
+    void obtenirEmployeurInscrit_retourne200() throws Exception {
+        when(rapportService.obtenirEmployeurInscrit())
+                .thenReturn(List.of(mock(EmployeurDTO.class)));
+
+        mockMvc.perform(get("/gestionnaire/rapports/employeurs")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(1));
+
+        verify(rapportService).obtenirEmployeurInscrit();
+    }
+
+    @Test
+    void obtenirEmployeurInscrit_sansDonnees_retourneListeVide() throws Exception {
+        when(rapportService.obtenirEmployeurInscrit())
+                .thenReturn(List.of());
+
+        mockMvc.perform(get("/gestionnaire/rapports/employeurs")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        verify(rapportService).obtenirEmployeurInscrit();
+    }
+
+    // --------------------------------------------------
+    // CONTRATS BLOQUÉS
+    // --------------------------------------------------
+
+    @Test
+    void obtenirContratBloquee_retourne200() throws Exception {
+        when(rapportService.obtenirContratBloque())
+                .thenReturn(List.of(mock(ResumeContratDTO.class)));
+
+        mockMvc.perform(get("/gestionnaire/rapports/contrat-bloquee")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(1));
+
+        verify(rapportService).obtenirContratBloque();
+    }
+
+    @Test
+    void obtenirContratBloquee_sansDonnees_retourneListeVide() throws Exception {
+        when(rapportService.obtenirContratBloque())
+                .thenReturn(List.of());
+
+        mockMvc.perform(get("/gestionnaire/rapports/contrat-bloquee")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        verify(rapportService).obtenirContratBloque();
+    }
+
+    // --------------------------------------------------
+    // OFFRES (ACTIVES / SANS CANDIDATURE)
+    // --------------------------------------------------
+
+    @Test
+    void obtenirOffresActives_retourne200() throws Exception {
+        when(rapportService.obtenirOffresActives())
+                .thenReturn(List.of(mock(OffreDeStageDTO.class)));
+
+        mockMvc.perform(get("/gestionnaire/rapports/offres/actives")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(1));
+
+        verify(rapportService).obtenirOffresActives();
+    }
+
+    @Test
+    void obtenirOffresActives_sansDonnees_retourneListeVide() throws Exception {
+        when(rapportService.obtenirOffresActives())
+                .thenReturn(List.of());
+
+        mockMvc.perform(get("/gestionnaire/rapports/offres/actives")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        verify(rapportService).obtenirOffresActives();
+    }
+
+    @Test
+    void obtenirOffreSansCandidature_retourne200() throws Exception {
+        when(rapportService.obtenirOffresSansCandidature())
+                .thenReturn(List.of(mock(OffreDeStageDTO.class)));
+
+        mockMvc.perform(get("/gestionnaire/rapports/offres/sans-candidature")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(1));
+
+        verify(rapportService).obtenirOffresSansCandidature();
+    }
+
+    @Test
+    void obtenirOffreSansCandidature_sansDonnees_retourneListeVide() throws Exception {
+        when(rapportService.obtenirOffresSansCandidature())
+                .thenReturn(List.of());
+
+        mockMvc.perform(get("/gestionnaire/rapports/offres/sans-candidature")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        verify(rapportService).obtenirOffresSansCandidature();
     }
 }
