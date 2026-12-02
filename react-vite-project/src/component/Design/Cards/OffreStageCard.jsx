@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiArrowDown, FiArrowUp, FiEdit, FiStar, FiUser } from 'react-icons/fi';
 import { getDepartmentKey } from "../../../utils/departementConverter.js";
@@ -10,15 +10,18 @@ import PdfPreviewDialog from "../../PDF/PdfPreviewDialog.jsx";
 import { getStatusConfig } from "../../../utils/getStatusConfig.jsx";
 import { statutCandidatureEmployeur } from "../../../utils/candidatureActions.js";
 
-function OffreStageCard({ offer, candidatures = [], entrevues = [], contrats = {}, statutsEvaluation = {}, onViewCandidature, onEdit = false, showPdfActions = true, onRead, className = "", highlightedCandidatureId = null, highlightedCandidatureRef, highlightRequest = 0 }) {
+function OffreStageCard({ offer, candidatures = [], entrevues = [], contrats = {}, statutsEvaluation = {}, onViewCandidature, onEdit = false, showPdfActions = true, onRead, className = "", highlightedCandidatureId = null, highlightedCandidatureIds = [highlightedCandidatureId], highlightedCandidatureRef, highlightRequest = 0 }) {
     const { t } = useTranslation();
     const [sortCandidaturesOrder, setSortCandidaturesOrder] = useState("desc");
     const candidaturesRef = useRef(null);
-    useEffect(() => {
-        if (highlightedCandidatureId !== null && candidaturesRef.current) {
+    useLayoutEffect(() => {
+        const cible = candidaturesRef.current?.querySelector(".employeur-result-highlight");
+        if ((highlightedCandidatureId !== null || cible) && candidaturesRef.current) {
             candidaturesRef.current.open = true;
         }
-    }, [highlightedCandidatureId, highlightRequest]);
+        const liste = cible?.closest("ul");
+        if (liste) liste.scrollTop += cible.getBoundingClientRect().top - liste.getBoundingClientRect().top - 16;
+    }, [highlightedCandidatureId, highlightedCandidatureIds, highlightRequest, sortCandidaturesOrder]);
     const {
         pdfUrl,
         dialogRef,
@@ -237,7 +240,7 @@ function OffreStageCard({ offer, candidatures = [], entrevues = [], contrats = {
                                             <button
                                                 type="button"
                                                 onClick={() => onViewCandidature?.(candidature)}
-                                                className={`flex w-full items-center gap-3 rounded p-2 text-left text-sm text-[#043462] hover:bg-blue-50 ${highlightedCandidatureId !== null && String(highlightedCandidatureId) === String(candidature.id) ? "employeur-result-highlight" : ""}`}
+                                                className={`flex w-full items-center gap-3 rounded p-2 text-left text-sm text-[#043462] hover:bg-blue-50 ${highlightedCandidatureIds.some(id => id !== null && String(id) === String(candidature.id)) ? "employeur-result-highlight" : ""}`}
                                             >
                                                 <FiUser className="size-4 shrink-0" aria-hidden="true" />
                                                 <span className="min-w-0 flex-1 break-words">

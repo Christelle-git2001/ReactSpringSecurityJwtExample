@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import OffreStageCard from "../../component/Design/Cards/OffreStageCard.jsx";
 import { getOffresEmployeur, getCandidaturesEmployeur, getEntrevuesEmployeur } from "../../api/employeur.jsx";
@@ -71,6 +71,7 @@ const EmployeurHome = ({ user }) => {
     });
 
     const nouvellesCandidatures = candidatures.filter(c => statutCandidatureEmployeur(c) === "SOUMISE");
+    const candidaturesAcceptees = candidatures.filter(c => statutCandidatureEmployeur(c) === "ACCEPTEE");
     const candidaturesAAccepter = candidatures.filter(c => statutCandidatureEmployeur(c) === "ENTREVUE_PLANIFIEE"
         && !c.actionsDesactivees && entrevues.some(e => String(e.candidatureId) === String(c.id) && e.statut === "TERMINEE"));
     const candidaturesAPlanifier = candidatures.filter(c => statutCandidatureEmployeur(c) === "RETENUE_POUR_ENTREVUE"
@@ -90,6 +91,7 @@ const EmployeurHome = ({ user }) => {
     ]);
     const metricCandidatures = activeMetric === "newApplications" ? nouvellesCandidatures
         : activeMetric === "applicationsToAccept" ? candidaturesAAccepter
+        : activeMetric === "applicationsAccepted" ? candidaturesAcceptees
         : activeMetric === "interviewsToPlan" ? candidaturesAPlanifier
         : activeMetric === "contractsToSign" ? contratsASigner
         : activeMetric === "contractsInProgress" ? signaturesEnCours
@@ -148,11 +150,12 @@ const EmployeurHome = ({ user }) => {
         return () => cancelAnimationFrame(frame);
     }, [scrollRequest, isLoading, activeMetric, resultCount]);
 
-    useLayoutEffect(() => {
-        const cible = firstResultRef.current;
-        const liste = activeMetric === "newApplications" ? cible?.closest("ul") : null;
-        if (liste) liste.scrollTop += cible.getBoundingClientRect().top - liste.getBoundingClientRect().top - 16;
-    }, [activeMetric, targetCandidatureId, isLoading]);
+    const handleFilterChange = (setValue, value, metric = "offers") => {
+        initialMetricSelected.current = true;
+        setActiveMetric(metric);
+        setFocusedCandidatureId(null);
+        setValue(value);
+    };
 
     const metricLabel = metric => t(metric ? `employeur.dashboard.${metric}` : "employeur.dashboard.loading");
     const categoriesDashboard = [
@@ -163,6 +166,7 @@ const EmployeurHome = ({ user }) => {
         { key: "applications", tone: "blue", wrapperClass: "border-blue-200 bg-blue-50/70", titleClass: "text-blue-900", metrics: [
             ["newApplications", <FaBell className="size-5" />, loadingCandidatures ? "—" : nouvellesCandidatures.length],
             ["applicationsToAccept", <FaCheckCircle className="size-5" />, loadingCandidatures || loadingEntrevues || entrevuesError ? "—" : candidaturesAAccepter.length],
+            ["applicationsAccepted", <FaCheckCircle className="size-5" />, loadingCandidatures ? "—" : candidaturesAcceptees.length],
             ["applications", <FaFileAlt className="size-5" />, loadingCandidatures ? "—" : candidatures.length],
         ] },
         { key: "interviews", tone: "purple", wrapperClass: "border-purple-200 bg-purple-50/70", titleClass: "text-purple-900", metrics: [
@@ -373,21 +377,21 @@ const EmployeurHome = ({ user }) => {
                 </div>
                 <SearchBar
                     value={offreFilters.searchTerm}
-                    onChange={offreFilters.setSearchTerm}
-                    onClear={() => offreFilters.setSearchTerm("")}
+                    onChange={value => handleFilterChange(offreFilters.setSearchTerm, value)}
+                    onClear={() => handleFilterChange(offreFilters.setSearchTerm, "")}
                 />
 
                 <FilterBar
                     selectedActions={selectedActions}
-                    onActionsChange={setSelectedActions}
+                    onActionsChange={value => handleFilterChange(setSelectedActions, value, "applications")}
                     actionsLabels={{ title: "candidature.application_status", ACTIVES: "candidature.active_applications", DESACTIVEES: "candidature.status.offre_declinee" }}
                     selectedStatus={offreFilters.selectedStatus}
-                    onStatusChange={offreFilters.setSelectedStatus}
+                    onStatusChange={value => handleFilterChange(offreFilters.setSelectedStatus, value)}
                     selectedDomain={offreFilters.selectedDomain}
-                    onDomainChange={offreFilters.setSelectedDomain}
+                    onDomainChange={value => handleFilterChange(offreFilters.setSelectedDomain, value)}
                     availableDomains={offreFilters.availableDomains}
                     selectedOfferId={selectedOfferId}
-                    onOfferChange={setSelectedOfferId}
+                    onOfferChange={value => handleFilterChange(setSelectedOfferId, value)}
                     availableOffers={offres}
                 />
             </div>
@@ -459,11 +463,12 @@ const EmployeurHome = ({ user }) => {
                                         <div key={offer.id} ref={isOfferMetric && index === 0 ? firstResultRef : undefined}
                                              className="w-full max-w-sm scroll-mt-24 rounded-xl">
                                             <OffreStageCard
-                                                className={isOfferMetric && index === 0 && scrollRequest ? "employeur-result-highlight" : ""}
                                                 offer={offer}
                                                 candidatures={activeMetric === "interviewsToPlan" ? candidaturesFiltrees : candidatures.filter(candidature => selectedActions === "TOUS"
                                                     || (statutCandidatureEmployeur(candidature) === "OFFRE_DECLINEE") === (selectedActions === "DESACTIVEES"))}
                                                 highlightedCandidatureId={!isOfferMetric && (scrollRequest || activeMetric === "newApplications") ? targetCandidatureId : null}
+                                                highlightedCandidatureIds={["newApplications", "applicationsToAccept", "applicationsAccepted", "interviewsToPlan", "contractsToSign", "contractsInProgress", "evaluationsToComplete"].includes(activeMetric)
+                                                    ? candidaturesFiltrees.map(c => c.id) : []}
                                                 highlightedCandidatureRef={firstResultRef}
                                                 highlightRequest={scrollRequest}
                                                 entrevues={entrevues}
