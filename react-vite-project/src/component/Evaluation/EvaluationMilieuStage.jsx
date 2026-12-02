@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FaCheckCircle, FaPlus, FaTimes, FaTrash } from "react-icons/fa";
 import Button from "../Design/Button.jsx";
+import { COMMON_USER_FIELDS } from "../registration/formFields.jsx";
 import {
     CRITERES, CHAMPS_SUPERVISEUR, HEURES, MAX_HEURES_SEMAINE, MAX_QUARTS, formulaireVide, quartVide,
 } from "../../utils/evaluationMilieuMapper.js";
@@ -9,6 +10,7 @@ import {
 const NIVEAUX = ["TOTALEMENT_EN_DESACCORD", "PLUTOT_EN_DESACCORD", "PLUTOT_EN_ACCORD", "TOTALEMENT_EN_ACCORD", "IMPOSSIBLE_DE_SE_PRONONCER"];
 const DESACCORDS = ["PLUTOT_EN_DESACCORD", "TOTALEMENT_EN_DESACCORD"];
 const SUPERVISEUR_REQUIS = ["firstName", "lastName", "fonction"];
+const CHAMP_TELEPHONE = COMMON_USER_FIELDS.find(champ => champ.name === "phone");
 
 const COULEUR_ACTIVE = "border-[#043462] bg-[#043462] text-white";
 const COULEUR_INACTIVE = "border-[#043462]/25 bg-white text-[#043462] hover:border-[#043462]";
@@ -119,6 +121,7 @@ function EvaluationMilieuStage({ etudiant, employeur, offre, evaluationExistante
     });
 
     const champSuperviseur = (nom) => ({
+        ...(nom === "phone" ? { pattern: CHAMP_TELEPHONE.pattern, placeholder: t("register.phone_placeholder"), message: t("error.phone_invalid") } : {}),
         label: t(`evaluation_milieu.supervisor.${nom}`),
         requis: SUPERVISEUR_REQUIS.includes(nom),
         value: form.superviseur[nom] ?? "",
@@ -155,6 +158,8 @@ function EvaluationMilieuStage({ etudiant, employeur, offre, evaluationExistante
     const valider = () => {
         const e = {};
         SUPERVISEUR_REQUIS.forEach(n => { if (!String(form.superviseur[n] ?? "").trim()) e[`superviseur.${n}`] = true; });
+        const telephone = String(form.superviseur.phone ?? "");
+        if (telephone && !new RegExp(CHAMP_TELEPHONE.pattern).test(telephone)) e["superviseur.phone"] = true;
         CRITERES.forEach(c => { if (!form.reponses[c.id]) e[c.id] = true; });
         HEURES.forEach(n => {
             const heures = Number(form[n]);
