@@ -35,7 +35,7 @@ const ProfesseurHome = ({user}) => {
 
 
     const initListeEtudiant = useCallback(async () => {
-        if (!user) {
+        if (!user?.id) {
             navigate("/login");
             return;
         }
@@ -48,7 +48,7 @@ const ProfesseurHome = ({user}) => {
         } finally {
             setIsInitialLoading(false);
         }
-    }, [user, navigate, t]);
+    }, [user?.id, navigate, t]);
 
     const extraireEtudiantIds = (notifications) => {
         const allIds = notifications.flatMap((n) => {
