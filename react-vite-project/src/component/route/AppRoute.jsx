@@ -43,7 +43,7 @@ export default function AppRoutes({
         <Routes>
 
             <Route element={<PublicLayout />}>
-                <Route path="/login" element={<LoginForm user={user} setError={setError} />} />
+                <Route path="/login" element={<LoginForm user={user} setUser={setUser} setError={setError} />} />
 
                 <Route
                     path="/inscription"

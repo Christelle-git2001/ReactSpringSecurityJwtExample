@@ -8,7 +8,7 @@ const couleurs = {
     employeur: "bg-purple-500",
 };
 
-export default function ConnexionRapide({ role = "etudiant", compte = role, children }) {
+export default function ConnexionRapide({ role = "etudiant", compte = role, setUser, children }) {
     const navigate = useNavigate();
 
     const connexion = async () => {
@@ -17,6 +17,10 @@ export default function ConnexionRapide({ role = "etudiant", compte = role, chil
             if (!response.ok) throw new Error("Erreur lors de la connexion rapide");
             const token = await response.text();
             localStorage.setItem("token", token);
+            const profilResponse = await fetcher("/user/me", {});
+            if (!profilResponse.ok) throw new Error("Impossible de charger le profil");
+            const profil = await profilResponse.json();
+            setUser({ ...profil, isLoggedIn: true });
             navigate(`/${role}`);
         } catch (error) {
             console.error(error);

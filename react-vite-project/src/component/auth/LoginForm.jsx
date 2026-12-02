@@ -16,7 +16,7 @@ const comptesEtudiants = [
     ["charles-ancien", "Étudiant - Charles Ancien"],
 ];
 
-const LoginForm = ({ user, setError }) => {
+const LoginForm = ({ user, setUser, setError }) => {
     const navigate = useNavigate();
     const { t } = useTranslation();
 
@@ -333,18 +333,18 @@ const LoginForm = ({ user, setError }) => {
                         </form>
                         <div className="grid grid-cols-12">
                             <div className="col-span-3">
-                                <ConnexionRapide role="gestionnaire">Gestionnaire</ConnexionRapide>
+                                <ConnexionRapide role="gestionnaire" setUser={setUser}>Gestionnaire</ConnexionRapide>
                             </div>
                             <div className="col-span-3 flex flex-col">
                                 {comptesEtudiants.map(([compte, libelle]) => (
-                                    <ConnexionRapide key={compte} compte={compte}>{libelle}</ConnexionRapide>
+                                    <ConnexionRapide key={compte} compte={compte} setUser={setUser}>{libelle}</ConnexionRapide>
                                 ))}
                             </div>
                             <div className="col-span-3">
-                                <ConnexionRapide role="professeur">Professeur - Toru</ConnexionRapide>
+                                <ConnexionRapide role="professeur" setUser={setUser}>Professeur - Toru</ConnexionRapide>
                             </div>
                             <div className="col-span-3">
-                                <ConnexionRapide role="employeur">Employeur</ConnexionRapide>
+                                <ConnexionRapide role="employeur" setUser={setUser}>Employeur</ConnexionRapide>
                             </div>
                         </div>
 
