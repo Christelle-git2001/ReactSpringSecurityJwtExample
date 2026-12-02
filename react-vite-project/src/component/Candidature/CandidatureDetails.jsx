@@ -191,6 +191,8 @@ function CandidatureDetails({ candidature: candidatureProp, offer: offerProp, us
             {candidature && (
                 <CandidatureTimeline
                     statut={statutCandidatureEmployeur(candidature)}
+                    statutReel={candidature.statut}
+                    libelleStageDecline={t("employeur.candidatureStatus.OFFRE_DECLINEE")}
                     statutEntrevue={decisionActuelle?.statutEntrevue ?? statutEntrevue}
                     motifRefus={candidature.motifRefus}
                     regrouperEntrevue
