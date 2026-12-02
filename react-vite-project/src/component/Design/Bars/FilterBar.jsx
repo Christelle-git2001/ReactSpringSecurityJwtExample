@@ -20,6 +20,7 @@ export default function FilterBar({
                                       selectedActions = "TOUS",
                                       onActionsChange,
                                       actionsLabels = {},
+                                      actionsOptions = ["TOUS", "ACTIVES", "DESACTIVEES"],
                                       className = "",
                                       statusLabels = {},
                                       statusOptions = ["TOUS", "EN_ATTENTE", "ACCEPTEE", "REFUSEE"],
@@ -60,7 +61,7 @@ export default function FilterBar({
                             {t(actionsLabels.title || "candidature.actions_filter")}
                         </span>
                         <div className="filter flex flex-wrap gap-2">
-                            {["TOUS", "ACTIVES", "DESACTIVEES"].map(value => (
+                            {actionsOptions.map(value => (
                                 <label key={value}>
                                     <input type="checkbox" className="btn btn-sm"
                                            checked={selectedActions === value}

@@ -465,7 +465,7 @@ function NextAction({
         }
     };
 
-    if (role === Role.EMPLOYEUR && statutCandidatureEmployeur(candidature) === "OFFRE_DECLINEE") {
+    if (role === Role.EMPLOYEUR && (actionsBloquees || statutCandidatureEmployeur(candidature) === "OFFRE_DECLINEE")) {
         return <div className="space-y-3 rounded-xl border border-slate-300 bg-slate-50 p-4">
             <ActionsDesactivees role={role} messageKey={erreurBlocage} />
             <div className="flex justify-end"><Button variant="secondary" size="small"
