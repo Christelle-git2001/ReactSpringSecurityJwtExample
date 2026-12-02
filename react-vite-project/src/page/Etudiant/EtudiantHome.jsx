@@ -45,6 +45,7 @@ const EtudiantHome = ({ user }) => {
     const [candidatures, setCandidatures] = useState([]);
     const [convocations, setConvocations] = useState([]);
     const [entrevueIdARepondre, setEntrevueIdARepondre] = useState(null);
+    const [selectedDate, setSelectedDate] = useState("");
     const [chargementCandidatures, setChargementCandidatures] = useState(true);
     const [cvInfo, setCvInfo] = useState(null);
     const [chargementCv, setChargementCv] = useState(true);
@@ -290,6 +291,7 @@ const EtudiantHome = ({ user }) => {
 
     const handleMetricClick = (metric) => {
         setActiveMetric(metric);
+        setSelectedDate("");
     };
 
     const renderMetric = (metric, icon, value, tone) => {
@@ -508,6 +510,8 @@ const EtudiantHome = ({ user }) => {
                         title={t(`etudiant.dashboard.${activeMetric}`)}
                         entrevuesList={activeMetric === "interviewsToConfirm" ? entrevuesAAConfirmerPourAgenda : entrevuesPourAgenda}
                         candidaturesList={candidatures}
+                        selectedDate={selectedDate}
+                        onDateSelect={setSelectedDate}
                         onViewCandidature={() => handleMetricClick("applications")}
                         onRespondToInvitation={repondreAConvocation}
                         ouvrirConvocationId={entrevueIdARepondre}
