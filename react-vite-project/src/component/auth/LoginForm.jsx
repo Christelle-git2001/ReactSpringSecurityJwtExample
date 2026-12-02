@@ -10,9 +10,7 @@ import ConnexionRapide from "../../config/ConnexionRapide.jsx";
 const comptesEtudiants = [
     ["etudiant", "Étudiant - Sebastien"],
     ["etudiant2", "Étudiant-Adrien"],
-    ["etudiant3", "Étudiant - Nicolas"],
-    ["etudiant4", "Étudiant - Jacob"],
-    ["etudiant5", "Étudiant - Sephiroth"],
+    ["marc-disparu", "Étudiant - Marc Disparu"],
     ["charles-ancien", "Étudiant - Charles Ancien"],
 ];
 
