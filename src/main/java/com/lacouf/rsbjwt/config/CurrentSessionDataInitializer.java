@@ -230,6 +230,26 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
             }
         }
 
+        CreationOffreDeStageDTO dto3 = new CreationOffreDeStageDTO(
+                "Analyste en cybersécurité",
+                "Surveillance des systèmes, analyse des vulnérabilités et participation à la mise en place de bonnes pratiques de sécurité.",
+                24.00,
+                Departement.INFORMATIQUE,
+                LocalDate.now().plusDays(20),
+                LocalDate.now().plusMonths(4),
+                LocalDate.now().plusDays(14));
+
+        if (trouverOffreExistante(dto3.title(), employeur) == null) {
+            try {
+                MultipartFile realOffre3 = new MockMultipartFile("file", "offre.pdf", "application/pdf",
+                        pdfService.createOffreDeStagePdf(dto3, employeur).getInputStream());
+                employeurService.creerOffre(dto3, realOffre3, employeurEmail);
+                // Pas d'appel à approuverOffre : elle reste « En attente d'approbation »
+            } catch (Exception e) {
+                System.out.println("Offre en attente non créée : " + e.getMessage());
+            }
+        }
+
         if (cvEtudiantRepository.findByEtudiant(etudiantBadCv).isEmpty()) {
             CvEtudiant cvEtudiant = new CvEtudiant("CV_Marc_Disparu", "application/pdf", 1024L, "none", LocalDateTime.now(), etudiantBadCv);
             cvEtudiantRepository.save(cvEtudiant);
