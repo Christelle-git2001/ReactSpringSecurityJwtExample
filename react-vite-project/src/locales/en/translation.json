@@ -433,6 +433,7 @@
       "evaluationStatusCompleted": "Completed evaluation",
       "applications": "All applications",
       "interviewsToPlan": "Interviews to schedule",
+      "interviewsAwaitingConfirmation": "Interviews awaiting confirmation",
       "interviews": "Scheduled interviews",
       "contractsToSign": "Contracts to sign",
       "contractsInProgress": "Signatures in progress",

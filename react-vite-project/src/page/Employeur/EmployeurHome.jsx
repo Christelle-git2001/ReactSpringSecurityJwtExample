@@ -82,6 +82,7 @@ const EmployeurHome = ({ user }) => {
     const candidaturesAPlanifier = candidatures.filter(c => statutCandidatureEmployeur(c) === "RETENUE_POUR_ENTREVUE"
         && !c.actionsDesactivees && !entrevues.some(e => String(e.candidatureId) === String(c.id)));
     const entrevuesPlanifiees = entrevues.filter(e => ["A_CONFIRMER", "CONFIRMEE"].includes(e.statut));
+    const entrevuesEnAttente = entrevues.filter(e => e.statut === "A_CONFIRMER");
     const candidaturesAvecContrat = candidatures.filter(c => ["CONTRAT_CREE", "CONTRAT_SIGNE"].includes(c.statut));
     const contratsASigner = candidaturesAvecContrat.filter(c => contrats[c.id] && !contrats[c.id].dateSignatureEmployeur);
     const signaturesEnCours = candidaturesAvecContrat.filter(c => contrats[c.id]?.dateSignatureEmployeur
@@ -120,7 +121,8 @@ const EmployeurHome = ({ user }) => {
         return sortOrder === "asc" ? comparaison : -comparaison;
     });
 
-    const entrevuesAffichees = entrevuesPlanifiees.filter(e => candidaturesFiltrees.some(c =>
+    const isAgendaMetric = ["interviews", "interviewsAwaitingConfirmation"].includes(activeMetric);
+    const entrevuesAffichees = (activeMetric === "interviewsAwaitingConfirmation" ? entrevuesEnAttente : entrevuesPlanifiees).filter(e => candidaturesFiltrees.some(c =>
         String(c.id) === String(e.candidatureId) && filteredOffres.some(o => o.id === c.offreId)))
         .sort((a, b) => sortOrder === "asc"
             ? (a.dateHeureEntrevue || "").localeCompare(b.dateHeureEntrevue || "")
@@ -131,10 +133,10 @@ const EmployeurHome = ({ user }) => {
             return sortOrder === "asc" ? comparaison : -comparaison;
         });
     const targetCandidatureId = focusedCandidatureId ?? candidaturesAffichees[0]?.id;
-    const interviewMetrics = ["interviews", "interviewsToPlan", "applicationsToAccept"];
+    const interviewMetrics = ["interviews", "interviewsAwaitingConfirmation", "interviewsToPlan", "applicationsToAccept"];
     const isLoading = !sessionPrete || !activeMetric || loadingOffres || loadingCandidatures
         || loadingEntrevues || loadingContrats || loadingEvaluations;
-    const resultCount = activeMetric === "interviews" ? entrevuesAffichees.length
+    const resultCount = isAgendaMetric ? entrevuesAffichees.length
         : isOfferMetric ? filteredOffres.length
         : candidaturesAffichees.length;
 
@@ -181,6 +183,7 @@ const EmployeurHome = ({ user }) => {
         ] },
         { key: "interviews", tone: "purple", wrapperClass: "border-purple-200 bg-purple-50/70", titleClass: "text-purple-900", metrics: [
             ["interviewsToPlan", <FaClock className="size-5" />, loadingCandidatures || loadingEntrevues || entrevuesError ? "—" : candidaturesAPlanifier.length],
+            ["interviewsAwaitingConfirmation", <FaClock className="size-5" />, loadingEntrevues || entrevuesError ? "—" : entrevuesEnAttente.length],
             ["interviews", <FaCalendarAlt className="size-5" />, loadingEntrevues || entrevuesError ? "—" : entrevuesPlanifiees.length],
         ] },
         { key: "contracts", tone: "cyan", wrapperClass: "border-cyan-200 bg-cyan-50/70", titleClass: "text-cyan-900", metrics: [
@@ -361,14 +364,14 @@ const EmployeurHome = ({ user }) => {
             <h2 id={`employeur-${category.key}-title`} className={`mb-3 text-base font-bold uppercase tracking-wide ${category.titleClass}`}>
                 {t(`employeur.dashboard.groups.${category.key}`)}
             </h2>
-            <div className={`grid grid-cols-1 gap-3 ${category.key === "applications" ? "sm:grid-cols-6" : "sm:grid-cols-2"}`}>
+            <div className={`grid grid-cols-1 gap-3 ${category.key === "applications" ? "sm:grid-cols-6" : category.key === "interviews" ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
                 {category.metrics.map(([metric, icon, value], index) => (
                     <button key={metric} type="button" aria-label={metricLabel(metric)}
                             aria-pressed={activeMetric === metric} aria-controls="employeur-results"
                             onClick={() => handleMetricClick(metric)}
-                            className={`min-w-0 rounded-xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 ${category.key === "applications" ? (index < 3 ? "sm:col-span-2" : "sm:col-span-3") : category.metrics.length === 3 && index === 2 ? "sm:col-span-2" : ""} ${activeMetric === metric ? "ring-2 ring-cyan-500 shadow-[0_0_14px_rgba(6,182,212,0.25)]" : ""}`}>
+                            className={`min-w-0 rounded-xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 ${category.key === "applications" ? (index < 3 ? "sm:col-span-2" : "sm:col-span-3") : category.key !== "interviews" && category.metrics.length === 3 && index === 2 ? "sm:col-span-2" : ""} ${activeMetric === metric ? "ring-2 ring-cyan-500 shadow-[0_0_14px_rgba(6,182,212,0.25)]" : ""}`}>
                         <DashboardSummaryCard icon={icon} value={value} label={metricLabel(metric)}
-                                              compact={category.key === "applications" && index < 3}
+                                              compact={category.key === "interviews" || (category.key === "applications" && index < 3)}
                                               tone={category.tone} className="w-full h-full" />
                     </button>
                 ))}
@@ -433,7 +436,7 @@ const EmployeurHome = ({ user }) => {
                                 <p role="alert" className="p-4 text-red-700">{t("error.generic")}</p>
                             ) : interviewMetrics.includes(activeMetric) && entrevuesError ? (
                                 <p role="alert" className="p-4 text-red-700">{t("error.generic")}</p>
-                            ) : activeMetric === "interviews" ? (
+                            ) : isAgendaMetric ? (
                                 <div ref={firstResultRef} className="scroll-mt-24 mt-4">
                                     <Agenda compact title={metricLabel(activeMetric)}
                                         entrevuesList={entrevuesAffichees.map(entrevue => {
@@ -448,7 +451,7 @@ const EmployeurHome = ({ user }) => {
                                         })}
                                         candidaturesList={candidatures}
                                         selectedDate={selectedDate} onDateSelect={setSelectedDate}
-                                        onViewCandidature={entrevue => handleMetricClick("applications", entrevue.candidatureId)} />
+                                        onViewCandidature={entrevue => handleViewCandidature(entrevue.candidatureComplete)} />
                                 </div>
                             ) : resultCount === 0 ? (
                                 <EmptyContentMessage

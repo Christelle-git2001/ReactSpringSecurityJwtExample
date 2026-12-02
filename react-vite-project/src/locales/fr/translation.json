@@ -489,6 +489,7 @@
       "evaluationStatusCompleted": "Évaluation complétée",
       "applications": "Toutes les candidatures",
       "interviewsToPlan": "Entrevues à planifier",
+      "interviewsAwaitingConfirmation": "Entrevues en attente de confirmation",
       "interviews": "Entrevues planifiées",
       "contractsToSign": "Contrats à signer",
       "contractsInProgress": "Signatures en cours",
