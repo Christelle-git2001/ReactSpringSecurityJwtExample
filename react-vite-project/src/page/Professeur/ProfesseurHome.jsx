@@ -19,7 +19,8 @@ const ProfesseurHome = ({user}) => {
     const navigate = useNavigate();
     const triggerRefresh = useNotificationTrigger((state) => state.triggerRefresh);
     const { t, i18n } = useTranslation();
-    const [isInitialLoading,setIsInitialLoading] = useState(false);
+    const [isInitialLoading,setIsInitialLoading] = useState(true);
+    const [sessionPrete, setSessionPrete] = useState(() => Boolean(localStorage.getItem("sessionCible")));
     const [listeEtudiantACharge, setListeEtudiantACharge] = useState([]);
     const [nouveauEtudiantACharge, setNouveauxEtudiantACharge] = useState([]);
     const [filtreValue, setFiltreValue] = useState("");
@@ -32,9 +33,14 @@ const ProfesseurHome = ({user}) => {
         candidatures: location.state?.candidatures ?? []
     });
 
-
+    useEffect(() => {
+        const sessionInitialisee = () => setSessionPrete(Boolean(localStorage.getItem("sessionCible")));
+        window.addEventListener("sessionChanged", sessionInitialisee);
+        return () => window.removeEventListener("sessionChanged", sessionInitialisee);
+    }, []);
 
     const initListeEtudiant = useCallback(async () => {
+        if (!sessionPrete) return;
         if (!user?.id) {
             navigate("/login");
             return;
@@ -48,7 +54,7 @@ const ProfesseurHome = ({user}) => {
         } finally {
             setIsInitialLoading(false);
         }
-    }, [user?.id, navigate, t]);
+    }, [user?.id, navigate, t, sessionPrete]);
 
     const extraireEtudiantIds = (notifications) => {
         const allIds = notifications.flatMap((n) => {
