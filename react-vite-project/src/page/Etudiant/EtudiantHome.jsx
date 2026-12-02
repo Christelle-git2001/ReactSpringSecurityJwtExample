@@ -19,6 +19,7 @@ import WelcomeMessage from "../../component/Design/WelcomeMessage.jsx";
 import StatutEtudiant from "../../component/Candidature/StatutEtudiant.jsx";
 import DashboardSummaryCard from "../../component/Design/Dashboard/DashboardSummaryCard.jsx";
 import DashboardSection from "../../component/Design/Dashboard/DashboardSection.jsx";
+import { HiAcademicCap } from "react-icons/hi";
 import { FaBell, FaBriefcase, FaCalendarAlt, FaCheckCircle, FaClock, FaFileAlt, FaPenNib } from "react-icons/fa";
 
 
@@ -439,12 +440,23 @@ const EtudiantHome = ({ user }) => {
 
             <WelcomeMessage user={user}/>
 
-            <div className="w-full max-w-7xl mt-6">
+            <div className="w-full max-w-7xl mt-6 space-y-4">
                 <StatutEtudiant
                     user={user}
                     candidatures={candidatures}
                     loading={chargementCandidatures}
                 />
+                {user?.professeurNom && (
+                    <section aria-label={t("etudiant.assigned_professor")} className="flex items-center gap-3 rounded-2xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50 via-white to-violet-50 px-4 py-3 text-[#043462] shadow-sm">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100">
+                            <HiAcademicCap className="size-5" aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0">
+                            <h2 className="font-bold">{t("etudiant.assigned_professor")}</h2>
+                            <p className="text-sm text-gray-600 break-words">{user.professeurNom}</p>
+                        </div>
+                    </section>
+                )}
             </div>
 
             <div className="w-full max-w-7xl space-y-4 mb-6 mt-6">
