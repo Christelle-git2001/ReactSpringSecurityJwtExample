@@ -730,6 +730,7 @@
   },
   "notifications": {
     "title": "Notifications",
+    "clear_all": "Tout effacer",
     "generic_message": "Vous avez reçu une nouvelle offre à valider.",
     "empty": "Aucune notification",
     "offre_unavailable": "L’offre associée à cette notification n’est plus disponible.",

@@ -737,6 +737,7 @@
   },
   "notifications": {
     "title": "Notifications",
+    "clear_all": "Clear all",
     "generic_message": "You have received an new offer to validate .",
     "empty": "No notifications",
     "offre_unavailable": "The offer associated with this notification is no longer available.",
