@@ -190,6 +190,7 @@ function CandidatureDetails({ candidature: candidatureProp, offer: offerProp, us
             </div>
             {candidature && (
                 <CandidatureTimeline
+                    fitContainer
                     statut={statutCandidatureEmployeur(candidature)}
                     statutReel={candidature.statut}
                     libelleStageDecline={t("employeur.candidatureStatus.OFFRE_DECLINEE")}

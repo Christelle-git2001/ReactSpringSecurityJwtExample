@@ -393,7 +393,7 @@ function NextAction({
                 case "ENTREVUE_PLANIFIEE":
                     return {
                         description: t(activeEntrevueStatut === "TERMINEE" ? "process.action_accept_refuse"
-                            : activeEntrevueStatut === "CONFIRMEE" ? "process.action_close_interview" : "process.action_wait_interview"),
+                            : activeEntrevueStatut === "CONFIRMEE" ? "process.action_wait_interview" : "process.action_wait_confirmation"),
                         buttonText: null,
                         onClick: null,
                         disabled: false
@@ -402,7 +402,7 @@ function NextAction({
                 case "ENTREVUE_CONFIRMEE": {
                     const terminee = activeEntrevueStatut === "TERMINEE";
                     return {
-                        description: t(terminee ? "process.action_accept_refuse" : "process.action_close_interview"),
+                        description: t(terminee ? "process.action_accept_refuse" : "process.action_wait_interview"),
                         buttonText: null,
                         onClick: null,
                         disabled: false,
