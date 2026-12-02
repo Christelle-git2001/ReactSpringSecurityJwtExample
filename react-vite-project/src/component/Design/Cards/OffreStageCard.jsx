@@ -178,7 +178,7 @@ function OffreStageCard({ offer, candidatures = [], entrevues = [], contrats = {
                                     {candidaturesOffre.map(candidature => {
                                         let statutCandidature = getStatusConfig(
                                             statutCandidatureEmployeur(candidature),
-                                            t, "candidature"
+                                            t, "candidatureEmployeur"
                                         );
                                         const contrat = contrats[candidature.id];
                                         if (contrat && ["CONTRAT_CREE", "CONTRAT_SIGNE"].includes(candidature.statut)) {
@@ -203,12 +203,12 @@ function OffreStageCard({ offer, candidatures = [], entrevues = [], contrats = {
                                         if (statutCandidatureEmployeur(candidature) === "ENTREVUE_PLANIFIEE") {
                                             if (entrevue?.statut === "CONFIRMEE") {
                                                 statutCandidature = {
-                                                    label: t("candidature.status.confirmee"),
+                                                    label: t("employeur.candidatureStatus.ENTREVUE_CONFIRMEE"),
                                                     className: "bg-emerald-100 text-emerald-800 border-emerald-200",
                                                 };
                                             } else if (entrevue?.statut === "TERMINEE") {
                                                 statutCandidature = {
-                                                    label: t("candidature.interview_completed"),
+                                                    label: t("employeur.candidatureStatus.EN_ATTENTE_REPONSE"),
                                                     className: "bg-blue-100 text-blue-800 border-blue-200",
                                                 };
                                             }
@@ -220,6 +220,12 @@ function OffreStageCard({ offer, candidatures = [], entrevues = [], contrats = {
                                                 className: statutEvaluation === "evaluationStatusCompleted"
                                                     ? "bg-emerald-100 text-emerald-800 border-emerald-200"
                                                     : "bg-amber-100 text-amber-800 border-amber-200",
+                                            };
+                                        }
+                                        if (statutCandidatureEmployeur(candidature) === "OFFRE_DECLINEE") {
+                                            statutCandidature = {
+                                                label: t("employeur.candidatureStatus.OFFRE_DECLINEE"),
+                                                className: "bg-slate-200 text-slate-700 border-slate-300",
                                             };
                                         }
                                         const dateCandidature = candidature.dateCandidature

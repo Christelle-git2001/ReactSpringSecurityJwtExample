@@ -55,9 +55,10 @@ export function getStatusConfig(statut, t, type = "offre") {
         EVALUATION: "bg-violet-100 text-violet-800 border-violet-200",
     };
 
-    const estCandidature = type === "candidature" || type === "candidatureEtudiant";
+    const estCandidature = ["candidature", "candidatureEtudiant", "candidatureEmployeur"].includes(type);
     const statusLabels = estCandidature ? labelKeys.candidature : labelKeys[type] || labelKeys.offre;
-    const labelKey = type === "candidatureEtudiant" && statut === "CONTRAT_CREE"
+    const labelKey = type === "candidatureEmployeur" ? `employeur.candidatureStatus.${statut}`
+        : type === "candidatureEtudiant" && statut === "CONTRAT_CREE"
         ? "candidature.status.signature_started" : statusLabels[statut];
 
     return {
