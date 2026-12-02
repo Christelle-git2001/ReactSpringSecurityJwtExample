@@ -19,6 +19,8 @@ import WelcomeMessage from "../../component/Design/WelcomeMessage.jsx";
 import StatutEtudiant from "../../component/Candidature/StatutEtudiant.jsx";
 import DashboardSummaryCard from "../../component/Design/Dashboard/DashboardSummaryCard.jsx";
 import DashboardSection from "../../component/Design/Dashboard/DashboardSection.jsx";
+import LoadingSpinner from "../../component/Design/LoadingSpinner.jsx";
+import useSessionPrete from "../../utils/useSessionPrete.js";
 import { HiAcademicCap } from "react-icons/hi";
 import { FaBell, FaBriefcase, FaCalendarAlt, FaCheckCircle, FaClock, FaFileAlt, FaPenNib } from "react-icons/fa";
 
@@ -36,6 +38,7 @@ const EtudiantHome = ({ user }) => {
     const [isUnreadOffersLoading, setIsUnreadOffersLoading] = useState(true);
     const [activeMetric, setActiveMetric] = useState("offers");
     const [isInitialLoading, setIsInitialLoading] = useState(true);
+    const sessionPrete = useSessionPrete();
     const [error, setError] = useState(null);
     const hasDepartment = Boolean(user?.department);
     const [idsPostules, setIdsPostules] = useState([]);
@@ -61,6 +64,7 @@ const EtudiantHome = ({ user }) => {
     };
 
     useEffect(() => {
+        if (!sessionPrete) return;
         Promise.all([obtenirCandidaturesEtudiant(), obtenirToutesConvocations()])
             .then(([liste, entrevues]) => {
                 setConvocations(entrevues ?? []);
@@ -69,10 +73,10 @@ const EtudiantHome = ({ user }) => {
             })
             .catch(console.error)
             .finally(() => setChargementCandidatures(false));
-    }, []);
+    }, [sessionPrete]);
 
     useEffect(() => {
-        if (activeMetric !== "applications") return undefined;
+        if (!sessionPrete || activeMetric !== "applications") return undefined;
 
         let actif = true;
         setChargementCv(true);
@@ -102,7 +106,7 @@ const EtudiantHome = ({ user }) => {
         return () => {
             actif = false;
         };
-    }, [activeMetric, navigate]);
+    }, [activeMetric, navigate, sessionPrete]);
 
     useEffect(() => {
         if (location.state?.offreId) setActiveMetric("offers");
@@ -153,8 +157,9 @@ const EtudiantHome = ({ user }) => {
     }, [user?.id]);
 
     useEffect(() => {
+        if (!sessionPrete) return;
         chargerNotificationsOffres();
-    }, [chargerNotificationsOffres]);
+    }, [chargerNotificationsOffres, sessionPrete]);
 
     const marquerNotificationOffreCommeLue = useCallback(async (offreId) => {
         if (!user?.id) return;
@@ -235,13 +240,14 @@ const EtudiantHome = ({ user }) => {
     }, [user?.department]);
 
     useEffect(() => {
+        if (!sessionPrete) return;
         if (!hasDepartment) {
             setIsInitialLoading(true);
             return;
         }
 
         chargerOffres().finally(() => setIsInitialLoading(false));
-    }, [chargerOffres, hasDepartment]);
+    }, [chargerOffres, hasDepartment, sessionPrete]);
 
     const offresTriees = useMemo(() => [...offres].sort((a, b) => {
         const comparaison = (a.createdAt ?? "").localeCompare(b.createdAt ?? "") || Number(a.id) - Number(b.id);
@@ -428,6 +434,10 @@ const EtudiantHome = ({ user }) => {
             </div>
         </>
     );
+
+    if (!sessionPrete || isInitialLoading || chargementCandidatures || isUnreadOffersLoading) {
+        return <LoadingSpinner />;
+    }
 
     return (
         <div className="w-full mx-auto px-6 sm:px-8 lg:px-10 py-6 flex flex-col items-center">

@@ -12,6 +12,8 @@ import ShowEtudiantEntrevue from "./ShowEtudiantEntrevue.jsx";
 import {useFilters} from "../../utils/useFilters.jsx";
 import {getStatusConfig, STATUTS_CANDIDATURE} from "../../utils/getStatusConfig.jsx";
 import Button from "../../component/Design/Button.jsx";
+import LoadingSpinner from "../../component/Design/LoadingSpinner.jsx";
+import useSessionPrete from "../../utils/useSessionPrete.js";
 
 const ProfesseurHome = ({user}) => {
     const location = useLocation();
@@ -20,7 +22,7 @@ const ProfesseurHome = ({user}) => {
     const triggerRefresh = useNotificationTrigger((state) => state.triggerRefresh);
     const { t, i18n } = useTranslation();
     const [isInitialLoading,setIsInitialLoading] = useState(true);
-    const [sessionPrete, setSessionPrete] = useState(() => Boolean(localStorage.getItem("sessionCible")));
+    const sessionPrete = useSessionPrete();
     const [listeEtudiantACharge, setListeEtudiantACharge] = useState([]);
     const [nouveauEtudiantACharge, setNouveauxEtudiantACharge] = useState([]);
     const [filtreValue, setFiltreValue] = useState("");
@@ -32,12 +34,6 @@ const ProfesseurHome = ({user}) => {
         etudiant: location.state?.etudiant ?? null,
         candidatures: location.state?.candidatures ?? []
     });
-
-    useEffect(() => {
-        const sessionInitialisee = () => setSessionPrete(Boolean(localStorage.getItem("sessionCible")));
-        window.addEventListener("sessionChanged", sessionInitialisee);
-        return () => window.removeEventListener("sessionChanged", sessionInitialisee);
-    }, []);
 
     const initListeEtudiant = useCallback(async () => {
         if (!sessionPrete) return;
@@ -214,9 +210,7 @@ const ProfesseurHome = ({user}) => {
                 ):(
                     <>
                         {isInitialLoading ? (
-                            <div className="flex items-center justify-center p-12 border rounded-xl bg-gray-50 mt-5">
-                                <span className="loading loading-spinner loading-md text-[#043462]" />
-                            </div>
+                            <LoadingSpinner className="flex items-center justify-center p-12 border rounded-xl bg-gray-50 mt-5" />
                         ) : (
                             <details open className="collapse collapse-arrow bg-transparent mt-5">
 

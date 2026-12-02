@@ -10,6 +10,8 @@ import EmptyContentMessage from "../../component/Design/EmptyContentMessage.jsx"
 import { getNotifications, marquerNotificationLue } from "../../api/notification.jsx";
 import { useNotificationTrigger } from "../../component/Notification/UtilNotification.jsx";
 import WelcomeMessage from "../../component/Design/WelcomeMessage.jsx";
+import LoadingSpinner from "../../component/Design/LoadingSpinner.jsx";
+import useSessionPrete from "../../utils/useSessionPrete.js";
 import Sort from "../../component/Design/Sort.jsx";
 import { statutCandidatureEmployeur } from "../../utils/candidatureActions.js";
 import DashboardSummaryCard from "../../component/Design/Dashboard/DashboardSummaryCard.jsx";
@@ -32,6 +34,7 @@ const EmployeurHome = ({ user }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const triggerNotifications = useNotificationTrigger(state => state.triggerRefresh);
+    const sessionPrete = useSessionPrete();
 
     const [offres, setOffres] = useState([]);
     const [candidatures, setCandidatures] = useState([]);
@@ -129,7 +132,7 @@ const EmployeurHome = ({ user }) => {
         });
     const targetCandidatureId = focusedCandidatureId ?? candidaturesAffichees[0]?.id;
     const interviewMetrics = ["interviews", "interviewsToPlan", "applicationsToAccept"];
-    const isLoading = !activeMetric || loadingOffres || loadingCandidatures
+    const isLoading = !sessionPrete || !activeMetric || loadingOffres || loadingCandidatures
         || loadingEntrevues || loadingContrats || loadingEvaluations;
     const resultCount = activeMetric === "interviews" ? entrevuesAffichees.length
         : isOfferMetric ? filteredOffres.length
@@ -250,6 +253,7 @@ const EmployeurHome = ({ user }) => {
     };
 
     useEffect(() => {
+        if (!sessionPrete) return;
         let actif = true;
         getOffresEmployeur()
             .then((res) => { if (actif) setOffres(res || []); })
@@ -262,16 +266,17 @@ const EmployeurHome = ({ user }) => {
             })
             .finally(() => { if (actif) setLoadingOffres(false); });
         return () => { actif = false; };
-    }, [navigate]);
+    }, [navigate, sessionPrete]);
 
     useEffect(() => {
+        if (!sessionPrete) return;
         let actif = true;
         getCandidaturesEmployeur()
             .then((res) => {
                 if (!actif) return;
                 const liste = res || [];
                 setCandidatures(liste);
-                if (!initialMetricSelected.current && (!localStorage.getItem("token") || localStorage.getItem("sessionCible"))) {
+                if (!initialMetricSelected.current) {
                     setActiveMetric(liste.some(c => statutCandidatureEmployeur(c) === "SOUMISE")
                         ? "newApplications" : "offers");
                     initialMetricSelected.current = true;
@@ -287,9 +292,10 @@ const EmployeurHome = ({ user }) => {
             })
             .finally(() => { if (actif) setLoadingCandidatures(false); });
         return () => { actif = false; };
-    }, [navigate]);
+    }, [navigate, sessionPrete]);
 
     useEffect(() => {
+        if (!sessionPrete) return;
         let actif = true;
         getEntrevuesEmployeur()
             .then(res => { if (actif) setEntrevues(res || []); })
@@ -300,7 +306,7 @@ const EmployeurHome = ({ user }) => {
             })
             .finally(() => { if (actif) setLoadingEntrevues(false); });
         return () => { actif = false; };
-    }, []);
+    }, [sessionPrete]);
 
     useEffect(() => {
         if (loadingCandidatures) return;
@@ -347,9 +353,7 @@ const EmployeurHome = ({ user }) => {
         return () => { actif = false; };
     }, [candidatures, offres, contrats, loadingOffres, loadingCandidatures, loadingContrats]);
 
-    if (isLoading) return (
-        <div role="status" aria-label={t("employeur.dashboard.loading")} className="p-8 text-center"><span className="loading loading-spinner" /></div>
-    );
+    if (isLoading) return <LoadingSpinner />;
 
     const renderCategory = category => (
         <section key={category.key} aria-labelledby={`employeur-${category.key}-title`}
@@ -422,7 +426,7 @@ const EmployeurHome = ({ user }) => {
                         </div>
                         <div className="w-full px-2 sm:px-4 pb-8">
                             {isLoading ? (
-                                <div role="status" className="p-8 text-center"><span className="loading loading-spinner" />{t("employeur.dashboard.loading")}</div>
+                                <LoadingSpinner />
                             ) : contractMetrics.includes(activeMetric) && contratsError ? (
                                 <p role="alert" className="p-4 text-red-700">{t("error.generic")}</p>
                             ) : evaluationMetrics.includes(activeMetric) && (evaluationsError || contratsError) ? (

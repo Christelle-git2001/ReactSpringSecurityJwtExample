@@ -54,7 +54,10 @@ jest.mock('../../api/notification.jsx', () => ({
     marquerNotificationLue: jest.fn(() => Promise.resolve({})),
 }));
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+    jest.clearAllMocks();
+    localStorage.setItem("sessionCible", "AUTOMNE-2026");
+});
 
 describe('EmployeurHome - Gestion des candidatures et offres', () => {
 
