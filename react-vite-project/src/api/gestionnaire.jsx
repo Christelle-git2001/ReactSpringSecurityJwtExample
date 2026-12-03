@@ -1,5 +1,4 @@
 import {fetchApi, fetchJson} from "./http.jsx";
-import {json} from "../../.vite/deps/react-router-dom.js";
 
 
 export async function getDepartements() {
@@ -164,4 +163,16 @@ export async function signerContratGestionnaire(contratId, motDePasse) {
 }
 export async function rappelerSignatureContrat(contratId) {
     return fetchJson(`/gestionnaire/contrats/${contratId}/rappel-signature`, { method: "POST" });
+}
+
+export async function getMetric(){
+    return fetchJson('/gestionnaire/metric', {
+        method : "GET"
+    })
+}
+
+export async function obtenirDonneesMetrique(endpoint) {
+    return fetchJson(endpoint, {
+        method: "GET"
+    });
 }

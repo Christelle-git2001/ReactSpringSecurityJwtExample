@@ -78,7 +78,25 @@ describe('Composant CandidatureDetails', () => {
 
         const timeline = document.querySelector("ul.timeline");
         expect(timeline).toBeInTheDocument();
-        expect(timeline).toHaveTextContent("candidature.status.offre_declinee");
+        expect(timeline).toHaveTextContent("employeur.candidatureStatus.OFFRE_DECLINEE");
+    });
+
+    it("affiche l'étape d'offre acceptée lorsque l'étudiant accepte le stage", () => {
+        render(
+            <MemoryRouter>
+                <CandidatureDetails
+                    candidature={{
+                        ...mockCandidature,
+                        statut: "STAGE_TROUVE",
+                        actionsDesactivees: true,
+                    }}
+                />
+            </MemoryRouter>
+        );
+
+        const timeline = document.querySelector("ul.timeline");
+        expect(timeline).toHaveTextContent("candidature.status.offre_acceptee");
+        expect(timeline).not.toHaveTextContent("employeur.candidatureStatus.OFFRE_DECLINEE");
     });
 
 });

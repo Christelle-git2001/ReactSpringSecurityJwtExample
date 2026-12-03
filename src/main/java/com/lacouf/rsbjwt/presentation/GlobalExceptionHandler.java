@@ -37,15 +37,7 @@ import com.lacouf.rsbjwt.exception.offre.OffreDeStageIndisponibleException;
 import com.lacouf.rsbjwt.exception.offre.OffreIntrouvableException;
 import com.lacouf.rsbjwt.exception.offre.OffreNonAutoriseeException;
 import com.lacouf.rsbjwt.exception.offre.OffreNonEnAttenteException;
-import com.lacouf.rsbjwt.exception.utilisateur.AucunRoleDefini;
-import com.lacouf.rsbjwt.exception.utilisateur.DepartementInvalideException;
-import com.lacouf.rsbjwt.exception.utilisateur.EmailExistantException;
-import com.lacouf.rsbjwt.exception.utilisateur.MatriculeExistantException;
-import com.lacouf.rsbjwt.exception.utilisateur.MatriculeNonConforme;
-import com.lacouf.rsbjwt.exception.utilisateur.MotDePasseInvalideException;
-import com.lacouf.rsbjwt.exception.utilisateur.MotDePasseNonCorrespondantException;
-import com.lacouf.rsbjwt.exception.utilisateur.NumeroTelephoneExistantException;
-import com.lacouf.rsbjwt.exception.utilisateur.UtilisateurIntrouvableException;
+import com.lacouf.rsbjwt.exception.utilisateur.*;
 import com.lacouf.rsbjwt.service.dto.commun.ErreurDTO;
 import com.lacouf.rsbjwt.security.exception.APIException;
 import com.lacouf.rsbjwt.security.exception.AuthenticationException;
@@ -78,6 +70,14 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
                 .body(new ErreurDTO("error.user_not_found"));
+    }
+
+    @ExceptionHandler(EtudiantIntrouvableException.class)
+    public ResponseEntity<ErreurDTO> handleEtudiantIntrouvableException(EtudiantIntrouvableException e) {
+        logger.warn(e.getMessage());
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(new ErreurDTO(e.getMessage()));
     }
 
     @ExceptionHandler(EmailExistantException.class)

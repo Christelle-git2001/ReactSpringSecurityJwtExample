@@ -7,7 +7,7 @@ import {FaCheckCircle} from "react-icons/fa";
 import ScrollBarList from "../../component/Design/Lists/ScrollBarList.jsx";
 import ListItem from "../../component/Design/Lists/ListItem.jsx";
 import Modal from "../../component/Modal/Modal.jsx";
-import Button from "../../component/Design/Button.jsx";
+import Button from "../../component/Design/Buttons/Button.jsx";
 import {assignStudentToTeacher, getEtudiants, getProfesseurs} from "../../api/gestionnaire.jsx";
 import {getDepartmentKey} from "../../utils/departementConverter.js";
 import SearchBar from "../../component/Design/Bars/SearchBar.jsx";
@@ -195,7 +195,7 @@ const GestionnaireAttribution = () => {
                                     />
                                 )}
                                 {!professeurSelectione && (
-                                    <>
+                                    <div className="flex flex-col gap-4">
                                         <SearchBar onChange={filtreActif} value={filtreValueProfesseur}/>
                                         <FilterBar
                                             selectedDomain={selectedDepartment}
@@ -222,7 +222,7 @@ const GestionnaireAttribution = () => {
                                                 )}
                                             />
                                         </div>
-                                    </>
+                                    </div>
                                 )}
                             </div>
                         </div>
@@ -256,7 +256,7 @@ const GestionnaireAttribution = () => {
                 )}
             </div>
             {professeurSelectione && (
-                <div className="mt-5">
+                <div className="mt-5 space-y-4">
                     {isAssign ? (
                         <div className="flex">
                             <FaCheckCircle  className="text-5xl text-green-900 " />

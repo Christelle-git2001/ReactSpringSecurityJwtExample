@@ -6,7 +6,7 @@ import com.lacouf.rsbjwt.service.NotificationService;
 import com.lacouf.rsbjwt.service.chatbot.tools.ChatbotEtudiantTools;
 import com.lacouf.rsbjwt.exception.utilisateur.EtudiantIntrouvableException;
 import com.lacouf.rsbjwt.exception.cv.CurriculumVitaeNonApprouveException;
-import  com.lacouf.rsbjwt.exception.cv.CurriculumVitaeIntrouvable ;
+import com.lacouf.rsbjwt.exception.cv.CurriculumVitaeIntrouvable;
 
 import com.lacouf.rsbjwt.service.dto.candidature.CandidatureDTO;
 import com.lacouf.rsbjwt.service.dto.cv.MonCvTeleverseDTO;

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import Button from "../Design/Button.jsx";
+import Button from "../Design/Buttons/Button.jsx";
 import MotifRefus from "../Design/MotifRefus.jsx";
 import Modal from "../Modal/Modal.jsx";
 

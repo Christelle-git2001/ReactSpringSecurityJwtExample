@@ -5,6 +5,8 @@ import { obtenirCvPDFGestionnaire } from "../../api/gestionnaire.jsx";
 import { obtenirConvocationEmployeur } from "../../api/employeur.jsx";
 import { obtenirEvaluationStagiairePDF } from "../../api/pdf.jsx";
 import { PDFContent } from "../PDF/PDFVisioneuse.jsx";
+import PdfActionButtons from "../PDF/PdfActionButtons.jsx";
+import { declencherTelechargement } from "../../utils/filesUtils.jsx";
 import { statutCandidatureEmployeur } from "../../utils/candidatureActions.js";
 import CandidatureTimeline from "./CandidatureTimeline.jsx";
 import NextAction from "./NextAction.jsx";
@@ -188,7 +190,10 @@ function CandidatureDetails({ candidature: candidatureProp, offer: offerProp, us
             </div>
             {candidature && (
                 <CandidatureTimeline
+                    fitContainer
                     statut={statutCandidatureEmployeur(candidature)}
+                    statutReel={candidature.statut}
+                    libelleStageDecline={t("employeur.candidatureStatus.OFFRE_DECLINEE")}
                     statutEntrevue={decisionActuelle?.statutEntrevue ?? statutEntrevue}
                     motifRefus={candidature.motifRefus}
                     regrouperEntrevue
@@ -228,8 +233,11 @@ function CandidatureDetails({ candidature: candidatureProp, offer: offerProp, us
                     <div className="collapse collapse-arrow bg-transparent">
                         <input type="checkbox" className="peer" defaultChecked />
 
-                        <div className="collapse-title text-xl font-bold text-[#043462] px-0">
+                        <div className="collapse-title flex flex-wrap items-center justify-between gap-3 text-xl font-bold text-[#043462] pl-0 pr-10">
                             <span>{t("process.cv_view_title")}</span>
+                            <PdfActionButtons showView={false} variant="card" ghost className="relative z-20"
+                                disabled={isPdfLoading || !pdfBlobUrl}
+                                onDownload={() => declencherTelechargement(pdfBlobUrl, `cv-${candidatureId}.pdf`)} />
                         </div>
 
                         <div className="collapse-content transition-all duration-300 ease-in-out px-0">
@@ -257,8 +265,11 @@ function CandidatureDetails({ candidature: candidatureProp, offer: offerProp, us
                         <div className="collapse collapse-arrow bg-transparent">
                             <input type="checkbox" className="peer" defaultChecked />
 
-                            <div className="collapse-title text-xl font-bold text-[#043462] px-0">
+                            <div className="collapse-title flex flex-wrap items-center justify-between gap-3 text-xl font-bold text-[#043462] pl-0 pr-10">
                                 <span>{t("process.contract_view_title")}</span>
+                                <PdfActionButtons showView={false} variant="card" ghost className="relative z-20"
+                                    disabled={isContratLoading || !contratPdfBlobUrl}
+                                    onDownload={() => declencherTelechargement(contratPdfBlobUrl, `contrat-${contrat?.id}.pdf`)} />
                             </div>
 
                             <div className="collapse-content transition-all duration-300 ease-in-out px-0">
@@ -288,8 +299,11 @@ function CandidatureDetails({ candidature: candidatureProp, offer: offerProp, us
                         <div className="collapse collapse-arrow bg-transparent">
                             <input type="checkbox" className="peer" defaultChecked />
 
-                            <div className="collapse-title text-xl font-bold text-[#043462] px-0">
+                            <div className="collapse-title flex flex-wrap items-center justify-between gap-3 text-xl font-bold text-[#043462] pl-0 pr-10">
                                 <span>{t("process.evaluation_view_title")}</span>
+                                <PdfActionButtons showView={false} variant="card" ghost className="relative z-20"
+                                    disabled={isEvaluationLoading || !evaluationPdfBlobUrl}
+                                    onDownload={() => declencherTelechargement(evaluationPdfBlobUrl, `evaluation-${candidatureId}.pdf`)} />
                             </div>
 
                             <div className="collapse-content transition-all duration-300 ease-in-out px-0">

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FiStar } from "react-icons/fi";
-import Button from "../Design/Button.jsx";
+import Button from "../Design/Buttons/Button.jsx";
 import { getDepartmentKey } from "../../utils/departementConverter.js";
 import { approuverOffre, refuserOffre } from "../../api/gestionnaire.jsx";
 import ShowDocument from "../PDF/ShowDocument.jsx";

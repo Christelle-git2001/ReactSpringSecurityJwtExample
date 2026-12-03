@@ -52,7 +52,6 @@ public class UserAppService {
         userAppRepository.save(user);
 
         final String token = jwtTokenProvider.generateToken(authentication);
-        System.out.println("JWT Token " + token);
         return token;
     }
 

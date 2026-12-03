@@ -4,7 +4,7 @@ import { marquerNotificationLue } from "../../api/notification.jsx";
 import { formaterDate as formaterDateHeure } from "../../utils/cvFormatters.jsx";
 import {obtenirCvGestionnaire, obtenirOffreGestionnaire, getCandidaturesByStatus} from "../../api/gestionnaire.jsx";
 import { getCandidaturesEmployeur, getOffresEmployeur } from "../../api/employeur.jsx";
-import Sort from "../Design/Sort.jsx";
+import Sort from "../Design/Bars/Sort.jsx";
 
 import {
     FiBriefcase,
@@ -140,6 +140,7 @@ export default function Notification({ notifications = [], onMarkAsRead }) {
     const { t } = useTranslation();
     const [error, setError] = useState(null);
     const [sortOrder, setSortOrder] = useState("desc");
+    const [clearing, setClearing] = useState(false);
     const navigate = useNavigate();
     const dropdownRef = useRef(null);
 
@@ -168,6 +169,21 @@ export default function Notification({ notifications = [], onMarkAsRead }) {
     });
 
     const displayedNotifications = notificationsTriees.slice(0, 5);
+
+    const effacerNotifications = async () => {
+        setClearing(true);
+        setError(null);
+        try {
+            await Promise.all(notifications.filter(n => !n.estLu).map(async n => {
+                await marquerNotificationLue(n.id);
+                onMarkAsRead?.(n.id);
+            }));
+        } catch {
+            setError(t("notifications.read_error"));
+        } finally {
+            setClearing(false);
+        }
+    };
 
     const onClick = async (notification) => {
         const routeConfig = ROUTES_PAR_TYPE[notification.notificationType];
@@ -379,6 +395,11 @@ export default function Notification({ notifications = [], onMarkAsRead }) {
                         })
                     )}
                 </ul>
+                <button type="button" onClick={effacerNotifications}
+                        disabled={clearing || notifications.length === 0}
+                        className="btn btn-ghost btn-sm w-full rounded-t-none">
+                    {t("notifications.clear_all")}
+                </button>
             </div>
         </details>
     );

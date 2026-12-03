@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import AppRoutes from "./component/route/AppRoute.jsx";
 import useAuth from "./utils/useAuth.js";
 import { addEtudiant, addProfesseur, addEmployeur } from "./utils/userService.js";
-import Drawer from "./component/Design/Drawer.jsx";
+import Drawer from "./component/Design/Layouts/Drawer.jsx";
 import { Toaster } from "react-hot-toast";
 import ChatBot from "./component/Chatbot/ChatBot.jsx";
 import { poserQuestionChatbot } from "./api/chatbot.jsx";

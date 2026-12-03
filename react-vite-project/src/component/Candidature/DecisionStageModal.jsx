@@ -1,6 +1,6 @@
 ﻿import { useTranslation } from "react-i18next";
 import { FiLock } from "react-icons/fi";
-import Button from "../Design/Button.jsx";
+import Button from "../Design/Buttons/Button.jsx";
 import Modal from "../Modal/Modal.jsx";
 import StatutEtudiant from "./StatutEtudiant.jsx";
 

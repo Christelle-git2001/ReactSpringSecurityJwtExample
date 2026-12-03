@@ -1,7 +1,7 @@
 import {FiX} from "react-icons/fi";
 import {useId} from "react";
 import {useTranslation} from "react-i18next";
-import Button from "../Design/Button.jsx";
+import Button from "../Design/Buttons/Button.jsx";
 
 const Modal = ({onClickCross, title, description, button, children, submitting = false, error, boxClassName = ""}) => {
     const { t } = useTranslation();

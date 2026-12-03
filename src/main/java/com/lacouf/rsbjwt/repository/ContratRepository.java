@@ -1,6 +1,5 @@
 package com.lacouf.rsbjwt.repository;
 
-import com.lacouf.rsbjwt.model.Candidature;
 import com.lacouf.rsbjwt.model.Contrat;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -34,4 +33,13 @@ public interface ContratRepository extends JpaRepository<Contrat, Long> {
                          @Param("debut") LocalDateTime debut, @Param("fin") LocalDateTime fin);
 
     List<Contrat> findByCandidatureOffreDeStageEmployeurId(Long id);
-}
+
+
+    List<Contrat> findByDateSignatureGestionnaireIsNotNullAndDateSignatureEtudiantIsNotNullAndDateSignatureEmployeurIsNotNull();
+
+    @Query("""
+    SELECT c FROM Contrat c
+    WHERE (c.dateSignatureEtudiant IS NULL OR c.dateSignatureEmployeur IS NULL)
+      AND c.createdAt < :dateLimite
+    """)
+    List<Contrat> findContratsBloquesOuEnRetard(@Param("dateLimite") LocalDateTime dateLimite);}

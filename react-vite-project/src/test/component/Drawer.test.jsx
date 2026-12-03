@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { createInstance } from "i18next";
-import Drawer from "../../component/Design/Drawer.jsx";
+import Drawer from "../../component/Design/Layouts/Drawer.jsx";
 import traductionFr from "../../locales/fr/translation.json";
 
 const testI18n = createInstance();

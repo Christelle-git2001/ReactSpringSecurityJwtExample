@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FiRefreshCw } from "react-icons/fi";
-import Button from "../Button.jsx";
+import Button from "./Button.jsx";
 import { getSessionActuelle } from "../../../api/session.jsx";
 import { obtenirInscriptionsEtudiant, reinscrireEtudiant } from "../../../api/etudiant.jsx";
 
@@ -31,16 +31,11 @@ const ReinscriptionButton = ({ user, onReinscriptionSuccess }) => {
 
                 if (!actif) return;
 
-                console.log("Session actuelle récupérée :", sessionActuelle);
-                console.log("Inscriptions de l'étudiant :", inscriptions);
-
                 const dejaInscrit = (inscriptions || []).some(
                     (i) =>
                         i.saison?.toUpperCase() === sessionActuelle.saison?.toUpperCase() &&
                         Number(i.annee) === Number(sessionActuelle.annee)
                 );
-
-                console.log("Est-ce déjà inscrit ? :", dejaInscrit);
 
                 setEstInscritSessionActuelle(dejaInscrit);
             } catch (error) {

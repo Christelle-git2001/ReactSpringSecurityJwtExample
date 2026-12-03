@@ -21,14 +21,19 @@ import com.lacouf.rsbjwt.exception.utilisateur.EmailExistantException;
 import com.lacouf.rsbjwt.exception.utilisateur.MotDePasseInvalideException;
 import com.lacouf.rsbjwt.exception.utilisateur.NumeroTelephoneExistantException;
 import com.lacouf.rsbjwt.exception.utilisateur.UtilisateurIntrouvableException;
+import com.lacouf.rsbjwt.model.Enum.*;
+import com.lacouf.rsbjwt.service.donnees.*;
 import com.lacouf.rsbjwt.service.dto.candidature.CandidatureDTO;
 import com.lacouf.rsbjwt.service.dto.commun.DepartementDTO;
 import com.lacouf.rsbjwt.service.dto.commun.SecteurEmployeurDTO;
 import com.lacouf.rsbjwt.service.dto.contrat.ContratDTO;
+import com.lacouf.rsbjwt.service.dto.contrat.ResumeContratDTO;
 import com.lacouf.rsbjwt.service.dto.cv.CvEtudiantDTO;
+import com.lacouf.rsbjwt.service.dto.donnee.MetricGestionnaireDTO;
 import com.lacouf.rsbjwt.service.dto.entrevue.EntrevueDTO;
 import com.lacouf.rsbjwt.service.dto.offre.CreationOffreCibleeDTO;
 import com.lacouf.rsbjwt.service.dto.offre.OffreDeStageDTO;
+import com.lacouf.rsbjwt.service.dto.session.SessionDTO;
 import com.lacouf.rsbjwt.service.dto.utilisateur.AssignationProfesseurDTO;
 import com.lacouf.rsbjwt.service.dto.utilisateur.EmployeurDTO;
 import com.lacouf.rsbjwt.service.dto.utilisateur.EtudiantDTO;
@@ -39,15 +44,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import org.junit.jupiter.api.AfterEach;
 
-import com.lacouf.rsbjwt.model.Enum.StatutEtudiant;
-
-import com.lacouf.rsbjwt.model.Enum.StatutCandidature;
-
 import com.lacouf.rsbjwt.model.*;
-import com.lacouf.rsbjwt.model.Enum.Departement;
 import com.lacouf.rsbjwt.model.Enum.Notification.ControllerPath;
-import com.lacouf.rsbjwt.model.Enum.SecteurActivite;
-import com.lacouf.rsbjwt.model.Enum.Statut;
 import com.lacouf.rsbjwt.repository.*;
 import com.lacouf.rsbjwt.model.OffreDeStage;
 import com.lacouf.rsbjwt.utils.StockageFichierUtils;
@@ -130,6 +128,21 @@ class GestionnaireServiceTest {
 
     @Mock
     private NotificationService notificationService;
+
+    @Mock
+    private DonneesEtudiantService donneesEtudiantService;
+
+    @Mock
+    private DonneesProfesseurService donneesProfesseurService;
+
+    @Mock
+    private DonneesEmployeurService donneesEmployeurService;
+
+    @Mock
+    private DonneesContratService donneesContratService;
+
+    @Mock
+    private DonneesOffreService donneesOffreService;
 
     @InjectMocks
     private GestionnaireService gestionnaireService;
@@ -867,8 +880,11 @@ class GestionnaireServiceTest {
                 .build();
         professeur2.setId(2L);
 
-        when(professeurRepository.findAll())
-                .thenReturn(List.of(professeur1, professeur2));
+        List<Professeur> professeurs = List.of(professeur1, professeur2);
+        when(professeurRepository.findAll()).thenReturn(professeurs);
+        when(sessionService.getSessionActuelle()).thenReturn(new SessionDTO(Saison.AUTOMNE, 2026));
+        when(sessionService.filtrerUtilisateursParSession(professeurs, Saison.AUTOMNE, 2026))
+                .thenReturn(professeurs);
 
         List<ProfesseurDTO> result = gestionnaireService.getAllProfesseurs();
 
@@ -1645,5 +1661,147 @@ class GestionnaireServiceTest {
         contrat.initialiserDateCreation();
         assertThat(contrat.getCreatedAt()).isEqualTo(creation);
         assertThat(ContratDTO.of(contrat).createdAt()).isEqualTo(creation);
+    }
+
+    @Test
+    void construitLeDtoMetricGestionnaireAvecLesValeursCalculees() throws Exception {
+        when(donneesEtudiantService.countEtudiantsInscritsSessionActuelle()).thenReturn(20L);
+        when(donneesEtudiantService.countEtudiantSansStageSessionActuelle()).thenReturn(8L);
+        when(donneesEtudiantService.countEtudiantAvecStageSessionActuelle()).thenReturn(12L);
+        when(donneesEtudiantService.countEtudiantsCvEnAttenteSessionActuelle()).thenReturn(3L);
+
+        when(donneesProfesseurService.countProfesseurInscritSessionActuelle()).thenReturn(1L);
+        when(donneesProfesseurService.countProfesseurAvecEtudiantSessionActuelle()).thenReturn(4L);
+        when(donneesProfesseurService.countProfesseurSansEtudiantSessionActuelle()).thenReturn(1L);
+        when(donneesProfesseurService.compterMoyenneEtudiantParProfesseur()).thenReturn(2L);
+
+        when(donneesEmployeurService.compterEmployeurSessionActuelle()).thenReturn(10L);
+        when(donneesOffreService.compterOffreActiveSessionActuelle()).thenReturn(6L);
+        when(donneesOffreService.compterOffresParStatut(Statut.EN_ATTENTE)).thenReturn(2L);
+        when(donneesOffreService.compterOffreSansStagiaireSessionActuelle()).thenReturn(5L);
+        when(donneesOffreService.compterOffreAvecAuMoinsUnStagiaireSessionActuelle()).thenReturn(3L);
+        when(donneesOffreService.getOffres()).thenReturn(12L);
+
+        when(donneesContratService.countContratsASignerGestionnaireSessionActuelle()).thenReturn(2L);
+        when(donneesContratService.countContratSignerGestionnaireSessionActuelle()).thenReturn(6L);
+        when(donneesContratService.countAllSessionActuelle()).thenReturn(8L);
+        when(donneesContratService.countContratBloque()).thenReturn(1L);
+
+        MetricGestionnaireDTO resultat = gestionnaireService.obtenirMetric();
+
+        assertThat(resultat).isNotNull();
+        assertThat(resultat.etudiants()).satisfies(stats -> {
+            assertThat(stats.etudiantInscrits()).isEqualTo(20L);
+            assertThat(stats.aucunStageTrouve()).isEqualTo(8L);
+            assertThat(stats.stageTrouve()).isEqualTo(12L);
+            assertThat(stats.cvVerification()).isEqualTo(3L);
+        });
+        assertThat(resultat.professeurs()).satisfies(stats -> {
+            assertThat(stats.professeurEleve()).isEqualTo(4L);
+            assertThat(stats.professeurSansEleve()).isEqualTo(1L);
+            assertThat(stats.moyenneEleve()).isEqualTo(2L);
+        });
+        assertThat(resultat.employeurs()).satisfies(stats -> {
+            assertThat(stats.employeursInscrits()).isEqualTo(10L);
+            assertThat(stats.offresActives()).isEqualTo(6L);
+            assertThat(stats.offreVerification()).isEqualTo(2L);
+            assertThat(stats.offreSansStagiaire()).isEqualTo(5L);
+            assertThat(stats.tauxOffres()).isEqualTo(25L);
+        });
+        assertThat(resultat.contrats()).satisfies(stats -> {
+            assertThat(stats.nombreContratASigner()).isEqualTo(2L);
+            assertThat(stats.contratSigne()).isEqualTo(6L);
+            assertThat(stats.nombreContratGenerer()).isEqualTo(8L);
+            assertThat(stats.contratBloque()).isEqualTo(1L);
+            assertThat(stats.tauxFinalisation()).isEqualTo(75L);
+        });
+    }
+
+    @Test
+    void retourneZeroPourLesTauxQuandTotalOffresEtTotalContratsSontZero() throws Exception {
+        when(donneesEtudiantService.countEtudiantsInscritsSessionActuelle()).thenReturn(0L);
+        when(donneesEtudiantService.countEtudiantSansStageSessionActuelle()).thenReturn(0L);
+        when(donneesEtudiantService.countEtudiantAvecStageSessionActuelle()).thenReturn(0L);
+        when(donneesEtudiantService.countEtudiantsCvEnAttenteSessionActuelle()).thenReturn(0L);
+
+        when(donneesProfesseurService.countProfesseurInscritSessionActuelle()).thenReturn(0L);
+        when(donneesProfesseurService.countProfesseurAvecEtudiantSessionActuelle()).thenReturn(0L);
+        when(donneesProfesseurService.countProfesseurAvecEtudiantSessionActuelle()).thenReturn(0L);
+        when(donneesProfesseurService.compterMoyenneEtudiantParProfesseur()).thenReturn(0L);
+
+        when(donneesEmployeurService.compterEmployeurSessionActuelle()).thenReturn(0L);
+        when(donneesOffreService.compterOffreActiveSessionActuelle()).thenReturn(0L);
+        when(donneesOffreService.compterOffresParStatut(Statut.EN_ATTENTE)).thenReturn(0L);
+        when(donneesOffreService.compterOffreSansStagiaireSessionActuelle()).thenReturn(0L);
+        when(donneesOffreService.compterOffreAvecAuMoinsUnStagiaireSessionActuelle()).thenReturn(0L);
+        when(donneesOffreService.getOffres()).thenReturn(0L);
+
+        when(donneesContratService.countContratsASignerGestionnaireSessionActuelle()).thenReturn(0L);
+        when(donneesContratService.countContratSignerGestionnaireSessionActuelle()).thenReturn(0L);
+        when(donneesContratService.countAllSessionActuelle()).thenReturn(0L);
+        when(donneesContratService.countContratBloque()).thenReturn(0L);
+
+        MetricGestionnaireDTO resultat = gestionnaireService.obtenirMetric();
+
+        assertThat(resultat.employeurs().tauxOffres()).isZero();
+        assertThat(resultat.contrats().tauxFinalisation()).isZero();
+    }
+
+    @Test
+    void doitRetournerLesContratsEnAttenteDeSignatureDuGestionnaire() throws Exception {
+        ResumeContratDTO resume = mock(ResumeContratDTO.class);
+        List<ResumeContratDTO> contratsAttendus = List.of(resume);
+
+        when(donneesContratService.obtenirContratsASignerGestionnaireSessionActuelle())
+                .thenReturn(contratsAttendus);
+
+        List<ResumeContratDTO> resultat = gestionnaireService.obtenirContratEnAttenteSignature();
+
+        assertThat(resultat)
+                .isSameAs(contratsAttendus)
+                .hasSize(1);
+        verify(donneesContratService, times(1))
+                .obtenirContratsASignerGestionnaireSessionActuelle();
+        verifyNoMoreInteractions(donneesContratService);
+    }
+
+    @Test
+    void doitRetournerListeVideQuandAucunContratEnAttenteDeSignature() throws Exception {
+        when(donneesContratService.obtenirContratsASignerGestionnaireSessionActuelle())
+                .thenReturn(List.of());
+
+        List<ResumeContratDTO> resultat = gestionnaireService.obtenirContratEnAttenteSignature();
+
+        assertThat(resultat).isEmpty();
+        verify(donneesContratService).obtenirContratsASignerGestionnaireSessionActuelle();
+    }
+
+    @Test
+    void doitRetournerLesContratsSignesParLeGestionnaire() throws Exception {
+        ResumeContratDTO resume = mock(ResumeContratDTO.class);
+        List<ResumeContratDTO> contratsAttendus = List.of(resume);
+
+        when(donneesContratService.obtenirContratSignerGestionnaireSessionActuelle())
+                .thenReturn(contratsAttendus);
+
+        List<ResumeContratDTO> resultat = gestionnaireService.obtenirContratSignee();
+
+        assertThat(resultat)
+                .isSameAs(contratsAttendus)
+                .hasSize(1);
+        verify(donneesContratService, times(1))
+                .obtenirContratSignerGestionnaireSessionActuelle();
+        verifyNoMoreInteractions(donneesContratService);
+    }
+
+    @Test
+    void doitRetournerListeVideQuandAucunContratSigne() throws Exception {
+        when(donneesContratService.obtenirContratSignerGestionnaireSessionActuelle())
+                .thenReturn(List.of());
+
+        List<ResumeContratDTO> resultat = gestionnaireService.obtenirContratSignee();
+
+        assertThat(resultat).isEmpty();
+        verify(donneesContratService).obtenirContratSignerGestionnaireSessionActuelle();
     }
 }

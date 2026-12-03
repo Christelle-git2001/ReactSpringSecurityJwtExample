@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import Button from "../Design/Button.jsx";
+import Button from "../Design/Buttons/Button.jsx";
 import { getDepartements, getEmployeurs, getEtudiants } from "../../api/gestionnaire.jsx";
 import { getDepartmentKey } from "../../utils/departementConverter.js";
 import { validateOfferForm } from "../../utils/offerValidation.jsx";

@@ -4,7 +4,7 @@ import { FaFileContract } from "react-icons/fa";
 import { getDepartmentKey } from "../../../utils/departementConverter.js";
 import { getStatusConfig } from "../../../utils/getStatusConfig.jsx";
 import ListItem from "./ListItem.jsx";
-import Button from "../Button.jsx";
+import Button from "../Buttons/Button.jsx";
 
 const formaterDate = (dateString) => {
     if (!dateString) return null;

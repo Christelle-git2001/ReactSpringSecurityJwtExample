@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FaTimes } from "react-icons/fa";
 import { evaluerStagiaire } from "../../api/employeur.jsx";
-import Button from "../Design/Button.jsx";
+import Button from "../Design/Buttons/Button.jsx";
 import { COMMON_USER_FIELDS } from "../registration/formFields.jsx";
 import GroupeCriteresEvaluation from "./GroupeCriteresEvaluation.jsx";
 import {

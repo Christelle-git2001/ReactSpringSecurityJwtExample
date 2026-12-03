@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import Button from "../Design/Button.jsx";
+import Button from "../Design/Buttons/Button.jsx";
 import { validateEntrevueForm } from "../../utils/entrevueValidation.jsx";
 import { actionsCandidatureDesactivees } from "../../utils/candidatureActions.js";
 

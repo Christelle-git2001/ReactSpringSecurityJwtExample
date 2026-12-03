@@ -1,6 +1,5 @@
 package com.lacouf.rsbjwt.config;
 
-import com.lacouf.rsbjwt.service.dto.utilisateur.GestionnaireDTO;
 import com.lacouf.rsbjwt.service.dto.utilisateur.InscriptionEmployeurDTO;
 import com.lacouf.rsbjwt.service.dto.utilisateur.InscriptionProfesseurDTO;
 import com.lacouf.rsbjwt.model.*;
@@ -14,6 +13,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -21,6 +21,7 @@ import java.util.Arrays;
 
 @Component
 @Order(1)
+@Slf4j
 public class Hiver2026DataInitializer implements CommandLineRunner {
 
     private final EmployeurRepository employeurRepository;
@@ -91,8 +92,7 @@ public class Hiver2026DataInitializer implements CommandLineRunner {
         try {
             creerSessionHiver2026();
         } catch (Exception e) {
-            System.out.println("Erreur session Hiver 2026: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Erreur lors de l'initialisation de la session Hiver 2026", e);
         }
     }
 
@@ -113,7 +113,9 @@ public class Hiver2026DataInitializer implements CommandLineRunner {
                 );
                 g.setCreatedAt(LocalDateTime.of(2026, 1, 2, 0, 0));
                 gestionnaireRepository.save(g);
-            } catch (Exception ignored) {}
+            } catch (Exception e) {
+                log.warn("Erreur lors de l'initialisation des données Hiver 2026", e);
+            }
         }
 
         // Employeur créé avec une date de création en janvier 2026
@@ -121,7 +123,9 @@ public class Hiver2026DataInitializer implements CommandLineRunner {
             InscriptionEmployeurDTO empDTO = new InscriptionEmployeurDTO("Roger", "Malinois", "450-874-6586", employeurEmail, "Laval", "Malinois inc", SecteurActivite.INFORMATIQUE, "password", "password");
             try {
                 employeurService.creeCompteEmployeur(empDTO);
-            } catch (Exception ignored) {}
+            } catch (Exception e) {
+                log.warn("Erreur lors de l'initialisation des données Hiver 2026", e);
+            }
 
             Employeur emp = employeurRepository.findByEmail(employeurEmail).orElseThrow();
             emp.setCreatedAt(LocalDateTime.of(2026, 1, 3, 12, 0)); // Janvier 2026
@@ -133,7 +137,9 @@ public class Hiver2026DataInitializer implements CommandLineRunner {
             InscriptionProfesseurDTO profDTO = new InscriptionProfesseurDTO("Toru", "Shirazu", "Toru.Shirazu@claurendeau.qc.ca", "password", "password", "9325645", "698-585-6666", Departement.INFORMATIQUE.name());
             try {
                 professeurService.creerCompteProfesseur(profDTO);
-            } catch (Exception ignored) {}
+            } catch (Exception e) {
+                log.warn("Erreur lors de l'initialisation des données Hiver 2026", e);
+            }
 
             Professeur p = professeurRepository.findByMatricule("9325645").orElseThrow();
             p.setCreatedAt(LocalDateTime.of(2026, 1, 4, 9, 0)); // Janvier 2026
@@ -171,6 +177,20 @@ public class Hiver2026DataInitializer implements CommandLineRunner {
             return etudiantRepository.save(e);
         });
         ajouterInscriptionSecurisee("5555555", Saison.HIVER, 2026);
+
+        employeur = employeurRepository.findByEmail(employeurEmail).orElseGet(() -> {
+            InscriptionEmployeurDTO empDTO = new InscriptionEmployeurDTO("Roger", "Malinois", "450-874-6586", employeurEmail, "Laval", "Malinois inc", SecteurActivite.INFORMATIQUE, "password", "password");
+            try {
+                employeurService.creeCompteEmployeur(empDTO);
+            } catch (Exception e) {
+                log.warn("Erreur lors de l'initialisation des données Hiver 2026", e);
+            }
+
+            Employeur emp = employeurRepository.findByEmail(employeurEmail).orElseThrow();
+            emp.setCreatedAt(LocalDateTime.of(2026, 1, 3, 12, 0)); // Janvier 2026
+            return employeurRepository.save(emp);
+        });
+        ajouterInscriptionUtilisateurSecurise(employeur.getEmail(), Saison.HIVER, 2026);
 
         LocalDateTime dateAssignationHiver = LocalDateTime.of(2026, 2, 5, 10, 0);
 
@@ -262,6 +282,7 @@ public class Hiver2026DataInitializer implements CommandLineRunner {
                 contratCharles.setDateSignatureEtudiant(LocalDateTime.of(2026, 2, 15, 10, 0));
                 contratCharles.setDateSignatureEmployeur(LocalDateTime.of(2026, 2, 15, 11, 0));
                 contratCharles.setDateSignatureGestionnaire(LocalDateTime.of(2026, 2, 15, 12, 0));
+                contratCharles.setCreatedAt(LocalDateTime.of(2026, 2, 15, 12, 0));
                 contratRepository.save(contratCharles);
                 candCharles.setStatut(StatutCandidature.CONTRAT_CREE);
                 candidatureRepository.save(candCharles);
@@ -274,12 +295,13 @@ public class Hiver2026DataInitializer implements CommandLineRunner {
                         .build();
                 contratJulie.setDateSignatureEtudiant(LocalDateTime.of(2026, 2, 16, 14, 0));
                 contratJulie.setDateSignatureEmployeur(LocalDateTime.of(2026, 2, 16, 15, 0));
+                contratJulie.setCreatedAt(LocalDateTime.of(2026, 2, 16, 15, 0));
                 contratRepository.save(contratJulie);
                 candJulie.setStatut(StatutCandidature.CONTRAT_CREE);
                 candidatureRepository.save(candJulie);
             }
 
-            System.out.println("Session Hiver 2026 initialisée avec succès !");
+            log.info("Session Hiver 2026 initialisée avec succès");
         }
     }
 
@@ -289,7 +311,7 @@ public class Hiver2026DataInitializer implements CommandLineRunner {
             var cvDto = etudiantService.televerserCv(realCv, email);
             gestionnaireService.approuverCurriculumVitae(cvDto.id());
         } catch (Exception e) {
-            System.out.println("Erreur lors de la création/approbation du CV pour " + email + ": " + e.getMessage());
+            log.warn("Erreur lors de la création ou de l'approbation du CV pour {}", email, e);
         }
     }
 

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, Suspense } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import StepProcess from "./StepProcess";
-import Button from "../Design/Button.jsx";
+import Button from "../Design/Buttons/Button.jsx";
 import { useNotificationTrigger } from "../Notification/UtilNotification.jsx";
 import { getStatusConfig } from "../../utils/getStatusConfig.jsx";
 import {

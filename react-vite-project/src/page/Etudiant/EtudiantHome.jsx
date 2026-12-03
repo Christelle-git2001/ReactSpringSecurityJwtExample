@@ -13,12 +13,15 @@ import { getNotifications, marquerNotificationLue } from "../../api/notification
 import MesCandidatures from "../../component/Candidature/MesCandidatures.jsx";
 import Agenda from "../../component/Entrevue/Agenda.jsx";
 import { useNotificationTrigger } from "../../component/Notification/UtilNotification.jsx";
-import Sort from "../../component/Design/Sort.jsx";
+import Sort from "../../component/Design/Bars/Sort.jsx";
 import { actionsCandidatureDesactivees } from "../../utils/candidatureActions.js";
 import WelcomeMessage from "../../component/Design/WelcomeMessage.jsx";
 import StatutEtudiant from "../../component/Candidature/StatutEtudiant.jsx";
 import DashboardSummaryCard from "../../component/Design/Dashboard/DashboardSummaryCard.jsx";
 import DashboardSection from "../../component/Design/Dashboard/DashboardSection.jsx";
+import LoadingSpinner from "../../component/Design/LoadingSpinner.jsx";
+import useSessionPrete from "../../utils/useSessionPrete.js";
+import { HiAcademicCap } from "react-icons/hi";
 import { FaBell, FaBriefcase, FaCalendarAlt, FaCheckCircle, FaClock, FaFileAlt, FaPenNib } from "react-icons/fa";
 
 
@@ -35,12 +38,14 @@ const EtudiantHome = ({ user }) => {
     const [isUnreadOffersLoading, setIsUnreadOffersLoading] = useState(true);
     const [activeMetric, setActiveMetric] = useState("offers");
     const [isInitialLoading, setIsInitialLoading] = useState(true);
+    const sessionPrete = useSessionPrete();
     const [error, setError] = useState(null);
     const hasDepartment = Boolean(user?.department);
     const [idsPostules, setIdsPostules] = useState([]);
     const [candidatures, setCandidatures] = useState([]);
     const [convocations, setConvocations] = useState([]);
     const [entrevueIdARepondre, setEntrevueIdARepondre] = useState(null);
+    const [selectedDate, setSelectedDate] = useState("");
     const [chargementCandidatures, setChargementCandidatures] = useState(true);
     const [cvInfo, setCvInfo] = useState(null);
     const [chargementCv, setChargementCv] = useState(true);
@@ -60,6 +65,7 @@ const EtudiantHome = ({ user }) => {
     };
 
     useEffect(() => {
+        if (!sessionPrete) return;
         Promise.all([obtenirCandidaturesEtudiant(), obtenirToutesConvocations()])
             .then(([liste, entrevues]) => {
                 setConvocations(entrevues ?? []);
@@ -68,10 +74,10 @@ const EtudiantHome = ({ user }) => {
             })
             .catch(console.error)
             .finally(() => setChargementCandidatures(false));
-    }, []);
+    }, [sessionPrete]);
 
     useEffect(() => {
-        if (activeMetric !== "applications") return undefined;
+        if (!sessionPrete || activeMetric !== "applications") return undefined;
 
         let actif = true;
         setChargementCv(true);
@@ -101,7 +107,7 @@ const EtudiantHome = ({ user }) => {
         return () => {
             actif = false;
         };
-    }, [activeMetric, navigate]);
+    }, [activeMetric, navigate, sessionPrete]);
 
     useEffect(() => {
         if (location.state?.offreId) setActiveMetric("offers");
@@ -152,8 +158,9 @@ const EtudiantHome = ({ user }) => {
     }, [user?.id]);
 
     useEffect(() => {
+        if (!sessionPrete) return;
         chargerNotificationsOffres();
-    }, [chargerNotificationsOffres]);
+    }, [chargerNotificationsOffres, sessionPrete]);
 
     const marquerNotificationOffreCommeLue = useCallback(async (offreId) => {
         if (!user?.id) return;
@@ -234,13 +241,14 @@ const EtudiantHome = ({ user }) => {
     }, [user?.department]);
 
     useEffect(() => {
+        if (!sessionPrete) return;
         if (!hasDepartment) {
             setIsInitialLoading(true);
             return;
         }
 
         chargerOffres().finally(() => setIsInitialLoading(false));
-    }, [chargerOffres, hasDepartment]);
+    }, [chargerOffres, hasDepartment, sessionPrete]);
 
     const offresTriees = useMemo(() => [...offres].sort((a, b) => {
         const comparaison = (a.createdAt ?? "").localeCompare(b.createdAt ?? "") || Number(a.id) - Number(b.id);
@@ -283,6 +291,7 @@ const EtudiantHome = ({ user }) => {
 
     const handleMetricClick = (metric) => {
         setActiveMetric(metric);
+        setSelectedDate("");
     };
 
     const renderMetric = (metric, icon, value, tone) => {
@@ -428,6 +437,10 @@ const EtudiantHome = ({ user }) => {
         </>
     );
 
+    if (!sessionPrete || isInitialLoading || chargementCandidatures || isUnreadOffersLoading) {
+        return <LoadingSpinner />;
+    }
+
     return (
         <div className="w-full mx-auto px-6 sm:px-8 lg:px-10 py-6 flex flex-col items-center">
             <PdfPreviewDialog
@@ -439,12 +452,23 @@ const EtudiantHome = ({ user }) => {
 
             <WelcomeMessage user={user}/>
 
-            <div className="w-full max-w-7xl mt-6">
+            <div className="w-full max-w-7xl mt-6 space-y-4">
                 <StatutEtudiant
                     user={user}
                     candidatures={candidatures}
                     loading={chargementCandidatures}
                 />
+                {user?.professeurNom && (
+                    <section aria-label={t("etudiant.assigned_professor")} className="flex items-center gap-3 rounded-2xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50 via-white to-violet-50 px-4 py-3 text-[#043462] shadow-sm">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100">
+                            <HiAcademicCap className="size-5" aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0">
+                            <h2 className="font-bold">{t("etudiant.assigned_professor")}</h2>
+                            <p className="text-sm text-gray-600 break-words">{user.professeurNom}</p>
+                        </div>
+                    </section>
+                )}
             </div>
 
             <div className="w-full max-w-7xl space-y-4 mb-6 mt-6">
@@ -486,6 +510,8 @@ const EtudiantHome = ({ user }) => {
                         title={t(`etudiant.dashboard.${activeMetric}`)}
                         entrevuesList={activeMetric === "interviewsToConfirm" ? entrevuesAAConfirmerPourAgenda : entrevuesPourAgenda}
                         candidaturesList={candidatures}
+                        selectedDate={selectedDate}
+                        onDateSelect={setSelectedDate}
                         onViewCandidature={() => handleMetricClick("applications")}
                         onRespondToInvitation={repondreAConvocation}
                         ouvrirConvocationId={entrevueIdARepondre}

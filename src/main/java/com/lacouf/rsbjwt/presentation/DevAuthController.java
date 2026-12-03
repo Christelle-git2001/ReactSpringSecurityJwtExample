@@ -107,72 +107,6 @@ public class DevAuthController {
         return ResponseEntity.ok(token);
     }
 
-    @PostMapping("/login/etudiant3")
-    public ResponseEntity<String> devLoginEtudiant3() throws Exception {
-        Etudiant etudiant = etudiantRepository.findByMatricule("2222222")
-                .stream()
-                .findFirst()
-                .orElseThrow(EtudiantIntrouvableException::new);
-
-        etudiant.setPreviousLoginAt(etudiant.getLastLoginAt());
-        etudiant.setLastLoginAt(LocalDateTime.now());
-        etudiantRepository.save(etudiant);
-
-        Authentication auth = new UsernamePasswordAuthenticationToken(
-                etudiant.getEmail(),
-                null,
-                etudiant.getAuthorities()
-        );
-
-        String token = jwtTokenProvider.generateToken(auth);
-
-        return ResponseEntity.ok(token);
-    }
-
-    @PostMapping("/login/etudiant4")
-    public ResponseEntity<String> devLoginEtudiant4() throws Exception {
-        Etudiant etudiant = etudiantRepository.findByMatricule("4444444")
-                .stream()
-                .findFirst()
-                .orElseThrow(EtudiantIntrouvableException::new);
-
-        etudiant.setPreviousLoginAt(etudiant.getLastLoginAt());
-        etudiant.setLastLoginAt(LocalDateTime.now());
-        etudiantRepository.save(etudiant);
-
-        Authentication auth = new UsernamePasswordAuthenticationToken(
-                etudiant.getEmail(),
-                null,
-                etudiant.getAuthorities()
-        );
-
-        String token = jwtTokenProvider.generateToken(auth);
-
-        return ResponseEntity.ok(token);
-    }
-
-    @PostMapping("/login/etudiant5")
-    public ResponseEntity<String> devLoginEtudiant5() throws Exception {
-        Etudiant etudiant = etudiantRepository.findByMatricule("1010101")
-                .stream()
-                .findFirst()
-                .orElseThrow(EtudiantIntrouvableException::new);
-
-        etudiant.setPreviousLoginAt(etudiant.getLastLoginAt());
-        etudiant.setLastLoginAt(LocalDateTime.now());
-        etudiantRepository.save(etudiant);
-
-        Authentication auth = new UsernamePasswordAuthenticationToken(
-                etudiant.getEmail(),
-                null,
-                etudiant.getAuthorities()
-        );
-
-        String token = jwtTokenProvider.generateToken(auth);
-
-        return ResponseEntity.ok(token);
-    }
-
     @PostMapping("/login/employeur")
     public ResponseEntity<String> devLoginEmployeur() throws Exception {
         Employeur employeur = employeurRepository.findAll()
@@ -217,7 +151,6 @@ public class DevAuthController {
         return ResponseEntity.ok(token);
     }
 
-
     @PostMapping("/create/offre")
     public ResponseEntity<HttpStatus> devCreeOffre() throws EmployeurIntrouvable {
         Employeur employeur = employeurRepository.findAll()
@@ -239,5 +172,35 @@ public class DevAuthController {
                 .build();
         offreDeStageRepository.save(offreDeStage);
         return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    @PostMapping("/login/marc-disparu")
+    public ResponseEntity<String> devLoginMarcDisparu() throws Exception {
+        Etudiant etudiant = etudiantRepository.findByMatricule("9999999")
+                .orElseThrow(EtudiantIntrouvableException::new);
+
+        etudiant.setPreviousLoginAt(etudiant.getLastLoginAt());
+        etudiant.setLastLoginAt(LocalDateTime.now());
+        etudiantRepository.save(etudiant);
+
+        Authentication auth = new UsernamePasswordAuthenticationToken(
+                etudiant.getEmail(), null, etudiant.getAuthorities()
+        );
+        return ResponseEntity.ok(jwtTokenProvider.generateToken(auth));
+    }
+
+    @PostMapping("/login/charles-ancien")
+    public ResponseEntity<String> devLoginCharlesAncien() throws Exception {
+        Etudiant etudiant = etudiantRepository.findByMatricule("7777777")
+                .orElseThrow(EtudiantIntrouvableException::new);
+
+        etudiant.setPreviousLoginAt(etudiant.getLastLoginAt());
+        etudiant.setLastLoginAt(LocalDateTime.now());
+        etudiantRepository.save(etudiant);
+
+        Authentication auth = new UsernamePasswordAuthenticationToken(
+                etudiant.getEmail(), null, etudiant.getAuthorities()
+        );
+        return ResponseEntity.ok(jwtTokenProvider.generateToken(auth));
     }
 }

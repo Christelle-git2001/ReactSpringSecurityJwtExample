@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import OffreStageCard from "../../component/Design/Cards/OffreStageCard.jsx";
 import { getOffresEmployeur, getCandidaturesEmployeur, getEntrevuesEmployeur } from "../../api/employeur.jsx";
@@ -10,13 +10,31 @@ import EmptyContentMessage from "../../component/Design/EmptyContentMessage.jsx"
 import { getNotifications, marquerNotificationLue } from "../../api/notification.jsx";
 import { useNotificationTrigger } from "../../component/Notification/UtilNotification.jsx";
 import WelcomeMessage from "../../component/Design/WelcomeMessage.jsx";
-import Sort from "../../component/Design/Sort.jsx";
+import LoadingSpinner from "../../component/Design/LoadingSpinner.jsx";
+import useSessionPrete from "../../utils/useSessionPrete.js";
+import Sort from "../../component/Design/Bars/Sort.jsx";
 import { statutCandidatureEmployeur } from "../../utils/candidatureActions.js";
+import DashboardSummaryCard from "../../component/Design/Dashboard/DashboardSummaryCard.jsx";
+import Agenda from "../../component/Entrevue/Agenda.jsx";
+import SignedContractDocument from "../../component/Contrat/SignedContractDocument.jsx";
+import CompletedEvaluationDocument from "../../component/Evaluation/CompletedEvaluationDocument.jsx";
+import "../../css/EmployeurHome.css";
+import { getContratByCandidatureId } from "../../api/gestionnaire.jsx";
+import { obtenirEvaluationStagiairePDF } from "../../api/pdf.jsx";
+import { verifierDisponibiliteEvaluation } from "../../utils/evaluationStagiaire.jsx";
+import { FaBell, FaBriefcase, FaCalendarAlt, FaCheckCircle, FaClipboardCheck, FaClock, FaFileAlt, FaPenNib, FaTimesCircle } from "react-icons/fa";
+
+const contratEstSigne = contrat => Boolean(contrat?.dateSignatureEmployeur
+    && contrat?.dateSignatureEtudiant && contrat?.dateSignatureGestionnaire);
+
+const contractMetrics = ["contractsToSign", "contractsInProgress", "contractsSigned"];
+const evaluationMetrics = ["evaluationsToComplete", "evaluationsCompleted"];
 
 const EmployeurHome = ({ user }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const triggerNotifications = useNotificationTrigger(state => state.triggerRefresh);
+    const sessionPrete = useSessionPrete();
 
     const [offres, setOffres] = useState([]);
     const [candidatures, setCandidatures] = useState([]);
@@ -24,6 +42,24 @@ const EmployeurHome = ({ user }) => {
     const [selectedOfferId, setSelectedOfferId] = useState(null);
     const [sortOrder, setSortOrder] = useState("desc");
     const [selectedActions, setSelectedActions] = useState("TOUS");
+    const [activeMetric, setActiveMetric] = useState(null);
+    const initialMetricSelected = useRef(false);
+    const [loadingOffres, setLoadingOffres] = useState(true);
+    const [loadingCandidatures, setLoadingCandidatures] = useState(true);
+    const [loadingEntrevues, setLoadingEntrevues] = useState(true);
+    const [loadingContrats, setLoadingContrats] = useState(true);
+    const [entrevuesError, setEntrevuesError] = useState(false);
+    const [contrats, setContrats] = useState({});
+    const [contratsError, setContratsError] = useState(false);
+    const [evaluationsRemises, setEvaluationsRemises] = useState({});
+    const [loadingEvaluations, setLoadingEvaluations] = useState(true);
+    const [evaluationsError, setEvaluationsError] = useState(false);
+    const [scrollRequest, setScrollRequest] = useState(0);
+    const [focusedCandidatureId, setFocusedCandidatureId] = useState(null);
+    const [selectedDate, setSelectedDate] = useState("");
+    const firstResultRef = useRef(null);
+    const lastScrollRequest = useRef(0);
+    const resultsRef = useRef(null);
 
     const offreFilters = useFilters(offres, {
         getDomain: (o) => o.domain,
@@ -37,16 +73,129 @@ const EmployeurHome = ({ user }) => {
         ].join(" "),
     });
 
-    const candidaturesFiltrees = candidatures.filter(candidature => selectedActions === "TOUS"
-        || (statutCandidatureEmployeur(candidature) === "OFFRE_DECLINEE") === (selectedActions === "DESACTIVEES"));
+    const nouvellesCandidatures = candidatures.filter(c => statutCandidatureEmployeur(c) === "SOUMISE");
+    const candidaturesAcceptees = candidatures.filter(c => ["ACCEPTEE", "STAGE_TROUVE", "CONTRAT_CREE", "CONTRAT_SIGNE"].includes(c.statut)
+        && statutCandidatureEmployeur(c) !== "OFFRE_DECLINEE");
+    const stagesDeclines = candidatures.filter(c => statutCandidatureEmployeur(c) === "OFFRE_DECLINEE");
+    const candidaturesAAccepter = candidatures.filter(c => statutCandidatureEmployeur(c) === "ENTREVUE_PLANIFIEE"
+        && !c.actionsDesactivees && entrevues.some(e => String(e.candidatureId) === String(c.id) && e.statut === "TERMINEE"));
+    const candidaturesAPlanifier = candidatures.filter(c => statutCandidatureEmployeur(c) === "RETENUE_POUR_ENTREVUE"
+        && !c.actionsDesactivees && !entrevues.some(e => String(e.candidatureId) === String(c.id)));
+    const entrevuesPlanifiees = entrevues.filter(e => ["A_CONFIRMER", "CONFIRMEE"].includes(e.statut));
+    const entrevuesEnAttente = entrevues.filter(e => e.statut === "A_CONFIRMER");
+    const candidaturesAvecContrat = candidatures.filter(c => ["CONTRAT_CREE", "CONTRAT_SIGNE"].includes(c.statut));
+    const contratsASigner = candidaturesAvecContrat.filter(c => contrats[c.id] && !contrats[c.id].dateSignatureEmployeur);
+    const signaturesEnCours = candidaturesAvecContrat.filter(c => contrats[c.id]?.dateSignatureEmployeur
+        && !contratEstSigne(contrats[c.id]));
+    const contratsSignes = candidaturesAvecContrat.filter(c => contratEstSigne(contrats[c.id]));
+    const evaluationsACompleter = contratsSignes.filter(c => evaluationsRemises[c.id] === false
+        && verifierDisponibiliteEvaluation(offres.find(o => o.id === c.offreId)?.endDate));
+    const evaluationsCompletees = contratsSignes.filter(c => evaluationsRemises[c.id] === true);
+    const statutsEvaluation = Object.fromEntries([
+        ...evaluationsACompleter.map(c => [c.id, "evaluationStatusToComplete"]),
+        ...evaluationsCompletees.map(c => [c.id, "evaluationStatusCompleted"]),
+    ]);
+    const metricCandidatures = activeMetric === "newApplications" ? nouvellesCandidatures
+        : activeMetric === "applicationsToAccept" ? candidaturesAAccepter
+        : activeMetric === "applicationsAccepted" ? candidaturesAcceptees
+        : activeMetric === "internshipsDeclined" ? stagesDeclines
+        : activeMetric === "interviewsToPlan" ? candidaturesAPlanifier
+        : activeMetric === "contractsToSign" ? contratsASigner
+        : activeMetric === "contractsInProgress" ? signaturesEnCours
+        : activeMetric === "contractsSigned" ? contratsSignes
+        : activeMetric === "evaluationsToComplete" ? evaluationsACompleter
+        : activeMetric === "evaluationsCompleted" ? evaluationsCompletees : candidatures;
+    const statutFiltre = { DESACTIVEES: "OFFRE_DECLINEE", REFUSEES: "REFUSEE", CONVOCATIONS_REFUSEES: "ENTREVUE_REFUSEE" }[selectedActions];
+    const filtrerCandidature = candidature => selectedActions === "TOUS"
+        || (selectedActions === "ACTIVES" ? statutCandidatureEmployeur(candidature) !== "OFFRE_DECLINEE"
+            : statutCandidatureEmployeur(candidature) === statutFiltre);
+    const candidaturesFiltrees = metricCandidatures.filter(filtrerCandidature);
+    const isOfferMetric = ["offers", "pendingOffers"].includes(activeMetric);
 
     const filteredOffres = offreFilters.itemsFiltres.filter((o) => {
+        if (activeMetric === "pendingOffers" && o.statut !== "EN_ATTENTE") return false;
         if (selectedOfferId && selectedOfferId !== "TOUS" && o.id !== selectedOfferId) return false;
-        return selectedActions === "TOUS" || candidaturesFiltrees.some(c => c.offreId === o.id);
+        return (isOfferMetric && selectedActions === "TOUS") || candidaturesFiltrees.some(c => c.offreId === o.id);
     }).sort((a, b) => {
         const comparaison = (a.createdAt ?? "").localeCompare(b.createdAt ?? "") || Number(a.id) - Number(b.id);
         return sortOrder === "asc" ? comparaison : -comparaison;
     });
+
+    const isAgendaMetric = ["interviews", "interviewsAwaitingConfirmation"].includes(activeMetric);
+    const entrevuesAffichees = (activeMetric === "interviewsAwaitingConfirmation" ? entrevuesEnAttente : entrevuesPlanifiees).filter(e => candidaturesFiltrees.some(c =>
+        String(c.id) === String(e.candidatureId) && filteredOffres.some(o => o.id === c.offreId)))
+        .sort((a, b) => sortOrder === "asc"
+            ? (a.dateHeureEntrevue || "").localeCompare(b.dateHeureEntrevue || "")
+            : (b.dateHeureEntrevue || "").localeCompare(a.dateHeureEntrevue || ""));
+    const candidaturesAffichees = candidaturesFiltrees.filter(c => filteredOffres.some(o => o.id === c.offreId))
+        .sort((a, b) => {
+            const comparaison = (a.dateCandidature || "").localeCompare(b.dateCandidature || "") || Number(a.id) - Number(b.id);
+            return sortOrder === "asc" ? comparaison : -comparaison;
+        });
+    const targetCandidatureId = focusedCandidatureId ?? candidaturesAffichees[0]?.id;
+    const interviewMetrics = ["interviews", "interviewsAwaitingConfirmation", "interviewsToPlan", "applicationsToAccept"];
+    const isLoading = !sessionPrete || !activeMetric || loadingOffres || loadingCandidatures
+        || loadingEntrevues || loadingContrats || loadingEvaluations;
+    const resultCount = isAgendaMetric ? entrevuesAffichees.length
+        : isOfferMetric ? filteredOffres.length
+        : candidaturesAffichees.length;
+
+    const handleMetricClick = (metric, candidatureId = null) => {
+        initialMetricSelected.current = true;
+        setActiveMetric(metric);
+        setFocusedCandidatureId(candidatureId);
+        setSelectedDate("");
+        offreFilters.resetFilters();
+        setSelectedOfferId(null);
+        setSelectedActions("TOUS");
+        setScrollRequest(request => request + 1);
+        if (resultsRef.current) resultsRef.current.open = true;
+    };
+
+    useEffect(() => {
+        if (!scrollRequest || isLoading || lastScrollRequest.current === scrollRequest) return;
+        const frame = requestAnimationFrame(() => {
+            firstResultRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+            lastScrollRequest.current = scrollRequest;
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [scrollRequest, isLoading, activeMetric, resultCount]);
+
+    const handleFilterChange = (setValue, value, metric = "offers") => {
+        initialMetricSelected.current = true;
+        setActiveMetric(metric);
+        setFocusedCandidatureId(null);
+        setValue(value);
+    };
+
+    const metricLabel = metric => t(metric ? `employeur.dashboard.${metric}` : "employeur.dashboard.loading");
+    const categoriesDashboard = [
+        { key: "offers", tone: "green", wrapperClass: "border-green-200 bg-green-50/70", titleClass: "text-green-900", metrics: [
+            ["pendingOffers", <FaClock className="size-5" />, loadingOffres ? "—" : offres.filter(o => o.statut === "EN_ATTENTE").length],
+            ["offers", <FaBriefcase className="size-5" />, loadingOffres ? "—" : offres.length],
+        ] },
+        { key: "applications", tone: "blue", wrapperClass: "border-blue-200 bg-blue-50/70", titleClass: "text-blue-900", metrics: [
+            ["newApplications", <FaBell className="size-5" />, loadingCandidatures ? "—" : nouvellesCandidatures.length],
+            ["applicationsToAccept", <FaCheckCircle className="size-5" />, loadingCandidatures || loadingEntrevues || entrevuesError ? "—" : candidaturesAAccepter.length],
+            ["applicationsAccepted", <FaCheckCircle className="size-5" />, loadingCandidatures ? "—" : candidaturesAcceptees.length],
+            ["internshipsDeclined", <FaTimesCircle className="size-5" />, loadingCandidatures ? "—" : stagesDeclines.length],
+            ["applications", <FaFileAlt className="size-5" />, loadingCandidatures ? "—" : candidatures.length],
+        ] },
+        { key: "interviews", tone: "purple", wrapperClass: "border-purple-200 bg-purple-50/70", titleClass: "text-purple-900", metrics: [
+            ["interviewsToPlan", <FaClock className="size-5" />, loadingCandidatures || loadingEntrevues || entrevuesError ? "—" : candidaturesAPlanifier.length],
+            ["interviewsAwaitingConfirmation", <FaClock className="size-5" />, loadingEntrevues || entrevuesError ? "—" : entrevuesEnAttente.length],
+            ["interviews", <FaCalendarAlt className="size-5" />, loadingEntrevues || entrevuesError ? "—" : entrevuesPlanifiees.length],
+        ] },
+        { key: "contracts", tone: "cyan", wrapperClass: "border-cyan-200 bg-cyan-50/70", titleClass: "text-cyan-900", metrics: [
+            ["contractsToSign", <FaPenNib className="size-5" />, loadingCandidatures || loadingContrats || contratsError ? "—" : contratsASigner.length],
+            ["contractsInProgress", <FaClock className="size-5" />, loadingCandidatures || loadingContrats || contratsError ? "—" : signaturesEnCours.length],
+            ["contractsSigned", <FaCheckCircle className="size-5" />, loadingCandidatures || loadingContrats || contratsError ? "—" : contratsSignes.length],
+        ] },
+        { key: "evaluations", tone: "green", wrapperClass: "border-emerald-200 bg-emerald-50/70", titleClass: "text-emerald-900", metrics: [
+            ["evaluationsToComplete", <FaClipboardCheck className="size-5" />, loadingOffres || loadingCandidatures || loadingContrats || loadingEvaluations || contratsError || evaluationsError ? "—" : evaluationsACompleter.length],
+            ["evaluationsCompleted", <FaCheckCircle className="size-5" />, loadingCandidatures || loadingContrats || loadingEvaluations || contratsError || evaluationsError ? "—" : evaluationsCompletees.length],
+        ] },
+    ];
 
     const marquerNotificationOffreCommeLue = async (offreId) => {
         if (!user?.id) return;
@@ -107,67 +256,168 @@ const EmployeurHome = ({ user }) => {
     };
 
     useEffect(() => {
+        if (!sessionPrete) return;
+        let actif = true;
         getOffresEmployeur()
-            .then((res) => setOffres(res))
+            .then((res) => { if (actif) setOffres(res || []); })
             .catch((err) => {
+                if (!actif) return;
                 console.error("Erreur lors du chargement des offres:", err);
                 if (err?.message === "UNAUTHORIZED" || err?.status === 401) {
                     navigate("/login");
                 }
-            });
-    }, [navigate]);
+            })
+            .finally(() => { if (actif) setLoadingOffres(false); });
+        return () => { actif = false; };
+    }, [navigate, sessionPrete]);
 
     useEffect(() => {
+        if (!sessionPrete) return;
+        let actif = true;
         getCandidaturesEmployeur()
             .then((res) => {
-                setCandidatures(res || []);
+                if (!actif) return;
+                const liste = res || [];
+                setCandidatures(liste);
+                if (!initialMetricSelected.current) {
+                    setActiveMetric(liste.some(c => statutCandidatureEmployeur(c) === "SOUMISE")
+                        ? "newApplications" : "offers");
+                    initialMetricSelected.current = true;
+                }
             })
             .catch((err) => {
+                if (!actif) return;
                 console.error("Erreur lors du chargement des candidatures:", err);
+                if (!initialMetricSelected.current) setActiveMetric("offers");
                 if (err?.message === "UNAUTHORIZED" || err?.status === 401) {
                     navigate("/login");
                 }
-            });
-    }, [navigate]);
+            })
+            .finally(() => { if (actif) setLoadingCandidatures(false); });
+        return () => { actif = false; };
+    }, [navigate, sessionPrete]);
 
     useEffect(() => {
-        if (!candidatures.some(c => c.statut === "ENTREVUE_PLANIFIEE")) return;
-
+        if (!sessionPrete) return;
+        let actif = true;
         getEntrevuesEmployeur()
-            .then(res => setEntrevues(res || []))
-            .catch(console.error);
-    }, [candidatures]);
+            .then(res => { if (actif) setEntrevues(res || []); })
+            .catch(error => {
+                if (!actif) return;
+                console.error("Erreur lors du chargement des entrevues:", error);
+                setEntrevuesError(true);
+            })
+            .finally(() => { if (actif) setLoadingEntrevues(false); });
+        return () => { actif = false; };
+    }, [sessionPrete]);
+
+    useEffect(() => {
+        if (loadingCandidatures) return;
+        let actif = true;
+        setLoadingContrats(true);
+        setContratsError(false);
+        Promise.all(candidatures.filter(c => ["CONTRAT_CREE", "CONTRAT_SIGNE"].includes(c.statut))
+            .map(async c => [c.id, await getContratByCandidatureId(c.id)]))
+            .then(entries => { if (actif) setContrats(Object.fromEntries(entries)); })
+            .catch(error => {
+                console.error("Erreur lors du chargement des contrats:", error);
+                if (actif) setContratsError(true);
+            })
+            .finally(() => { if (actif) setLoadingContrats(false); });
+        return () => { actif = false; };
+    }, [candidatures, loadingCandidatures]);
+
+    useEffect(() => {
+        if (loadingOffres || loadingCandidatures || loadingContrats) return;
+        let actif = true;
+        setLoadingEvaluations(true);
+        setEvaluationsError(false);
+        const eligibles = candidatures.filter(c => contratEstSigne(contrats[c.id]));
+        if (eligibles.length === 0) {
+            setEvaluationsRemises({});
+            setLoadingEvaluations(false);
+            return () => { actif = false; };
+        }
+        Promise.all(eligibles.map(async candidature => {
+            try {
+                await obtenirEvaluationStagiairePDF(candidature.id);
+                return [candidature.id, true];
+            } catch (error) {
+                if (error?.status === 404) return [candidature.id, false];
+                throw error;
+            }
+        }))
+            .then(entries => { if (actif) setEvaluationsRemises(Object.fromEntries(entries)); })
+            .catch(error => {
+                console.error("Erreur lors de la vérification des évaluations:", error);
+                if (actif) setEvaluationsError(true);
+            })
+            .finally(() => { if (actif) setLoadingEvaluations(false); });
+        return () => { actif = false; };
+    }, [candidatures, offres, contrats, loadingOffres, loadingCandidatures, loadingContrats]);
+
+    if (isLoading) return <LoadingSpinner />;
+
+    const renderCategory = category => (
+        <section key={category.key} aria-labelledby={`employeur-${category.key}-title`}
+                 className={`min-w-0 rounded-2xl border p-4 ${category.wrapperClass}`}>
+            <h2 id={`employeur-${category.key}-title`} className={`mb-3 text-base font-bold uppercase tracking-wide ${category.titleClass}`}>
+                {t(`employeur.dashboard.groups.${category.key}`)}
+            </h2>
+            <div className={`grid grid-cols-1 gap-3 ${category.key === "applications" ? "sm:grid-cols-6" : category.key === "interviews" ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+                {category.metrics.map(([metric, icon, value], index) => (
+                    <button key={metric} type="button" aria-label={metricLabel(metric)}
+                            aria-pressed={activeMetric === metric} aria-controls="employeur-results"
+                            onClick={() => handleMetricClick(metric)}
+                            className={`min-w-0 rounded-xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 ${category.key === "applications" ? (index < 3 ? "sm:col-span-2" : "sm:col-span-3") : category.key !== "interviews" && category.metrics.length === 3 && index === 2 ? "sm:col-span-2" : ""} ${activeMetric === metric ? "ring-2 ring-cyan-500 shadow-[0_0_14px_rgba(6,182,212,0.25)]" : ""}`}>
+                        <DashboardSummaryCard icon={icon} value={value} label={metricLabel(metric)}
+                                              compact={category.key === "interviews" || (category.key === "applications" && index < 3)}
+                                              tone={category.tone} className="w-full h-full" />
+                    </button>
+                ))}
+            </div>
+        </section>
+    );
 
     return (
         <div className="w-full mx-auto px-6 sm:px-8 lg:px-10 py-6 flex flex-col items-center">
           <WelcomeMessage user={user}/>
             <div className="w-full max-w-7xl space-y-4 mb-6 mt-6">
+                <div className="grid w-full grid-cols-1 items-start gap-4 lg:grid-cols-2">
+                    {[["offers", "interviews", "evaluations"], ["applications", "contracts"]].map(column => (
+                        <div key={column[0]} className="flex min-w-0 flex-col gap-4">
+                            {column.map(key => renderCategory(categoriesDashboard.find(category => category.key === key)))}
+                        </div>
+                    ))}
+                </div>
                 <SearchBar
                     value={offreFilters.searchTerm}
-                    onChange={offreFilters.setSearchTerm}
-                    onClear={() => offreFilters.setSearchTerm("")}
+                    onChange={value => handleFilterChange(offreFilters.setSearchTerm, value)}
+                    onClear={() => handleFilterChange(offreFilters.setSearchTerm, "")}
                 />
 
                 <FilterBar
                     selectedActions={selectedActions}
-                    onActionsChange={setSelectedActions}
-                    actionsLabels={{ title: "candidature.application_status", ACTIVES: "candidature.active_applications", DESACTIVEES: "candidature.status.offre_declinee" }}
+                    onActionsChange={value => handleFilterChange(setSelectedActions, value, "applications")}
+                    actionsOptions={["TOUS", "ACTIVES", "DESACTIVEES", "REFUSEES", "CONVOCATIONS_REFUSEES"]}
+                    actionsLabels={{ title: "candidature.application_status", ACTIVES: "candidature.active_applications", DESACTIVEES: "employeur.candidatureStatus.OFFRE_DECLINEE",
+                        REFUSEES: "employeur.dashboard.applicationsRefused", CONVOCATIONS_REFUSEES: "employeur.dashboard.invitationsRefused" }}
                     selectedStatus={offreFilters.selectedStatus}
-                    onStatusChange={offreFilters.setSelectedStatus}
+                    onStatusChange={value => handleFilterChange(offreFilters.setSelectedStatus, value)}
                     selectedDomain={offreFilters.selectedDomain}
-                    onDomainChange={offreFilters.setSelectedDomain}
+                    onDomainChange={value => handleFilterChange(offreFilters.setSelectedDomain, value)}
                     availableDomains={offreFilters.availableDomains}
                     selectedOfferId={selectedOfferId}
-                    onOfferChange={setSelectedOfferId}
+                    onOfferChange={value => handleFilterChange(setSelectedOfferId, value)}
                     availableOffers={offres}
                 />
             </div>
             <div className="w-full max-w-7xl">
-                <details open className="collapse collapse-arrow bg-transparent">
+                <details ref={resultsRef} id="employeur-results" open className="collapse collapse-arrow bg-transparent">
 
                     <summary className="collapse-title text-xl font-bold text-[#043462] px-0">
-                        <span> {t("nav.view_offers")} </span>
-                        <span> ({filteredOffres.length}) </span>
+                        <span> {metricLabel(activeMetric)} </span>
+                        {activeMetric && <span> ({resultCount}) </span>}
                     </summary>
 
                     <div className="collapse-content transition-all duration-300 ease-in-out px-0">
@@ -178,26 +428,73 @@ const EmployeurHome = ({ user }) => {
                                   oldestLabel={t("sort.oldest_first", { context: "feminine" })} />
                         </div>
                         <div className="w-full px-2 sm:px-4 pb-8">
-                            {filteredOffres.length === 0 ? (
+                            {isLoading ? (
+                                <LoadingSpinner />
+                            ) : contractMetrics.includes(activeMetric) && contratsError ? (
+                                <p role="alert" className="p-4 text-red-700">{t("error.generic")}</p>
+                            ) : evaluationMetrics.includes(activeMetric) && (evaluationsError || contratsError) ? (
+                                <p role="alert" className="p-4 text-red-700">{t("error.generic")}</p>
+                            ) : interviewMetrics.includes(activeMetric) && entrevuesError ? (
+                                <p role="alert" className="p-4 text-red-700">{t("error.generic")}</p>
+                            ) : isAgendaMetric ? (
+                                <div ref={firstResultRef} className="scroll-mt-24 mt-4">
+                                    <Agenda compact title={metricLabel(activeMetric)}
+                                        entrevuesList={entrevuesAffichees.map(entrevue => {
+                                            const candidature = candidatures.find(c => String(c.id) === String(entrevue.candidatureId));
+                                            return { ...entrevue,
+                                                date: entrevue.dateHeureEntrevue?.split("T")[0],
+                                                heure: entrevue.dateHeureEntrevue?.split("T")[1]?.slice(0, 5),
+                                                candidatNom: `${entrevue.etudiantFirstName || candidature?.etudiantFirstName || ""} ${entrevue.etudiantLastName || candidature?.etudiantLastName || ""}`.trim(),
+                                                posteTitre: entrevue.offreTitle || candidature?.offreTitle,
+                                                mode: entrevue.format, candidatureComplete: candidature,
+                                            };
+                                        })}
+                                        candidaturesList={candidatures}
+                                        selectedDate={selectedDate} onDateSelect={setSelectedDate}
+                                        onViewCandidature={entrevue => handleViewCandidature(entrevue.candidatureComplete)} />
+                                </div>
+                            ) : resultCount === 0 ? (
                                 <EmptyContentMessage
                                     message={
-                                        offres.length === 0
+                                        !isOfferMetric ? t("employeur.dashboard.empty") : offres.length === 0
                                             ? t("offre.no_offers")
                                             : t("offre.no_matching_offers")
                                     }
                                 />
+                            ) : ["contractsSigned", "evaluationsCompleted"].includes(activeMetric) ? (
+                                <div className="mt-4 space-y-8">
+                                    {candidaturesAffichees.map((candidature, index) => (
+                                        <div key={candidature.id} ref={index === 0 ? firstResultRef : undefined}
+                                             className="scroll-mt-24 rounded-xl">
+                                            {activeMetric === "contractsSigned" ? (
+                                                <SignedContractDocument contrat={contrats[candidature.id]} candidature={candidature} />
+                                            ) : (
+                                                <CompletedEvaluationDocument candidature={candidature} />
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
                             ) : (
-                                <div className="grid grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] items-start gap-4 w-full mt-4">
-                                    {filteredOffres.map((offer) => (
-                                        <OffreStageCard
-                                            key={offer.id}
-                                            offer={offer}
-                                            candidatures={candidaturesFiltrees}
-                                            entrevues={entrevues}
-                                            onViewCandidature={handleViewCandidature}
-                                            onEdit={handleEdit}
-                                            onRead={marquerNotificationOffreCommeLue}
-                                        />
+                                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] items-start gap-4 w-full mt-4">
+                                    {filteredOffres.map((offer, index) => (
+                                        <div key={offer.id} ref={isOfferMetric && index === 0 ? firstResultRef : undefined}
+                                             className="w-full max-w-sm scroll-mt-24 rounded-xl">
+                                            <OffreStageCard
+                                                offer={offer}
+                                                candidatures={["interviewsToPlan", "applicationsAccepted"].includes(activeMetric) ? candidaturesFiltrees : candidatures.filter(filtrerCandidature)}
+                                                highlightedCandidatureId={!isOfferMetric && (scrollRequest || activeMetric === "newApplications") ? targetCandidatureId : null}
+                                                highlightedCandidatureIds={["newApplications", "applicationsToAccept", "applicationsAccepted", "internshipsDeclined", "interviewsToPlan", "contractsToSign", "contractsInProgress", "evaluationsToComplete"].includes(activeMetric)
+                                                    ? candidaturesAffichees.map(c => c.id) : []}
+                                                highlightedCandidatureRef={firstResultRef}
+                                                highlightRequest={scrollRequest}
+                                                entrevues={entrevues}
+                                                contrats={contrats}
+                                                statutsEvaluation={statutsEvaluation}
+                                                onViewCandidature={handleViewCandidature}
+                                                onEdit={handleEdit}
+                                                onRead={marquerNotificationOffreCommeLue}
+                                            />
+                                        </div>
                                     ))}
                                 </div>
                             )}

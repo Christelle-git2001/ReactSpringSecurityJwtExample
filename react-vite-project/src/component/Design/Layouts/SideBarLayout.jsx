@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { FiHome, FiLogOut, FiLogIn, FiPlusCircle, FiFile, FiCalendar, FiBarChart2 } from "react-icons/fi";
 import Header from "./Header.jsx";
 import SideBarIcon from "../Icons/SideBarIcon.jsx";
-import Drawer from "./../Drawer.jsx";
+import Drawer from "./Drawer.jsx";
 import {PiStudentBold} from "react-icons/pi";
 
 function SideBarLayout({ user }) {
