@@ -2,13 +2,15 @@ import React, { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FaCheckCircle, FaPlus, FaTimes, FaTrash } from "react-icons/fa";
 import Button from "../Design/Button.jsx";
+import { COMMON_USER_FIELDS } from "../registration/formFields.jsx";
 import {
     CRITERES, CHAMPS_SUPERVISEUR, HEURES, MAX_HEURES_SEMAINE, MAX_QUARTS, formulaireVide, quartVide,
 } from "../../utils/evaluationMilieuMapper.js";
 
 const NIVEAUX = ["TOTALEMENT_EN_DESACCORD", "PLUTOT_EN_DESACCORD", "PLUTOT_EN_ACCORD", "TOTALEMENT_EN_ACCORD", "IMPOSSIBLE_DE_SE_PRONONCER"];
 const DESACCORDS = ["PLUTOT_EN_DESACCORD", "TOTALEMENT_EN_DESACCORD"];
-const SUPERVISEUR_REQUIS = ["firstName", "lastName", "fonction"];
+const SUPERVISEUR_REQUIS = ["firstName", "lastName", "fonction", "phone"];
+const CHAMP_TELEPHONE = COMMON_USER_FIELDS.find(champ => champ.name === "phone");
 
 const COULEUR_ACTIVE = "border-[#043462] bg-[#043462] text-white";
 const COULEUR_INACTIVE = "border-[#043462]/25 bg-white text-[#043462] hover:border-[#043462]";
@@ -124,6 +126,11 @@ function EvaluationMilieuStage({ etudiant, employeur, offre, evaluationExistante
         value: form.superviseur[nom] ?? "",
         erreur: Boolean(erreurs[`superviseur.${nom}`]),
         disabled: desactive,
+        ...(nom === "phone" && {
+            placeholder: t("register.phone_placeholder"),
+            pattern: CHAMP_TELEPHONE.pattern,
+            maxLength: CHAMP_TELEPHONE.maxLength,
+        }),
         onChange: (e) => {
             const valeur = e.target.value;
             setForm(f => ({ ...f, superviseur: { ...f.superviseur, [nom]: valeur } }));
@@ -155,6 +162,8 @@ function EvaluationMilieuStage({ etudiant, employeur, offre, evaluationExistante
     const valider = () => {
         const e = {};
         SUPERVISEUR_REQUIS.forEach(n => { if (!String(form.superviseur[n] ?? "").trim()) e[`superviseur.${n}`] = true; });
+        const telephone = String(form.superviseur.phone ?? "").trim();
+        if (telephone && !new RegExp(CHAMP_TELEPHONE.pattern).test(telephone)) e["superviseur.phone"] = true;
         CRITERES.forEach(c => { if (!form.reponses[c.id]) e[c.id] = true; });
         HEURES.forEach(n => {
             const heures = Number(form[n]);
@@ -194,7 +203,7 @@ function EvaluationMilieuStage({ etudiant, employeur, offre, evaluationExistante
         setEnvoi(true);
         setErreurApi(null);
         try {
-            await onSubmit(form);
+            await onSubmit({ ...form, superviseur: { ...form.superviseur, phone: String(form.superviseur.phone ?? "").trim() } });
             onSuccess?.(form);
         } catch (err) {
             console.error("Évaluation du milieu de stage : échec de l'envoi", err);
