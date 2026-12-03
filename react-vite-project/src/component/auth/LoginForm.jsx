@@ -5,17 +5,16 @@ import fetcher from "../../utils/fetcher";
 import "../../css/AddEtudiant.css";
 import "../../css/InscriptionHome.css";
 import "../../css/Login.css";
-import ConnexionRapideGestionnaire from "../../config/ConnexionRapideGestionnaire.jsx";
-import ConnexionRapideStudent from "../../config/ConnexionRapideStudent.jsx";
-import ConnexionRapideEmployeur from "../../config/ConnexionRapideEmployeur.jsx";
-import ConnexionRapideStudentAdrien from "../../config/ConnexionRapideStudentAdrien.jsx";
-import ConnexionRapideToru from "../../config/ConnexionRapideToru.jsx";
-import ConnexionRapideStudentNicolas from "../../config/ConnexionRapideStudentNicolas.jsx";
-import ConnexionRapideStudentJacob from "../../config/ConnexionRapideStudentJacob.jsx";
-import ConnexionRapideStudentSephiroth from "../../config/ConnexionRapideStudentSephiroth.jsx";
-import ConnexionRapideStudentCharles from "../../config/ConnexionRapideStudentCharles.jsx";
+import ConnexionRapide from "../../config/ConnexionRapide.jsx";
 
-const LoginForm = ({ user, setError }) => {
+const comptesEtudiants = [
+    ["etudiant", "Étudiant - Sebastien"],
+    ["etudiant2", "Étudiant-Adrien"],
+    ["marc-disparu", "Étudiant - Marc Disparu"],
+    ["charles-ancien", "Étudiant - Charles Ancien"],
+];
+
+const LoginForm = ({ user, setUser, setError }) => {
     const navigate = useNavigate();
     const { t } = useTranslation();
 
@@ -332,21 +331,18 @@ const LoginForm = ({ user, setError }) => {
                         </form>
                         <div className="grid grid-cols-12">
                             <div className="col-span-3">
-                                <ConnexionRapideGestionnaire />
+                                <ConnexionRapide role="gestionnaire" setUser={setUser}>Gestionnaire</ConnexionRapide>
                             </div>
                             <div className="col-span-3 flex flex-col">
-                                <ConnexionRapideStudent/>
-                                <ConnexionRapideStudentAdrien/>
-                                <ConnexionRapideStudentNicolas/>
-                                <ConnexionRapideStudentJacob/>
-                                <ConnexionRapideStudentSephiroth/>
-                                <ConnexionRapideStudentCharles/>
+                                {comptesEtudiants.map(([compte, libelle]) => (
+                                    <ConnexionRapide key={compte} compte={compte} setUser={setUser}>{libelle}</ConnexionRapide>
+                                ))}
                             </div>
                             <div className="col-span-3">
-                                <ConnexionRapideToru/>
+                                <ConnexionRapide role="professeur" setUser={setUser}>Professeur - Toru</ConnexionRapide>
                             </div>
                             <div className="col-span-3">
-                                <ConnexionRapideEmployeur/>
+                                <ConnexionRapide role="employeur" setUser={setUser}>Employeur</ConnexionRapide>
                             </div>
                         </div>
 

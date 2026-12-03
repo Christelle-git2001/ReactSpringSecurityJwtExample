@@ -154,7 +154,6 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
                 etudiantService.creerCompteEtudiant(etudiantBadCvDTO);
             } catch (Exception ignored) {}
         }
-        Etudiant etudiantBadCv = etudiantRepository.findByMatricule("9999999").orElseThrow();
         ajouterInscriptionSecurisee("9999999", Saison.AUTOMNE, 2026);
 
         // Christelle (Inscrite Automne 2026)
@@ -278,11 +277,6 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
             } catch (DateFinAffichageApresDateDebutException e) {
                 System.out.println(e.getMessage());
             }
-        }
-
-        if (cvEtudiantRepository.findByEtudiant(etudiantBadCv).isEmpty()) {
-            CvEtudiant cvEtudiant = new CvEtudiant("CV_Marc_Disparu", "application/pdf", 1024L, "none", LocalDateTime.now(), etudiantBadCv);
-            cvEtudiantRepository.save(cvEtudiant);
         }
 
         try {

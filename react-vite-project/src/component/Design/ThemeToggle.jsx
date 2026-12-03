@@ -29,10 +29,11 @@ export default function ThemeToggle() {
     };
 
     return (
-        <label className="swap swap-rotate text-white">
+        <label className="swap swap-rotate text-white cursor-pointer">
             <input
                 type="checkbox"
                 role="switch"
+                className="cursor-pointer"
                 aria-label={t("header.theme", { defaultValue: "Theme" })}
                 checked={theme === "dark"}
                 onChange={handleThemeChange}

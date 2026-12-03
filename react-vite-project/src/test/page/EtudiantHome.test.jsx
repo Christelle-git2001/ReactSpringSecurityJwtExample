@@ -60,6 +60,7 @@ describe("Consultation des nouvelles offres", () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
+        localStorage.setItem("sessionCible", "AUTOMNE-2026");
         notifications = [{
             id: 100, notificationType: "NOUVELLE_OFFRE_STAGE",
             variables: { OFFRE_ID: "1" }, estLu: false,
@@ -337,7 +338,7 @@ describe("Consultation des nouvelles offres", () => {
         ]);
 
         afficherAccueil();
-        expect(screen.getByRole("button", { name: "etudiant.dashboard.offers" })).toHaveAttribute("aria-pressed", "true");
+        expect(await screen.findByRole("button", { name: "etudiant.dashboard.offers" })).toHaveAttribute("aria-pressed", "true");
         expect(await screen.findByText("Ancienne offre")).toBeInTheDocument();
         expect(screen.queryByText("Candidature existante")).not.toBeInTheDocument();
 

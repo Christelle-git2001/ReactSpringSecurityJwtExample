@@ -240,6 +240,21 @@ public class DevAuthController {
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
+    @PostMapping("/login/marc-disparu")
+    public ResponseEntity<String> devLoginMarcDisparu() throws Exception {
+        Etudiant etudiant = etudiantRepository.findByMatricule("9999999")
+                .orElseThrow(EtudiantIntrouvableException::new);
+
+        etudiant.setPreviousLoginAt(etudiant.getLastLoginAt());
+        etudiant.setLastLoginAt(LocalDateTime.now());
+        etudiantRepository.save(etudiant);
+
+        Authentication auth = new UsernamePasswordAuthenticationToken(
+                etudiant.getEmail(), null, etudiant.getAuthorities()
+        );
+        return ResponseEntity.ok(jwtTokenProvider.generateToken(auth));
+    }
+
     @PostMapping("/login/charles-ancien")
     public ResponseEntity<String> devLoginCharlesAncien() throws Exception {
         Etudiant etudiant = etudiantRepository.findByMatricule("7777777")

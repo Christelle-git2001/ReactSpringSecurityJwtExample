@@ -78,7 +78,7 @@ describe('Composant CandidatureDetails', () => {
 
         const timeline = document.querySelector("ul.timeline");
         expect(timeline).toBeInTheDocument();
-        expect(timeline).toHaveTextContent("candidature.status.offre_declinee");
+        expect(timeline).toHaveTextContent("employeur.candidatureStatus.OFFRE_DECLINEE");
     });
 
 });

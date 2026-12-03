@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import OffreStageCard from "../../component/Design/Cards/OffreStageCard.jsx";
 import { getOffresEmployeur, getCandidaturesEmployeur, getEntrevuesEmployeur } from "../../api/employeur.jsx";
@@ -10,6 +10,8 @@ import EmptyContentMessage from "../../component/Design/EmptyContentMessage.jsx"
 import { getNotifications, marquerNotificationLue } from "../../api/notification.jsx";
 import { useNotificationTrigger } from "../../component/Notification/UtilNotification.jsx";
 import WelcomeMessage from "../../component/Design/WelcomeMessage.jsx";
+import LoadingSpinner from "../../component/Design/LoadingSpinner.jsx";
+import useSessionPrete from "../../utils/useSessionPrete.js";
 import Sort from "../../component/Design/Sort.jsx";
 import { statutCandidatureEmployeur } from "../../utils/candidatureActions.js";
 import DashboardSummaryCard from "../../component/Design/Dashboard/DashboardSummaryCard.jsx";
@@ -20,7 +22,7 @@ import "../../css/EmployeurHome.css";
 import { getContratByCandidatureId } from "../../api/gestionnaire.jsx";
 import { obtenirEvaluationStagiairePDF } from "../../api/pdf.jsx";
 import { verifierDisponibiliteEvaluation } from "../../utils/evaluationStagiaire.jsx";
-import { FaBell, FaBriefcase, FaCalendarAlt, FaCheckCircle, FaClipboardCheck, FaClock, FaFileAlt, FaPenNib } from "react-icons/fa";
+import { FaBell, FaBriefcase, FaCalendarAlt, FaCheckCircle, FaClipboardCheck, FaClock, FaFileAlt, FaPenNib, FaTimesCircle } from "react-icons/fa";
 
 const contratEstSigne = contrat => Boolean(contrat?.dateSignatureEmployeur
     && contrat?.dateSignatureEtudiant && contrat?.dateSignatureGestionnaire);
@@ -32,6 +34,7 @@ const EmployeurHome = ({ user }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const triggerNotifications = useNotificationTrigger(state => state.triggerRefresh);
+    const sessionPrete = useSessionPrete();
 
     const [offres, setOffres] = useState([]);
     const [candidatures, setCandidatures] = useState([]);
@@ -71,11 +74,15 @@ const EmployeurHome = ({ user }) => {
     });
 
     const nouvellesCandidatures = candidatures.filter(c => statutCandidatureEmployeur(c) === "SOUMISE");
+    const candidaturesAcceptees = candidatures.filter(c => ["ACCEPTEE", "STAGE_TROUVE", "CONTRAT_CREE", "CONTRAT_SIGNE"].includes(c.statut)
+        && statutCandidatureEmployeur(c) !== "OFFRE_DECLINEE");
+    const stagesDeclines = candidatures.filter(c => statutCandidatureEmployeur(c) === "OFFRE_DECLINEE");
     const candidaturesAAccepter = candidatures.filter(c => statutCandidatureEmployeur(c) === "ENTREVUE_PLANIFIEE"
         && !c.actionsDesactivees && entrevues.some(e => String(e.candidatureId) === String(c.id) && e.statut === "TERMINEE"));
     const candidaturesAPlanifier = candidatures.filter(c => statutCandidatureEmployeur(c) === "RETENUE_POUR_ENTREVUE"
         && !c.actionsDesactivees && !entrevues.some(e => String(e.candidatureId) === String(c.id)));
     const entrevuesPlanifiees = entrevues.filter(e => ["A_CONFIRMER", "CONFIRMEE"].includes(e.statut));
+    const entrevuesEnAttente = entrevues.filter(e => e.statut === "A_CONFIRMER");
     const candidaturesAvecContrat = candidatures.filter(c => ["CONTRAT_CREE", "CONTRAT_SIGNE"].includes(c.statut));
     const contratsASigner = candidaturesAvecContrat.filter(c => contrats[c.id] && !contrats[c.id].dateSignatureEmployeur);
     const signaturesEnCours = candidaturesAvecContrat.filter(c => contrats[c.id]?.dateSignatureEmployeur
@@ -90,14 +97,19 @@ const EmployeurHome = ({ user }) => {
     ]);
     const metricCandidatures = activeMetric === "newApplications" ? nouvellesCandidatures
         : activeMetric === "applicationsToAccept" ? candidaturesAAccepter
+        : activeMetric === "applicationsAccepted" ? candidaturesAcceptees
+        : activeMetric === "internshipsDeclined" ? stagesDeclines
         : activeMetric === "interviewsToPlan" ? candidaturesAPlanifier
         : activeMetric === "contractsToSign" ? contratsASigner
         : activeMetric === "contractsInProgress" ? signaturesEnCours
         : activeMetric === "contractsSigned" ? contratsSignes
         : activeMetric === "evaluationsToComplete" ? evaluationsACompleter
         : activeMetric === "evaluationsCompleted" ? evaluationsCompletees : candidatures;
-    const candidaturesFiltrees = metricCandidatures.filter(candidature => selectedActions === "TOUS"
-        || (statutCandidatureEmployeur(candidature) === "OFFRE_DECLINEE") === (selectedActions === "DESACTIVEES"));
+    const statutFiltre = { DESACTIVEES: "OFFRE_DECLINEE", REFUSEES: "REFUSEE", CONVOCATIONS_REFUSEES: "ENTREVUE_REFUSEE" }[selectedActions];
+    const filtrerCandidature = candidature => selectedActions === "TOUS"
+        || (selectedActions === "ACTIVES" ? statutCandidatureEmployeur(candidature) !== "OFFRE_DECLINEE"
+            : statutCandidatureEmployeur(candidature) === statutFiltre);
+    const candidaturesFiltrees = metricCandidatures.filter(filtrerCandidature);
     const isOfferMetric = ["offers", "pendingOffers"].includes(activeMetric);
 
     const filteredOffres = offreFilters.itemsFiltres.filter((o) => {
@@ -109,7 +121,8 @@ const EmployeurHome = ({ user }) => {
         return sortOrder === "asc" ? comparaison : -comparaison;
     });
 
-    const entrevuesAffichees = entrevuesPlanifiees.filter(e => candidaturesFiltrees.some(c =>
+    const isAgendaMetric = ["interviews", "interviewsAwaitingConfirmation"].includes(activeMetric);
+    const entrevuesAffichees = (activeMetric === "interviewsAwaitingConfirmation" ? entrevuesEnAttente : entrevuesPlanifiees).filter(e => candidaturesFiltrees.some(c =>
         String(c.id) === String(e.candidatureId) && filteredOffres.some(o => o.id === c.offreId)))
         .sort((a, b) => sortOrder === "asc"
             ? (a.dateHeureEntrevue || "").localeCompare(b.dateHeureEntrevue || "")
@@ -120,10 +133,10 @@ const EmployeurHome = ({ user }) => {
             return sortOrder === "asc" ? comparaison : -comparaison;
         });
     const targetCandidatureId = focusedCandidatureId ?? candidaturesAffichees[0]?.id;
-    const interviewMetrics = ["interviews", "interviewsToPlan", "applicationsToAccept"];
-    const isLoading = !activeMetric || loadingOffres || loadingCandidatures
+    const interviewMetrics = ["interviews", "interviewsAwaitingConfirmation", "interviewsToPlan", "applicationsToAccept"];
+    const isLoading = !sessionPrete || !activeMetric || loadingOffres || loadingCandidatures
         || loadingEntrevues || loadingContrats || loadingEvaluations;
-    const resultCount = activeMetric === "interviews" ? entrevuesAffichees.length
+    const resultCount = isAgendaMetric ? entrevuesAffichees.length
         : isOfferMetric ? filteredOffres.length
         : candidaturesAffichees.length;
 
@@ -148,11 +161,12 @@ const EmployeurHome = ({ user }) => {
         return () => cancelAnimationFrame(frame);
     }, [scrollRequest, isLoading, activeMetric, resultCount]);
 
-    useLayoutEffect(() => {
-        const cible = firstResultRef.current;
-        const liste = activeMetric === "newApplications" ? cible?.closest("ul") : null;
-        if (liste) liste.scrollTop += cible.getBoundingClientRect().top - liste.getBoundingClientRect().top - 16;
-    }, [activeMetric, targetCandidatureId, isLoading]);
+    const handleFilterChange = (setValue, value, metric = "offers") => {
+        initialMetricSelected.current = true;
+        setActiveMetric(metric);
+        setFocusedCandidatureId(null);
+        setValue(value);
+    };
 
     const metricLabel = metric => t(metric ? `employeur.dashboard.${metric}` : "employeur.dashboard.loading");
     const categoriesDashboard = [
@@ -163,10 +177,13 @@ const EmployeurHome = ({ user }) => {
         { key: "applications", tone: "blue", wrapperClass: "border-blue-200 bg-blue-50/70", titleClass: "text-blue-900", metrics: [
             ["newApplications", <FaBell className="size-5" />, loadingCandidatures ? "—" : nouvellesCandidatures.length],
             ["applicationsToAccept", <FaCheckCircle className="size-5" />, loadingCandidatures || loadingEntrevues || entrevuesError ? "—" : candidaturesAAccepter.length],
+            ["applicationsAccepted", <FaCheckCircle className="size-5" />, loadingCandidatures ? "—" : candidaturesAcceptees.length],
+            ["internshipsDeclined", <FaTimesCircle className="size-5" />, loadingCandidatures ? "—" : stagesDeclines.length],
             ["applications", <FaFileAlt className="size-5" />, loadingCandidatures ? "—" : candidatures.length],
         ] },
         { key: "interviews", tone: "purple", wrapperClass: "border-purple-200 bg-purple-50/70", titleClass: "text-purple-900", metrics: [
             ["interviewsToPlan", <FaClock className="size-5" />, loadingCandidatures || loadingEntrevues || entrevuesError ? "—" : candidaturesAPlanifier.length],
+            ["interviewsAwaitingConfirmation", <FaClock className="size-5" />, loadingEntrevues || entrevuesError ? "—" : entrevuesEnAttente.length],
             ["interviews", <FaCalendarAlt className="size-5" />, loadingEntrevues || entrevuesError ? "—" : entrevuesPlanifiees.length],
         ] },
         { key: "contracts", tone: "cyan", wrapperClass: "border-cyan-200 bg-cyan-50/70", titleClass: "text-cyan-900", metrics: [
@@ -239,6 +256,7 @@ const EmployeurHome = ({ user }) => {
     };
 
     useEffect(() => {
+        if (!sessionPrete) return;
         let actif = true;
         getOffresEmployeur()
             .then((res) => { if (actif) setOffres(res || []); })
@@ -251,16 +269,17 @@ const EmployeurHome = ({ user }) => {
             })
             .finally(() => { if (actif) setLoadingOffres(false); });
         return () => { actif = false; };
-    }, [navigate]);
+    }, [navigate, sessionPrete]);
 
     useEffect(() => {
+        if (!sessionPrete) return;
         let actif = true;
         getCandidaturesEmployeur()
             .then((res) => {
                 if (!actif) return;
                 const liste = res || [];
                 setCandidatures(liste);
-                if (!initialMetricSelected.current && (!localStorage.getItem("token") || localStorage.getItem("sessionCible"))) {
+                if (!initialMetricSelected.current) {
                     setActiveMetric(liste.some(c => statutCandidatureEmployeur(c) === "SOUMISE")
                         ? "newApplications" : "offers");
                     initialMetricSelected.current = true;
@@ -276,9 +295,10 @@ const EmployeurHome = ({ user }) => {
             })
             .finally(() => { if (actif) setLoadingCandidatures(false); });
         return () => { actif = false; };
-    }, [navigate]);
+    }, [navigate, sessionPrete]);
 
     useEffect(() => {
+        if (!sessionPrete) return;
         let actif = true;
         getEntrevuesEmployeur()
             .then(res => { if (actif) setEntrevues(res || []); })
@@ -289,7 +309,7 @@ const EmployeurHome = ({ user }) => {
             })
             .finally(() => { if (actif) setLoadingEntrevues(false); });
         return () => { actif = false; };
-    }, []);
+    }, [sessionPrete]);
 
     useEffect(() => {
         if (loadingCandidatures) return;
@@ -336,9 +356,7 @@ const EmployeurHome = ({ user }) => {
         return () => { actif = false; };
     }, [candidatures, offres, contrats, loadingOffres, loadingCandidatures, loadingContrats]);
 
-    if (isLoading) return (
-        <div role="status" aria-label={t("employeur.dashboard.loading")} className="p-8 text-center"><span className="loading loading-spinner" /></div>
-    );
+    if (isLoading) return <LoadingSpinner />;
 
     const renderCategory = category => (
         <section key={category.key} aria-labelledby={`employeur-${category.key}-title`}
@@ -346,13 +364,14 @@ const EmployeurHome = ({ user }) => {
             <h2 id={`employeur-${category.key}-title`} className={`mb-3 text-base font-bold uppercase tracking-wide ${category.titleClass}`}>
                 {t(`employeur.dashboard.groups.${category.key}`)}
             </h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {category.metrics.map(([metric, icon, value]) => (
+            <div className={`grid grid-cols-1 gap-3 ${category.key === "applications" ? "sm:grid-cols-6" : category.key === "interviews" ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+                {category.metrics.map(([metric, icon, value], index) => (
                     <button key={metric} type="button" aria-label={metricLabel(metric)}
                             aria-pressed={activeMetric === metric} aria-controls="employeur-results"
                             onClick={() => handleMetricClick(metric)}
-                            className={`min-w-0 rounded-xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 ${category.metrics.length === 3 && metric === category.metrics[2][0] ? "sm:col-span-2" : ""} ${activeMetric === metric ? "ring-2 ring-cyan-500 shadow-[0_0_14px_rgba(6,182,212,0.25)]" : ""}`}>
+                            className={`min-w-0 rounded-xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 ${category.key === "applications" ? (index < 3 ? "sm:col-span-2" : "sm:col-span-3") : category.key !== "interviews" && category.metrics.length === 3 && index === 2 ? "sm:col-span-2" : ""} ${activeMetric === metric ? "ring-2 ring-cyan-500 shadow-[0_0_14px_rgba(6,182,212,0.25)]" : ""}`}>
                         <DashboardSummaryCard icon={icon} value={value} label={metricLabel(metric)}
+                                              compact={category.key === "interviews" || (category.key === "applications" && index < 3)}
                                               tone={category.tone} className="w-full h-full" />
                     </button>
                 ))}
@@ -373,21 +392,23 @@ const EmployeurHome = ({ user }) => {
                 </div>
                 <SearchBar
                     value={offreFilters.searchTerm}
-                    onChange={offreFilters.setSearchTerm}
-                    onClear={() => offreFilters.setSearchTerm("")}
+                    onChange={value => handleFilterChange(offreFilters.setSearchTerm, value)}
+                    onClear={() => handleFilterChange(offreFilters.setSearchTerm, "")}
                 />
 
                 <FilterBar
                     selectedActions={selectedActions}
-                    onActionsChange={setSelectedActions}
-                    actionsLabels={{ title: "candidature.application_status", ACTIVES: "candidature.active_applications", DESACTIVEES: "candidature.status.offre_declinee" }}
+                    onActionsChange={value => handleFilterChange(setSelectedActions, value, "applications")}
+                    actionsOptions={["TOUS", "ACTIVES", "DESACTIVEES", "REFUSEES", "CONVOCATIONS_REFUSEES"]}
+                    actionsLabels={{ title: "candidature.application_status", ACTIVES: "candidature.active_applications", DESACTIVEES: "employeur.candidatureStatus.OFFRE_DECLINEE",
+                        REFUSEES: "employeur.dashboard.applicationsRefused", CONVOCATIONS_REFUSEES: "employeur.dashboard.invitationsRefused" }}
                     selectedStatus={offreFilters.selectedStatus}
-                    onStatusChange={offreFilters.setSelectedStatus}
+                    onStatusChange={value => handleFilterChange(offreFilters.setSelectedStatus, value)}
                     selectedDomain={offreFilters.selectedDomain}
-                    onDomainChange={offreFilters.setSelectedDomain}
+                    onDomainChange={value => handleFilterChange(offreFilters.setSelectedDomain, value)}
                     availableDomains={offreFilters.availableDomains}
                     selectedOfferId={selectedOfferId}
-                    onOfferChange={setSelectedOfferId}
+                    onOfferChange={value => handleFilterChange(setSelectedOfferId, value)}
                     availableOffers={offres}
                 />
             </div>
@@ -408,14 +429,14 @@ const EmployeurHome = ({ user }) => {
                         </div>
                         <div className="w-full px-2 sm:px-4 pb-8">
                             {isLoading ? (
-                                <div role="status" className="p-8 text-center"><span className="loading loading-spinner" />{t("employeur.dashboard.loading")}</div>
+                                <LoadingSpinner />
                             ) : contractMetrics.includes(activeMetric) && contratsError ? (
                                 <p role="alert" className="p-4 text-red-700">{t("error.generic")}</p>
                             ) : evaluationMetrics.includes(activeMetric) && (evaluationsError || contratsError) ? (
                                 <p role="alert" className="p-4 text-red-700">{t("error.generic")}</p>
                             ) : interviewMetrics.includes(activeMetric) && entrevuesError ? (
                                 <p role="alert" className="p-4 text-red-700">{t("error.generic")}</p>
-                            ) : activeMetric === "interviews" ? (
+                            ) : isAgendaMetric ? (
                                 <div ref={firstResultRef} className="scroll-mt-24 mt-4">
                                     <Agenda compact title={metricLabel(activeMetric)}
                                         entrevuesList={entrevuesAffichees.map(entrevue => {
@@ -430,7 +451,7 @@ const EmployeurHome = ({ user }) => {
                                         })}
                                         candidaturesList={candidatures}
                                         selectedDate={selectedDate} onDateSelect={setSelectedDate}
-                                        onViewCandidature={entrevue => handleMetricClick("applications", entrevue.candidatureId)} />
+                                        onViewCandidature={entrevue => handleViewCandidature(entrevue.candidatureComplete)} />
                                 </div>
                             ) : resultCount === 0 ? (
                                 <EmptyContentMessage
@@ -459,11 +480,11 @@ const EmployeurHome = ({ user }) => {
                                         <div key={offer.id} ref={isOfferMetric && index === 0 ? firstResultRef : undefined}
                                              className="w-full max-w-sm scroll-mt-24 rounded-xl">
                                             <OffreStageCard
-                                                className={isOfferMetric && index === 0 && scrollRequest ? "employeur-result-highlight" : ""}
                                                 offer={offer}
-                                                candidatures={activeMetric === "interviewsToPlan" ? candidaturesFiltrees : candidatures.filter(candidature => selectedActions === "TOUS"
-                                                    || (statutCandidatureEmployeur(candidature) === "OFFRE_DECLINEE") === (selectedActions === "DESACTIVEES"))}
+                                                candidatures={["interviewsToPlan", "applicationsAccepted"].includes(activeMetric) ? candidaturesFiltrees : candidatures.filter(filtrerCandidature)}
                                                 highlightedCandidatureId={!isOfferMetric && (scrollRequest || activeMetric === "newApplications") ? targetCandidatureId : null}
+                                                highlightedCandidatureIds={["newApplications", "applicationsToAccept", "applicationsAccepted", "internshipsDeclined", "interviewsToPlan", "contractsToSign", "contractsInProgress", "evaluationsToComplete"].includes(activeMetric)
+                                                    ? candidaturesAffichees.map(c => c.id) : []}
                                                 highlightedCandidatureRef={firstResultRef}
                                                 highlightRequest={scrollRequest}
                                                 entrevues={entrevues}
