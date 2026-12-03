@@ -1,7 +1,9 @@
 package com.lacouf.rsbjwt.config;
 
+import com.lacouf.rsbjwt.model.Evaluation.*;
 import com.lacouf.rsbjwt.service.dto.cv.CvEtudiantDTO;
 import com.lacouf.rsbjwt.service.dto.entrevue.CreationEntrevueDTO;
+import com.lacouf.rsbjwt.service.dto.evaluation_stagiaire.EvaluationStagiaireDTO;
 import com.lacouf.rsbjwt.service.dto.offre.CreationOffreDeStageDTO;
 import com.lacouf.rsbjwt.service.dto.offre.OffreDeStageDTO;
 import com.lacouf.rsbjwt.service.dto.utilisateur.*;
@@ -49,6 +51,7 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
     private final InscriptionRepository inscriptionRepository;
     private final PasswordEncoder passwordEncoder;
     private final ProfesseurRepository professeurRepository;
+    private final EvaluationStagiaireRepository evaluationStagiaireRepository;
 
     public CurrentSessionDataInitializer(
             GestionnaireRepository gestionnaireRepository,
@@ -67,7 +70,7 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
             PDFService pdfService,
             InscriptionRepository inscriptionRepository,
             PasswordEncoder passwordEncoder,
-            ProfesseurRepository professeurRepository) {
+            ProfesseurRepository professeurRepository, EvaluationStagiaireRepository evaluationStagiaireRepository) {
         this.gestionnaireRepository = gestionnaireRepository;
         this.etudiantRepository = etudiantRepository;
         this.environment = environment;
@@ -85,6 +88,7 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
         this.inscriptionRepository = inscriptionRepository;
         this.passwordEncoder = passwordEncoder;
         this.professeurRepository = professeurRepository;
+        this.evaluationStagiaireRepository = evaluationStagiaireRepository;
     }
 
     @Override
@@ -95,6 +99,7 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
 
         String emailAdrien = "Adrien@gmail.com";
         String emailNicolas = "Nicolas.Sarkozy@gmail.com";
+        String emailCloud = "Cloud.Strife@gmail.com";
         String employeurEmail = "Roger.Malinois@hotmail.com";
 
         if (gestionnaireRepository.findAll().isEmpty()) {
@@ -294,6 +299,50 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
             try { etudiantService.postuler(techSuppInfo.id(), emailAdrien); } catch (Exception ignored) {}
         }
 
+        // Cloud Strife (Inscrit Automne 2026)
+        if (etudiantRepository.findByMatricule("5842653").isEmpty()) {
+            try {
+                InscriptionEtudiantDTO etudiantCloudDTO = new InscriptionEtudiantDTO(
+                        "Cloud", "Strife", "450-555-1025", emailCloud, "5842653",
+                        Departement.INFORMATIQUE.name(), "password", "password"
+                );
+                etudiantService.creerCompteEtudiant(etudiantCloudDTO);
+            } catch (Exception ignored) {}
+        }
+        Etudiant etudiantCloudObj = etudiantRepository.findByMatricule("5842653").orElseThrow();
+        ajouterInscriptionSecurisee("5842653", Saison.AUTOMNE, 2026);
+
+        try {
+            MultipartFile realCvCloud = new MockMultipartFile("file", "cv.pdf", "application/pdf", pdfService.createCvPdf(etudiantCloudObj).getInputStream());
+            CvEtudiantDTO cvCloud = etudiantService.televerserCv(realCvCloud, emailCloud);
+            gestionnaireService.approuverCurriculumVitae(cvCloud.id());
+        } catch (Exception ignored) {}
+
+        OffreDeStageDTO finalTechSuppInfo = techSuppInfo;
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(employeurEmail, "password", Collections.emptyList())
+        );
+
+        String titleOffreCloud = "Gestionnaire de Projet";
+
+        etudiantCloudObj.setProfesseur(professeurRepository.findByMatricule("9325645").orElseThrow());
+        etudiantCloudObj.setProfessorAssignedAt(LocalDateTime.now());
+        etudiantRepository.save(etudiantCloudObj);
+        SecurityContextHolder.clearContext();
+
+        preparerCandidaturePourEvaluation(etudiantCloudObj, employeur, titleOffreCloud);
+
+        Candidature candidatureCloud = candidatureRepository.findByEtudiant(etudiantCloudObj).getFirst();
+
+
+        if (candidatureCloud.getOffreDeStage().getTitle().equals(titleOffreCloud)){
+            EvaluationStagiaire evaluationStagiaireCloudStrife = preparationFausseEvaluation(candidatureCloud);
+
+            employeurService.evaluerStagiaire(EvaluationStagiaireDTO.toDto(evaluationStagiaireCloudStrife));
+        }
+
+
         // Nicolas (Inscrit Automne 2026)
         if (etudiantRepository.findByMatricule("2222222").isEmpty()) {
             try {
@@ -322,7 +371,6 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
                 .findFirst()
                 .orElse(null);
 
-        OffreDeStageDTO finalTechSuppInfo = techSuppInfo;
         Candidature candidatureAdrien = candidatureRepository.findAll().stream()
                 .filter(c -> c.getEtudiant().getEmail().equals(emailAdrien) && finalTechSuppInfo != null && c.getOffreDeStage().getTitle().equals(finalTechSuppInfo.title()))
                 .findAny()
@@ -370,8 +418,7 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
         if (candidatureSarko != null) {
             try { preparerStageTrouve(candidatureSarko.getId()); } catch (Exception ignored) {}
         }
-        preparerCandidaturePourEvaluation(etudiantSarkoObj, employeur);
-
+        preparerCandidaturePourEvaluation(etudiantSarkoObj, employeur, "Soutien Informatique");
 
         // Juzo (Inscrit Automne 2026)
         String emailJuzoSuzuya = "Juzo.Suzuya@gmail.com";
@@ -457,8 +504,9 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
             gestionnaireService.approuverCurriculumVitae(jacobFryeCvDTO.id());
         } catch (Exception ignored) {}
 
-        if (devWebJr != null) {
-            try { etudiantService.postuler(devWebJr.id(), emailJacobFrye); } catch (Exception ignored) {}
+        try {
+            etudiantService.postuler(devWebJr.id(), emailJacobFrye);
+        } catch (Exception ignored) {
         }
 
         Candidature candidatureJacob = candidatureRepository.findAll().stream()
@@ -622,14 +670,17 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
         }
     }
 
-    private void preparerCandidaturePourEvaluation(Etudiant etudiant, Employeur employeur) throws Exception {
+    private void preparerCandidaturePourEvaluation(Etudiant etudiant, Employeur employeur, String titreOffre) throws Exception {
         LocalDate aujourdHui = LocalDate.now();
-        String titreOffre = "Soutien Informatique";
+        if (titreOffre == null || titreOffre.isEmpty()){
+            titreOffre = "Soutien Informatique";
+        }
+        String finalTitreOffre = titreOffre;
         OffreDeStage offre = offreDeStageRepository.findAll().stream()
-                .filter(o -> titreOffre.equals(o.getTitle()))
+                .filter(o -> finalTitreOffre.equals(o.getTitle()))
                 .findFirst()
                 .orElseGet(() -> OffreDeStage.builder()
-                        .title(titreOffre)
+                        .title(finalTitreOffre)
                         .description("Offre de démonstration pour tester la notification d'évaluation à deux semaines de la fin du stage.")
                         .salary(20.0)
                         .domain(Departement.INFORMATIQUE)
@@ -745,5 +796,89 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
         entrevueRepository.save(entrevue);
         candidature.setStatut(statutCandidature);
         candidatureRepository.save(candidature);
+    }
+
+    private EvaluationStagiaire preparationFausseEvaluation(Candidature candidature){
+        EvaluationProductivite evaluationProductivite = preparationEvaluationProductivite();
+        QualiteTravail qualiteTravail = preparationQualiteTravail();
+        QualiteSocial qualiteSocial = preparationQualiteSocial();
+        HabiletePersonelle habiletePersonelle = preparationHabiletePersonelle();
+        AppreciationGlobal appreciationGlobal = preparationAppreciationGlobal();
+        SuperviseurInfo superviseurInfo = preparationSuperviseurInfo();
+        return EvaluationStagiaire.builder()
+                .candidature(candidature)
+                .superviseur(superviseurInfo)
+                .evaluationProductivite(evaluationProductivite)
+                .qualiteTravail(qualiteTravail)
+                .qualiteSociale(qualiteSocial)
+                .habiletePersonelle(habiletePersonelle)
+                .appreciationGlobal(appreciationGlobal)
+                .build();
+    }
+
+    private EvaluationProductivite preparationEvaluationProductivite(){
+        return EvaluationProductivite.builder()
+                .planificationScore(4L)
+                .comprehensionScore(0L)
+                .rythmeScore(2L)
+                .prioriteScore(3L)
+                .echeancierScore(4L)
+                .commentaire("Généralement à son affaire. Il sait ce qu'il fait, mais il a du mal a comprendre les explications données. Il préfère cherché les solutions lui même.")
+                .build();
+    }
+
+    private QualiteTravail preparationQualiteTravail(){
+        return QualiteTravail.builder()
+                .completeTaskScore(4L)
+                .minutieScore(1L)
+                .checkBoxScore(2L)
+                .perfectionnementResearchScore(4L)
+                .analystScore(4L)
+                .commentaire("Comme dit précédemment, il aime cherché les solutions par lui même. Presqu'un 100% dans cette catégorie. Il fait juste moins attention à son travail en voulant aller trop vite.")
+                .build();
+    }
+
+    private QualiteSocial preparationQualiteSocial(){
+        return QualiteSocial.builder()
+                .socialScore(2L)
+                .teamWorkScore(2L)
+                .adaptationScore(2L)
+                .critiqueAcceptationScore(3L)
+                .respectScore(4L)
+                .listenScore(2L)
+                .commentaire("Aime travailler seul et chercher seul. Il n'a pas l'habitude de travailler dans un équipe et cela se ressent. Il est toutefois extrêmement respectueux et espère ne dérangé personne. ")
+                .build();
+    }
+
+    private HabiletePersonelle preparationHabiletePersonelle(){
+        return HabiletePersonelle.builder()
+                .motivationScore(4L)
+                .tellIdeaScore(1L)
+                .initiativeScore(1L)
+                .securityScore(0L)
+                .responsabiliteScore(0L)
+                .ponctuelScore(4L)
+                .commentaire("")
+                .build();
+    }
+
+    private AppreciationGlobal preparationAppreciationGlobal(){
+        return AppreciationGlobal.builder()
+                .attenteEmployeurScore(3L)
+                .descriptionAppreciation("Nous espérions avoir un stagiaire un peu plus ouvert au travail d'équipe étant donné que notre millieu de travail est favorable à cette discipline.")
+                .discussionAvecStagiaire(false)
+                .supervisionTime(30)
+                .renewExperience(ChoixAccueil.PEUT_ETRE)
+                .experienceSuffisante("L'experience est selon moi suffisante. Il sait s'organisé seul et résoudre ces problème seul.")
+                .build();
+    }
+
+    private SuperviseurInfo preparationSuperviseurInfo(){
+        return SuperviseurInfo.builder()
+                .firstName("Pascal")
+                .lastName("Boisbriand")
+                .fonction("Gestionnaire de projet")
+                .phone("541-632-5869")
+                .build();
     }
 }
