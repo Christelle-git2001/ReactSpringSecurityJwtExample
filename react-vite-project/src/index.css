@@ -110,6 +110,48 @@ body {
     color: var(--app-text);
 }
 
+.evaluation-dashboard-section {
+    background-color: #ecfdf5;
+    border-color: #a7f3d0;
+}
+
+.evaluation-dashboard-title {
+    color: #065f46;
+}
+
+.evaluation-status-completed {
+    background-color: #dcfce7;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+
+.evaluation-status-to-complete {
+    background-color: #fef3c7;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+}
+
+[data-theme="dark"] .evaluation-dashboard-section {
+    background-color: var(--app-status-success-surface);
+    border-color: var(--app-status-success-border);
+}
+
+[data-theme="dark"] .evaluation-dashboard-title {
+    color: var(--app-status-success-text);
+}
+
+[data-theme="dark"] .evaluation-status-completed {
+    background-color: var(--app-status-success-surface);
+    border-color: var(--app-status-success-border);
+    color: var(--app-status-success-text);
+}
+
+[data-theme="dark"] .evaluation-status-to-complete {
+    background-color: var(--app-status-warning-surface);
+    border-color: var(--app-status-warning-border);
+    color: var(--app-status-warning-text);
+}
+
 .app-content-canvas {
     background: radial-gradient(circle at top, #f0ddff11, #d9b8ff22 70%);
 }

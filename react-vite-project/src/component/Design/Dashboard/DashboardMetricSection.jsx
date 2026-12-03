@@ -2,13 +2,14 @@ import {toneClasses} from "../../../utils/tones.jsx";
 import Button from "../Buttons/Button.jsx";
 import {t} from "i18next";
 
-const DashboardMetricSection = ({title,tabs = [], activeTabId, onTabChange,children, className= "", tone, onClick, activeMetrique}) => {
+const DashboardMetricSection = ({title,tabs = [], activeTabId, onTabChange,children, className= "", sectionClassName = "", activeTabClassName = "", tone, onClick, activeMetrique}) => {
     const styles = toneClasses[tone] || toneClasses.purple;
 
     const hasTabs = Boolean(onTabChange) && tabs.length > 0;
+    const sectionStyles = sectionClassName || `${styles.border} ${styles.gradient}`;
 
     return (
-        <section className={`flex flex-col gap-4 rounded-xl border p-4 ${styles.border} ${styles.gradient} ${className}`}>
+        <section className={`flex flex-col gap-4 rounded-xl border p-4 ${sectionStyles} ${className}`}>
             {hasTabs ? (
                 <div className="flex">
                     <div role="tablist" className="tabs tabs-lift">
@@ -19,7 +20,7 @@ const DashboardMetricSection = ({title,tabs = [], activeTabId, onTabChange,child
                                     key={tab.id}
                                     role="tab"
                                     onClick={() => onTabChange(tab.id)}
-                                    className={`tab cursor-pointer ${isActive ? "tab-active" : ""} font-bold`}
+                                    className={`tab cursor-pointer ${isActive ? `tab-active ${activeTabClassName}` : ""} font-bold`}
                                 >
                                     {tab.label}
                                 </a>

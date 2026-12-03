@@ -61,6 +61,27 @@ beforeEach(() => {
 
 describe('EmployeurHome - Gestion des candidatures et offres', () => {
 
+    it("regroupe les métriques par onglet", async () => {
+        render(
+            <MemoryRouter>
+                <EmployeurHome user={{ firstName: 'Roger' }} />
+            </MemoryRouter>
+        );
+
+        const offresTab = await screen.findByRole('tab', { name: 'employeur.dashboard.groups.offers' });
+        expect(offresTab).toHaveClass("tab-active");
+        expect(offresTab.closest("section")).toHaveClass("border-green-200", "bg-green-50/70");
+        expect(screen.getByText("employeur.dashboard.pendingOffers")).toBeInTheDocument();
+        expect(screen.queryByText("employeur.dashboard.newApplications")).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('tab', { name: 'employeur.dashboard.groups.applications' }));
+
+        expect(screen.getByText("employeur.dashboard.newApplications")).toBeInTheDocument();
+        expect(screen.getByRole('tab', { name: 'employeur.dashboard.groups.applications' }).closest("section"))
+            .toHaveClass("border-blue-200", "bg-blue-50/70");
+        expect(screen.queryByText("employeur.dashboard.pendingOffers")).not.toBeInTheDocument();
+    });
+
     it('devrait afficher correctement le message de bienvenue et les données chargées', async () => {
         render(
             <MemoryRouter>
