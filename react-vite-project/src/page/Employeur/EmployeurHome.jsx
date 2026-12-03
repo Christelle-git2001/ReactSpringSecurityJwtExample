@@ -15,7 +15,6 @@ import useSessionPrete from "../../utils/useSessionPrete.js";
 import Sort from "../../component/Design/Bars/Sort.jsx";
 import { statutCandidatureEmployeur } from "../../utils/candidatureActions.js";
 import DashboardSummaryCard from "../../component/Design/Dashboard/DashboardSummaryCard.jsx";
-import DashboardMetricSection from "../../component/Design/Dashboard/DashboardMetricSection.jsx";
 import Agenda from "../../component/Entrevue/Agenda.jsx";
 import SignedContractDocument from "../../component/Contrat/SignedContractDocument.jsx";
 import CompletedEvaluationDocument from "../../component/Evaluation/CompletedEvaluationDocument.jsx";
@@ -44,7 +43,6 @@ const EmployeurHome = ({ user }) => {
     const [sortOrder, setSortOrder] = useState("desc");
     const [selectedActions, setSelectedActions] = useState("TOUS");
     const [activeMetric, setActiveMetric] = useState(null);
-    const [activeCategoryId, setActiveCategoryId] = useState("applications");
     const initialMetricSelected = useRef(false);
     const [loadingOffres, setLoadingOffres] = useState(true);
     const [loadingCandidatures, setLoadingCandidatures] = useState(true);
@@ -142,6 +140,18 @@ const EmployeurHome = ({ user }) => {
         : isOfferMetric ? filteredOffres.length
         : candidaturesAffichees.length;
 
+    const handleMetricClick = (metric, candidatureId = null) => {
+        initialMetricSelected.current = true;
+        setActiveMetric(metric);
+        setFocusedCandidatureId(candidatureId);
+        setSelectedDate("");
+        offreFilters.resetFilters();
+        setSelectedOfferId(null);
+        setSelectedActions("TOUS");
+        setScrollRequest(request => request + 1);
+        if (resultsRef.current) resultsRef.current.open = true;
+    };
+
     useEffect(() => {
         if (!scrollRequest || isLoading || lastScrollRequest.current === scrollRequest) return;
         const frame = requestAnimationFrame(() => {
@@ -150,6 +160,13 @@ const EmployeurHome = ({ user }) => {
         });
         return () => cancelAnimationFrame(frame);
     }, [scrollRequest, isLoading, activeMetric, resultCount]);
+
+    const handleFilterChange = (setValue, value, metric = "offers") => {
+        initialMetricSelected.current = true;
+        setActiveMetric(metric);
+        setFocusedCandidatureId(null);
+        setValue(value);
+    };
 
     const metricLabel = metric => t(metric ? `employeur.dashboard.${metric}` : "employeur.dashboard.loading");
     const categoriesDashboard = [
@@ -179,35 +196,6 @@ const EmployeurHome = ({ user }) => {
             ["evaluationsCompleted", <FaCheckCircle className="size-5" />, loadingCandidatures || loadingContrats || loadingEvaluations || contratsError || evaluationsError ? "—" : evaluationsCompletees.length],
         ] },
     ];
-
-    const categoryForMetric = metric => categoriesDashboard.find(category =>
-        category.metrics.some(([key]) => key === metric)
-    );
-    const activeCategory = categoriesDashboard.find(category => category.key === activeCategoryId)
-        || categoriesDashboard[0];
-
-    const handleMetricClick = (metric, candidatureId = null) => {
-        initialMetricSelected.current = true;
-        setActiveMetric(metric);
-        const category = categoryForMetric(metric);
-        if (category) setActiveCategoryId(category.key);
-        setFocusedCandidatureId(candidatureId);
-        setSelectedDate("");
-        offreFilters.resetFilters();
-        setSelectedOfferId(null);
-        setSelectedActions("TOUS");
-        setScrollRequest(request => request + 1);
-        if (resultsRef.current) resultsRef.current.open = true;
-    };
-
-    const handleFilterChange = (setValue, value, metric = "offers") => {
-        initialMetricSelected.current = true;
-        setActiveMetric(metric);
-        const category = categoryForMetric(metric);
-        if (category) setActiveCategoryId(category.key);
-        setFocusedCandidatureId(null);
-        setValue(value);
-    };
 
     const marquerNotificationOffreCommeLue = async (offreId) => {
         if (!user?.id) return;
@@ -292,20 +280,15 @@ const EmployeurHome = ({ user }) => {
                 const liste = res || [];
                 setCandidatures(liste);
                 if (!initialMetricSelected.current) {
-                    const metric = liste.some(c => statutCandidatureEmployeur(c) === "SOUMISE")
-                        ? "newApplications" : "offers";
-                    setActiveMetric(metric);
-                    setActiveCategoryId(metric === "newApplications" ? "applications" : "offers");
+                    setActiveMetric(liste.some(c => statutCandidatureEmployeur(c) === "SOUMISE")
+                        ? "newApplications" : "offers");
                     initialMetricSelected.current = true;
                 }
             })
             .catch((err) => {
                 if (!actif) return;
                 console.error("Erreur lors du chargement des candidatures:", err);
-                if (!initialMetricSelected.current) {
-                    setActiveMetric("offers");
-                    setActiveCategoryId("offers");
-                }
+                if (!initialMetricSelected.current) setActiveMetric("offers");
                 if (err?.message === "UNAUTHORIZED" || err?.status === 401) {
                     navigate("/login");
                 }
@@ -375,44 +358,38 @@ const EmployeurHome = ({ user }) => {
 
     if (isLoading) return <LoadingSpinner />;
 
+    const renderCategory = category => (
+        <section key={category.key} aria-labelledby={`employeur-${category.key}-title`}
+                 className={`min-w-0 rounded-2xl border p-4 ${category.wrapperClass}`}>
+            <h2 id={`employeur-${category.key}-title`} className={`mb-3 text-base font-bold uppercase tracking-wide ${category.titleClass}`}>
+                {t(`employeur.dashboard.groups.${category.key}`)}
+            </h2>
+            <div className={`grid grid-cols-1 gap-3 ${category.key === "applications" ? "sm:grid-cols-6" : category.key === "interviews" ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+                {category.metrics.map(([metric, icon, value], index) => (
+                    <button key={metric} type="button" aria-label={metricLabel(metric)}
+                            aria-pressed={activeMetric === metric} aria-controls="employeur-results"
+                            onClick={() => handleMetricClick(metric)}
+                            className={`min-w-0 rounded-xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 ${category.key === "applications" ? (index < 3 ? "sm:col-span-2" : "sm:col-span-3") : category.key !== "interviews" && category.metrics.length === 3 && index === 2 ? "sm:col-span-2" : ""} ${activeMetric === metric ? "ring-2 ring-cyan-500 shadow-[0_0_14px_rgba(6,182,212,0.25)]" : ""}`}>
+                        <DashboardSummaryCard icon={icon} value={value} label={metricLabel(metric)}
+                                              compact={category.key === "interviews" || (category.key === "applications" && index < 3)}
+                                              tone={category.tone} className="w-full h-full" />
+                    </button>
+                ))}
+            </div>
+        </section>
+    );
+
     return (
         <div className="w-full mx-auto px-6 sm:px-8 lg:px-10 py-6 flex flex-col items-center">
           <WelcomeMessage user={user}/>
             <div className="w-full max-w-7xl space-y-4 mb-6 mt-6">
-                <DashboardMetricSection
-                    tabs={categoriesDashboard.map(category => ({
-                        id: category.key,
-                        label: t(`employeur.dashboard.groups.${category.key}`),
-                    }))}
-                    activeTabId={activeCategory.key}
-                    onTabChange={setActiveCategoryId}
-                    tone={activeCategory.tone}
-                    sectionClassName={activeCategory.wrapperClass}
-                    activeTabClassName={activeCategory.titleClass}
-                    activeMetrique={null}
-                    className="w-full"
-                >
-                    {activeCategory.metrics.map(([metric, icon, value]) => (
-                        <button
-                            key={metric}
-                            type="button"
-                            aria-label={metricLabel(metric)}
-                            aria-pressed={activeMetric === metric}
-                            aria-controls="employeur-results"
-                            onClick={() => handleMetricClick(metric)}
-                            className={`min-w-0 rounded-xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 ${activeMetric === metric ? "ring-2 ring-cyan-500 shadow-[0_0_14px_rgba(6,182,212,0.25)]" : ""}`}
-                        >
-                            <DashboardSummaryCard
-                                icon={icon}
-                                value={value}
-                                label={metricLabel(metric)}
-                                compact={activeCategory.key === "applications"}
-                                tone={activeCategory.tone}
-                                className="h-full w-full"
-                            />
-                        </button>
+                <div className="grid w-full grid-cols-1 items-start gap-4 lg:grid-cols-2">
+                    {[["offers", "interviews", "evaluations"], ["applications", "contracts"]].map(column => (
+                        <div key={column[0]} className="flex min-w-0 flex-col gap-4">
+                            {column.map(key => renderCategory(categoriesDashboard.find(category => category.key === key)))}
+                        </div>
                     ))}
-                </DashboardMetricSection>
+                </div>
                 <SearchBar
                     value={offreFilters.searchTerm}
                     onChange={value => handleFilterChange(offreFilters.setSearchTerm, value)}

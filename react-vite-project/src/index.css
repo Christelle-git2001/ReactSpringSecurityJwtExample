@@ -185,7 +185,6 @@ body {
     border-color: var(--app-status-warning-border);
     color: var(--app-status-warning-text);
 }
-
 .app-content-canvas {
     background: radial-gradient(circle at top, #f0ddff11, #d9b8ff22 70%);
 }
