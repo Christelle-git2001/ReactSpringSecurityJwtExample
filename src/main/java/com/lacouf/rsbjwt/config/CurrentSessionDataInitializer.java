@@ -98,13 +98,12 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
         }
 
         String emailAdrien = "Adrien@gmail.com";
-        String emailNicolas = "Nicolas.Sarkozy@gmail.com";
         String emailCloud = "Cloud.Strife@gmail.com";
         String employeurEmail = "Roger.Malinois@hotmail.com";
 
         if (gestionnaireRepository.findAll().isEmpty()) {
             try {
-                GestionnaireDTO gestionnaireDto = new GestionnaireDTO(-8, "Pascal", "Belmont", "Pascal.Belmont@hotmail.com", "565-985-5858", "NoNeedButStillNeed", LocalDateTime.now());
+                GestionnaireDTO gestionnaireDto = new GestionnaireDTO(-8, "Pascal", "Belmont", "Pascal.Belmont@hotmail.com", "565-985-5858", "password", LocalDateTime.now());
                 gestionnaireService.creerCompteGestionnaire(gestionnaireDto);
             } catch (Exception ignored) {}
         }
@@ -119,7 +118,7 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
                     .email("julie.reinscrite@gmail.com")
                     .matricule("5555555")
                     .department(Departement.INFORMATIQUE)
-                    .password(passwordEncoder.encode("NoNeedButStillNeed"))
+                    .password(passwordEncoder.encode("password"))
                     .build();
             etudiantRepository.save(julie);
         }
@@ -137,7 +136,7 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
         // Adrien (Inscrit Automne 2026)
         if (etudiantRepository.findByMatricule("1111111").isEmpty()) {
             try {
-                InscriptionEtudiantDTO etudiantDTO2 = new InscriptionEtudiantDTO("Adrien", "Agreste", "450-716-1216", emailAdrien, "1111111", Departement.INFORMATIQUE.name(), "NoNeedButStillNeed", "NoNeedButStillNeed");
+                InscriptionEtudiantDTO etudiantDTO2 = new InscriptionEtudiantDTO("Adrien", "Agreste", "450-716-1216", emailAdrien, "1111111", Departement.INFORMATIQUE.name(), "password", "password");
                 etudiantService.creerCompteEtudiant(etudiantDTO2);
             } catch (Exception ignored) {}
         }
@@ -149,7 +148,7 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
             try {
                 InscriptionEtudiantDTO etudiantBadCvDTO = new InscriptionEtudiantDTO(
                         "Marc", "Disparu", "450-999-8888", "Marc.Disparu@hotmail.com",
-                        "9999999", Departement.TRAVAIL_SOCIAL.name(), "NoNeed", "NoNeed"
+                        "9999999", Departement.TRAVAIL_SOCIAL.name(), "password", "password"
                 );
                 etudiantService.creerCompteEtudiant(etudiantBadCvDTO);
             } catch (Exception ignored) {}
@@ -159,7 +158,7 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
         // Christelle (Inscrite Automne 2026)
         if (etudiantRepository.findByMatricule("6565688").isEmpty()) {
             try {
-                InscriptionEtudiantDTO etudiantNotifCvDTO = new InscriptionEtudiantDTO("Christelle", "Nouga", "450-716-1288", "chrisNouga@gmail.com", "6565688", Departement.INFORMATIQUE.name(), "motdepasse", "motdepasse");
+                InscriptionEtudiantDTO etudiantNotifCvDTO = new InscriptionEtudiantDTO("Christelle", "Nouga", "450-716-1288", "chrisNouga@gmail.com", "6565688", Departement.INFORMATIQUE.name(), "password", "password");
                 etudiantService.creerCompteEtudiant(etudiantNotifCvDTO);
             } catch (Exception ignored) {}
         }
@@ -167,18 +166,18 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
 
         if (employeurRepository.findByEmail(employeurEmail).isEmpty()) {
             try {
-                InscriptionEmployeurDTO employeurDTO = new InscriptionEmployeurDTO("Roger", "Malinois", "450-874-6586", employeurEmail, "Laval", "Malinois inc", SecteurActivite.INFORMATIQUE, "NoNeedButStillNeed", "NoNeedButStillNeed");
+                InscriptionEmployeurDTO employeurDTO = new InscriptionEmployeurDTO("Roger", "Malinois", "450-874-6586", employeurEmail, "Laval", "Malinois inc", SecteurActivite.INFORMATIQUE, "password", "password");
                 employeurService.creeCompteEmployeur(employeurDTO);
             } catch (Exception ignored) {}
         }
 
         try {
-            InscriptionProfesseurDTO inscriptionProfesseurDTO = new InscriptionProfesseurDTO("Toru", "Shirazu", "Toru.Shirazu@claurendeau.qc.ca", "NoNeed", "NoNeed", "9325645", "698-585-6666", Departement.INFORMATIQUE.name());
+            InscriptionProfesseurDTO inscriptionProfesseurDTO = new InscriptionProfesseurDTO("Toru", "Shirazu", "Toru.Shirazu@claurendeau.qc.ca", "password", "password", "9325645", "698-585-6666", Departement.INFORMATIQUE.name());
             professeurService.creerCompteProfesseur(inscriptionProfesseurDTO);
         } catch (Exception ignored) {}
 
         try {
-            InscriptionProfesseurDTO inscriptionProfesseurDTO2 = new InscriptionProfesseurDTO("Evie", "Frye", "Evie.Frye@claurendeau.qc.ca", "NoNeed", "NoNeed", "5486598", "698-585-6266", Departement.TRAVAIL_SOCIAL.name());
+            InscriptionProfesseurDTO inscriptionProfesseurDTO2 = new InscriptionProfesseurDTO("Evie", "Frye", "Evie.Frye@claurendeau.qc.ca", "password", "password", "5486598", "698-585-6266", Departement.TRAVAIL_SOCIAL.name());
             professeurService.creerCompteProfesseur(inscriptionProfesseurDTO2);
         } catch (Exception ignored) {}
 
@@ -205,7 +204,7 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
         // Sébastien (Inscrit Automne 2026)
         if (etudiantRepository.findByMatricule("6565656").isEmpty()) {
             try {
-                InscriptionEtudiantDTO etudiantDTO = new InscriptionEtudiantDTO("Sebastien", "Castonguay", "450-716-1217", "Sebastien.Castonguay@hotmail.com", "6565656", Departement.INFORMATIQUE.name(), "NoNeedButStillNeed", "NoNeedButStillNeed");
+                InscriptionEtudiantDTO etudiantDTO = new InscriptionEtudiantDTO("Sebastien", "Castonguay", "450-716-1217", "Sebastien.Castonguay@hotmail.com", "6565656", Departement.INFORMATIQUE.name(), "password", "password");
                 etudiantService.creerCompteEtudiant(etudiantDTO);
             } catch (Exception ignored) {}
         }
@@ -337,34 +336,6 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
         }
 
 
-        // Nicolas (Inscrit Automne 2026)
-        if (etudiantRepository.findByMatricule("2222222").isEmpty()) {
-            try {
-                InscriptionEtudiantDTO etudiantSarkozyDTO = new InscriptionEtudiantDTO(
-                        "Nicolas", "Sarkozy", "450-555-5555", emailNicolas, "2222222",
-                        Departement.INFORMATIQUE.name(), "a", "a"
-                );
-                etudiantService.creerCompteEtudiant(etudiantSarkozyDTO);
-            } catch (Exception ignored) {}
-        }
-        Etudiant etudiantSarkoObj = etudiantRepository.findByMatricule("2222222").orElseThrow();
-        ajouterInscriptionSecurisee("2222222", Saison.AUTOMNE, 2026);
-
-        try {
-            MultipartFile realCvSarko = new MockMultipartFile("file", "cv.pdf", "application/pdf", pdfService.createCvPdf(etudiantSarkoObj).getInputStream());
-            CvEtudiantDTO cvNicolas = etudiantService.televerserCv(realCvSarko, emailNicolas);
-            gestionnaireService.approuverCurriculumVitae(cvNicolas.id());
-        } catch (Exception ignored) {}
-
-        if (devWebJr != null) {
-            try { etudiantService.postuler(devWebJr.id(), emailNicolas); } catch (Exception ignored) {}
-        }
-
-        Candidature candidatureSarko = candidatureRepository.findAll().stream()
-                .filter(c -> c.getEtudiant().getEmail().equals(emailNicolas))
-                .findFirst()
-                .orElse(null);
-
         Candidature candidatureAdrien = candidatureRepository.findAll().stream()
                 .filter(c -> c.getEtudiant().getEmail().equals(emailAdrien) && finalTechSuppInfo != null && c.getOffreDeStage().getTitle().equals(finalTechSuppInfo.title()))
                 .findAny()
@@ -374,23 +345,8 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
                 new UsernamePasswordAuthenticationToken(employeurEmail, "password", Collections.emptyList())
         );
 
-        if (candidatureSarko != null) {
-            try { employeurService.retenirCandidaturePourEntrevue(candidatureSarko.getId()); } catch (Exception ignored) {}
-        }
         if (candidatureAdrien != null) {
             try { employeurService.retenirCandidaturePourEntrevue(candidatureAdrien.getId()); } catch (Exception ignored) {}
-        }
-
-        if (candidatureSarko != null && entrevueRepository.findByCandidatureId(candidatureSarko.getId()).isEmpty()) {
-            try {
-                CreationEntrevueDTO entDTO = new CreationEntrevueDTO(
-                        candidatureSarko.getId(),
-                        FormatEntrevue.EN_LIGNE,
-                        LocalDateTime.now().plusDays(3),
-                        60
-                );
-                employeurService.creerConvocation(entDTO);
-            } catch (Exception ignored) {}
         }
 
         if (candidatureAdrien != null && entrevueRepository.findByCandidatureId(candidatureAdrien.getId()).isEmpty()) {
@@ -405,14 +361,7 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
             } catch (Exception ignored) {}
         }
 
-        gestionnaireService.assignerProfesseur(professeurRepository.getProfesseurByMatricule("9325645").getId(), new AssignationProfesseurDTO(List.of(etudiantRepository.findByMatricule("2222222").get().getId())));
-
         SecurityContextHolder.clearContext();
-
-        if (candidatureSarko != null) {
-            try { preparerStageTrouve(candidatureSarko.getId()); } catch (Exception ignored) {}
-        }
-        preparerCandidaturePourEvaluation(etudiantSarkoObj, employeur, "Soutien Informatique");
 
         // Juzo (Inscrit Automne 2026)
         String emailJuzoSuzuya = "Juzo.Suzuya@gmail.com";
@@ -420,7 +369,7 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
             try {
                 InscriptionEtudiantDTO etudiantJuzoDTO = new InscriptionEtudiantDTO(
                         "Juzo", "Suzuya", "450-555-5585", emailJuzoSuzuya, "3333333",
-                        Departement.INFORMATIQUE.name(), "a", "a"
+                        Departement.INFORMATIQUE.name(), "password", "password"
                 );
                 etudiantService.creerCompteEtudiant(etudiantJuzoDTO);
             } catch (Exception ignored) {}
@@ -472,169 +421,6 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
             } catch (Exception ignored) {}
         }
 
-        //Jacob Frye (Entrevue passée)
-        String emailJacobFrye = "Jacob.Frye@gmail.com";
-        if (etudiantRepository.findByMatricule("4444444").isEmpty()) {
-            try {
-                InscriptionEtudiantDTO etudiantJacobDTO = new InscriptionEtudiantDTO(
-                        "Jacob",
-                        "Frye",
-                        "450-555-5525",
-                        emailJacobFrye,
-                        "4444444",
-                        Departement.INFORMATIQUE.name(),
-                        "a",
-                        "a"
-                );
-                etudiantService.creerCompteEtudiant(etudiantJacobDTO);
-            } catch (Exception ignored) {}
-        }
-        ajouterInscriptionSecurisee("4444444", Saison.AUTOMNE, 2026);
-        Etudiant etudiantJacobObj = etudiantRepository.findByMatricule("4444444").orElseThrow();
-
-        try {
-            MultipartFile realCvJacob = new MockMultipartFile("file", "cv.pdf", "application/pdf", pdfService.createCvPdf(etudiantJacobObj).getInputStream());
-            CvEtudiantDTO jacobFryeCvDTO = etudiantService.televerserCv(realCvJacob, emailJacobFrye);
-            gestionnaireService.approuverCurriculumVitae(jacobFryeCvDTO.id());
-        } catch (Exception ignored) {}
-
-        try {
-            etudiantService.postuler(devWebJr.id(), emailJacobFrye);
-        } catch (Exception ignored) {
-        }
-
-        Candidature candidatureJacob = candidatureRepository.findAll().stream()
-                .filter(c -> c.getEtudiant().getEmail().equals(emailJacobFrye))
-                .findFirst()
-                .orElse(null);
-
-        SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken(employeurEmail, "password", Collections.emptyList())
-        );
-
-        if (candidatureJacob != null) {
-            try {
-                employeurService.retenirCandidaturePourEntrevue(candidatureJacob.getId());
-            } catch (Exception ignored) {}
-
-            try {
-                candidatureJacob.setStatut(StatutCandidature.ENTREVUE_PLANIFIEE);
-                candidatureRepository.save(candidatureJacob);
-            } catch (Exception ignored) {}
-
-            if (entrevueRepository.findByCandidatureId(candidatureJacob.getId()).isEmpty()) {
-                try {
-                    LocalDateTime dateEntrevueJacob = LocalDate.now().minusDays(2).atTime(14, 0);
-                    Entrevue entrevueJacob = Entrevue.builder()
-                            .candidature(candidatureJacob)
-                            .format(FormatEntrevue.EN_LIGNE)
-                            .dateHeureEntrevue(dateEntrevueJacob)
-                            .duree(30)
-                            .dateCreation(dateEntrevueJacob.minusDays(2))
-                            .build();
-
-                    entrevueJacob.setStatut(StatutEntrevue.CONFIRMEE);
-                    entrevueJacob.setDateConfirmation(dateEntrevueJacob.minusDays(1));
-                    entrevueJacob.setDateReponse(dateEntrevueJacob.minusDays(1));
-
-                    entrevueRepository.save(entrevueJacob);
-                } catch (Exception ignored) {}
-            }
-        }
-
-        SecurityContextHolder.clearContext();
-
-        if (candidatureJacob != null) {
-            try {
-                etudiantService.actualiserStatutEtudiant(candidatureJacob.getEtudiant());
-            } catch (Exception ignored) {}
-        }
-
-        //Sephiroth Frye (Entrevue passée)
-        String emailSephirothCrescent = "Sephiroth.Crescent@gmail.com";
-        String matriculeSephiroth = "1010101";
-        if (etudiantRepository.findByMatricule(matriculeSephiroth).isEmpty()) {
-            try {
-                InscriptionEtudiantDTO etudiantSephirothDTO = new InscriptionEtudiantDTO(
-                        "Sephiroth",
-                        "Crescent",
-                        "450-542-9658",
-                        emailSephirothCrescent,
-                        matriculeSephiroth,
-                        Departement.INFORMATIQUE.name(),
-                        "a",
-                        "a"
-                );
-                etudiantService.creerCompteEtudiant(etudiantSephirothDTO);
-            } catch (Exception ignored) {}
-        }
-        ajouterInscriptionSecurisee(matriculeSephiroth, Saison.AUTOMNE, 2026);
-        Etudiant etudiantSephirothObj = etudiantRepository.findByMatricule(matriculeSephiroth).orElseThrow();
-
-        try {
-            MultipartFile realCvSephiroth = new MockMultipartFile("file", "cv.pdf", "application/pdf", pdfService.createCvPdf(etudiantSephirothObj).getInputStream());
-            CvEtudiantDTO SephirothCvDTO = etudiantService.televerserCv(realCvSephiroth, emailSephirothCrescent);
-            gestionnaireService.approuverCurriculumVitae(SephirothCvDTO.id());
-        } catch (Exception ignored) {}
-
-        if (devWebJr != null) {
-            try { etudiantService.postuler(devWebJr.id(), emailSephirothCrescent); } catch (Exception ignored) {}
-        }
-
-        Candidature candidatureSephiroth = candidatureRepository.findAll().stream()
-                .filter(c -> c.getEtudiant().getEmail().equals(emailSephirothCrescent))
-                .findFirst()
-                .orElse(null);
-
-        SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken(employeurEmail, "password", Collections.emptyList())
-        );
-
-        if (candidatureSephiroth != null) {
-            try {
-                employeurService.retenirCandidaturePourEntrevue(candidatureSephiroth.getId());
-            } catch (Exception ignored) {}
-
-            try {
-                candidatureSephiroth.setStatut(StatutCandidature.ENTREVUE_PLANIFIEE);
-                candidatureRepository.save(candidatureSephiroth);
-            } catch (Exception ignored) {}
-
-            if (entrevueRepository.findByCandidatureId(candidatureSephiroth.getId()).isEmpty()) {
-                try {
-                    LocalDateTime dateEntrevueSephiroth = LocalDate.now().minusDays(2).atTime(14, 0);
-                    Entrevue entrevueSephiroth = Entrevue.builder()
-                            .candidature(candidatureSephiroth)
-                            .format(FormatEntrevue.EN_LIGNE)
-                            .dateHeureEntrevue(dateEntrevueSephiroth)
-                            .duree(30)
-                            .dateCreation(dateEntrevueSephiroth.minusDays(2))
-                            .build();
-
-                    entrevueSephiroth.setStatut(StatutEntrevue.CONFIRMEE);
-                    entrevueSephiroth.setDateConfirmation(dateEntrevueSephiroth.minusDays(1));
-                    entrevueSephiroth.setDateReponse(dateEntrevueSephiroth.minusDays(1));
-
-                    entrevueRepository.save(entrevueSephiroth);
-                } catch (Exception ignored) {}
-            }
-        }
-
-        SecurityContextHolder.clearContext();
-
-        if (candidatureSephiroth != null) {
-            try {
-                etudiantService.actualiserStatutEtudiant(candidatureSephiroth.getEtudiant());
-            } catch (Exception ignored) {}
-            preparerOffreDeclinee(candidatureSephiroth);
-        }
-    }
-
-    private void preparerOffreDeclinee(Candidature candidature) {
-        candidature.setStatut(StatutCandidature.REFUSEE);
-        candidature.setMotifRefus("stage.refused_by_student");
-        candidatureRepository.save(candidature);
-        etudiantService.actualiserStatutEtudiant(candidature.getEtudiant());
     }
 
     private OffreDeStageDTO trouverOffreExistante(String titre, Employeur employeur) {

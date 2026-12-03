@@ -97,7 +97,7 @@ class DevAuthControllerTest {
     }
 
     // --------------------------------------------------
-    // LOGIN ÉTUDIANTS (1 à 5)
+    // LOGIN ÉTUDIANTS
     // --------------------------------------------------
 
     private Etudiant etudiantMock(String matricule, String email) {
@@ -153,78 +153,6 @@ class DevAuthControllerTest {
         when(etudiantRepository.findByMatricule("1111111")).thenReturn(Optional.empty());
 
         mockMvc.perform(post("/api/auth/login/etudiant2"))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    void doitRetournerTokenQuandEtudiant3Existe() throws Exception {
-        Etudiant etudiant = etudiantMock("2222222", "etudiant3@test.com");
-        String expectedToken = "fake.jwt.etudiant3";
-
-        when(etudiantRepository.findByMatricule("2222222")).thenReturn(Optional.of(etudiant));
-        when(jwtTokenProvider.generateToken(any(Authentication.class))).thenReturn(expectedToken);
-
-        MvcResult mvcResult = mockMvc.perform(post("/api/auth/login/etudiant3"))
-                .andExpect(status().isOk())
-                .andReturn();
-
-        assertThat(mvcResult.getResponse().getContentAsString()).isEqualTo(expectedToken);
-        verify(etudiantRepository).save(etudiant);
-    }
-
-    @Test
-    void doitLancerExceptionQuandEtudiant3Introuvable() throws Exception {
-        when(etudiantRepository.findByMatricule("2222222")).thenReturn(Optional.empty());
-
-        mockMvc.perform(post("/api/auth/login/etudiant3"))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    void doitRetournerTokenQuandEtudiant4Existe() throws Exception {
-        Etudiant etudiant = etudiantMock("4444444", "etudiant4@test.com");
-        String expectedToken = "fake.jwt.etudiant4";
-
-        when(etudiantRepository.findByMatricule("4444444")).thenReturn(Optional.of(etudiant));
-        when(jwtTokenProvider.generateToken(any(Authentication.class))).thenReturn(expectedToken);
-
-        MvcResult mvcResult = mockMvc.perform(post("/api/auth/login/etudiant4"))
-                .andExpect(status().isOk())
-                .andReturn();
-
-        assertThat(mvcResult.getResponse().getContentAsString()).isEqualTo(expectedToken);
-        verify(etudiantRepository).save(etudiant);
-    }
-
-    @Test
-    void doitRetournerNotFoundQuandEtudiant4Introuvable() throws Exception {
-        when(etudiantRepository.findByMatricule("4444444")).thenReturn(Optional.empty());
-
-        mockMvc.perform(post("/api/auth/login/etudiant4"))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    void doitRetournerTokenQuandEtudiant5Existe() throws Exception {
-        Etudiant etudiant = etudiantMock("1010101", "etudiant5@test.com");
-        String expectedToken = "fake.jwt.etudiant5";
-
-        when(etudiantRepository.findByMatricule("1010101")).thenReturn(Optional.of(etudiant));
-        when(jwtTokenProvider.generateToken(any(Authentication.class))).thenReturn(expectedToken);
-
-        MvcResult mvcResult = mockMvc.perform(post("/api/auth/login/etudiant5"))
-                .andExpect(status().isOk())
-                .andReturn();
-
-        assertThat(mvcResult.getResponse().getContentAsString()).isEqualTo(expectedToken);
-        verify(etudiantRepository).save(etudiant);
-    }
-
-    @Test
-    void doitRetournerNotFoundQuandEtudiant5Introuvable() throws Exception {
-        when(etudiantRepository.findByMatricule("1010101")).thenReturn(Optional.empty());
-
-        mockMvc.perform(post("/api/auth/login/etudiant5"))
                 .andExpect(status().isNotFound());
     }
 
