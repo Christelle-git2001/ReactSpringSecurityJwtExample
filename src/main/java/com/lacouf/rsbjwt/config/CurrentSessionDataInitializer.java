@@ -23,15 +23,16 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.List;
 
 @Component
 @Order(2)
+@Slf4j
 public class CurrentSessionDataInitializer implements CommandLineRunner {
 
     private final GestionnaireRepository gestionnaireRepository;
@@ -127,9 +128,9 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
         // 2. Déclencher la réinscription pour la session courante (Automne 2026)
         try {
             etudiantService.reinscrireEtudiant("julie.reinscrite@gmail.com");
-            System.out.println(">>> Réinscription de Julie effectuée avec succès !");
+            log.info("Réinscription de Julie effectuée avec succès");
         } catch (Exception e) {
-            System.out.println("Erreur lors de la réinscription de Julie : " + e.getMessage());
+            log.warn("Erreur lors de la réinscription de Julie", e);
         }
         // ---------------------------------------------
 
@@ -263,7 +264,7 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
             try {
                 devWebJr = employeurService.creerOffre(dto1, realOffre1, employeurEmail);
             } catch (DateFinAffichageApresDateDebutException e) {
-                System.out.println(e.getMessage());
+                log.warn("Date de fin d'affichage invalide", e);
             }
         }
 
@@ -274,7 +275,7 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
             try {
                 techSuppInfo = employeurService.creerOffre(dto2, realOffre2, employeurEmail);
             } catch (DateFinAffichageApresDateDebutException e) {
-                System.out.println(e.getMessage());
+                log.warn("Date de fin d'affichage invalide", e);
             }
         }
 

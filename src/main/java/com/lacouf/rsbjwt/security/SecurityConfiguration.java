@@ -1,6 +1,5 @@
 package com.lacouf.rsbjwt.security;
 
-import com.lacouf.rsbjwt.model.auth.Role;
 import com.lacouf.rsbjwt.repository.UserAppRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -35,7 +34,6 @@ import static org.springframework.http.HttpMethod.*;
 @EnableMethodSecurity // Enables @PreAuthorize, @PostAuthorize, etc.
 @RequiredArgsConstructor
 public class SecurityConfiguration {
-    // TODO Remplacer les classe biblio par les classe appropriee
     private final JwtTokenProvider jwtTokenProvider;
     private final UserAppRepository userRepository;
     private final JwtAuthenticationEntryPoint authenticationEntryPoint;
@@ -49,11 +47,6 @@ public class SecurityConfiguration {
     private static final String GESTIONNAIRE_SECTEURS_PATH = "/gestionnaire/secteurEmployeur";
     private static final String PROFESSEUR_REGISTER_PATH = "/professeur/inscription";
     private static final String EMPLOYEUR_REGISTER_PATH = "/employeur/inscription";
-    private static final String USER_PATH = "/user/**";
-    private static final String EMPRUNTEUR_PATH = "/emprunteur/**";
-    private static final String PREPOSE_PATH = "/etudiant/**";
-    private static final String GESTIONNAIRE_PATH = "/gestionnaire/**";
-
 
 
     @Bean

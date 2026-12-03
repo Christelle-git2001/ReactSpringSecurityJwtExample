@@ -22,7 +22,6 @@ import com.lacouf.rsbjwt.exception.utilisateur.MotDePasseInvalideException;
 import com.lacouf.rsbjwt.exception.utilisateur.MotDePasseNonCorrespondantException;
 import com.lacouf.rsbjwt.exception.utilisateur.NumeroTelephoneExistantException;
 import com.lacouf.rsbjwt.exception.utilisateur.UtilisateurIntrouvableException;
-import com.lacouf.rsbjwt.model.Evaluation.QualiteSocial;
 import com.lacouf.rsbjwt.service.dto.candidature.CandidatureDTO;
 import com.lacouf.rsbjwt.service.dto.contrat.ContratDTO;
 import com.lacouf.rsbjwt.service.dto.contrat.ResumeContratDTO;
@@ -37,7 +36,6 @@ import com.lacouf.rsbjwt.service.dto.utilisateur.InscriptionEmployeurDTO;
 import org.junit.jupiter.api.AfterEach;
 
 import com.lacouf.rsbjwt.model.event.CandidatureAccepteeEvent;
-import com.lacouf.rsbjwt.model.event.StageTrouveEvent;
 import com.lacouf.rsbjwt.model.event.CandidatureRefuseeEvent;
 import com.lacouf.rsbjwt.model.event.CandidatureRetenueEvent;
 

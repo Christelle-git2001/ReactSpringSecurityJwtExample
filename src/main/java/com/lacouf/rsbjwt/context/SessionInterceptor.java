@@ -3,10 +3,12 @@ package com.lacouf.rsbjwt.context;
 import com.lacouf.rsbjwt.model.Enum.Saison;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 @Component
+@Slf4j
 public class SessionInterceptor implements HandlerInterceptor {
 
     private final SessionContext sessionContext;
@@ -26,7 +28,7 @@ public class SessionInterceptor implements HandlerInterceptor {
                 int annee = Integer.parseInt(parts[1]);
                 sessionContext.setSessionCible(saison, annee);
             } catch (Exception e) {
-                System.out.println(e.getMessage());
+                log.warn("En-tête de session invalide: {}", headerSession, e);
             }
         }
         return true;

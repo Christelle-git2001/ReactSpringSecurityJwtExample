@@ -1,7 +1,6 @@
 package com.lacouf.rsbjwt.model;
 
 import com.lacouf.rsbjwt.model.Enum.Statut;
-import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
 import lombok.*;
 

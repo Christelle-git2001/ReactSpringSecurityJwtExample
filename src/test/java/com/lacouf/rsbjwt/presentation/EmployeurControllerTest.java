@@ -25,7 +25,6 @@ import com.lacouf.rsbjwt.service.dto.candidature.RefusCandidatureDTO;
 import com.lacouf.rsbjwt.service.dto.contrat.ContratDTO;
 import com.lacouf.rsbjwt.service.dto.entrevue.CreationEntrevueDTO;
 import com.lacouf.rsbjwt.service.dto.entrevue.EntrevueDTO;
-import com.lacouf.rsbjwt.service.dto.entrevue.PlageHoraireDTO;
 import com.lacouf.rsbjwt.service.dto.offre.CreationOffreDeStageDTO;
 import com.lacouf.rsbjwt.service.dto.offre.OffreDeStageDTO;
 import com.lacouf.rsbjwt.service.dto.utilisateur.EmployeurDTO;
@@ -132,11 +131,6 @@ public class EmployeurControllerTest {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext)
                 .build();
         objectMapper = JsonMapper.builder().build();
-
-        PlageHoraireDTO plageHoraireDTO = new PlageHoraireDTO(
-                LocalDateTime.now().plusDays(7),
-                30
-        );
 
         creationConvocationDTO = new CreationEntrevueDTO(
                 1L,
