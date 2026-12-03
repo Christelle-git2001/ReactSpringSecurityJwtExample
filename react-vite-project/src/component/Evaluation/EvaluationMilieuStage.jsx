@@ -9,7 +9,7 @@ import {
 
 const NIVEAUX = ["TOTALEMENT_EN_DESACCORD", "PLUTOT_EN_DESACCORD", "PLUTOT_EN_ACCORD", "TOTALEMENT_EN_ACCORD", "IMPOSSIBLE_DE_SE_PRONONCER"];
 const DESACCORDS = ["PLUTOT_EN_DESACCORD", "TOTALEMENT_EN_DESACCORD"];
-const SUPERVISEUR_REQUIS = ["firstName", "lastName", "fonction"];
+const SUPERVISEUR_REQUIS = ["firstName", "lastName", "fonction", "phone"];
 const CHAMP_TELEPHONE = COMMON_USER_FIELDS.find(champ => champ.name === "phone");
 
 const COULEUR_ACTIVE = "border-[#043462] bg-[#043462] text-white";
@@ -121,7 +121,7 @@ function EvaluationMilieuStage({ etudiant, employeur, offre, evaluationExistante
     });
 
     const champSuperviseur = (nom) => ({
-        ...(nom === "phone" ? { pattern: CHAMP_TELEPHONE.pattern, placeholder: t("register.phone_placeholder"), message: t("error.phone_invalid") } : {}),
+        ...(nom === "phone" ? { pattern: CHAMP_TELEPHONE.pattern, placeholder: t("register.phone_placeholder"), maxLength: CHAMP_TELEPHONE.maxLength } : {}),
         label: t(`evaluation_milieu.supervisor.${nom}`),
         requis: SUPERVISEUR_REQUIS.includes(nom),
         value: form.superviseur[nom] ?? "",
@@ -158,7 +158,7 @@ function EvaluationMilieuStage({ etudiant, employeur, offre, evaluationExistante
     const valider = () => {
         const e = {};
         SUPERVISEUR_REQUIS.forEach(n => { if (!String(form.superviseur[n] ?? "").trim()) e[`superviseur.${n}`] = true; });
-        const telephone = String(form.superviseur.phone ?? "");
+        const telephone = String(form.superviseur.phone ?? "").trim();
         if (telephone && !new RegExp(CHAMP_TELEPHONE.pattern).test(telephone)) e["superviseur.phone"] = true;
         CRITERES.forEach(c => { if (!form.reponses[c.id]) e[c.id] = true; });
         HEURES.forEach(n => {
@@ -199,7 +199,7 @@ function EvaluationMilieuStage({ etudiant, employeur, offre, evaluationExistante
         setEnvoi(true);
         setErreurApi(null);
         try {
-            await onSubmit(form);
+            await onSubmit({ ...form, superviseur: { ...form.superviseur, phone: String(form.superviseur.phone ?? "").trim() } });
             onSuccess?.(form);
         } catch (err) {
             console.error("Évaluation du milieu de stage : échec de l'envoi", err);
