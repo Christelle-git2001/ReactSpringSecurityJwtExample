@@ -11,8 +11,6 @@ import ProfesseurHome from "../../page/Professeur/ProfesseurHome.jsx";
 import AddOffer from "../Offer/AddOffer.jsx";
 import SideBarLayout from "../Design/Layouts/SideBarLayout.jsx";
 import AccountEtudiant from "../../page/Etudiant/AccountEtudiant.jsx";
-import AccountEmployeur from "../../page/Employeur/AccountEmployeur.jsx";
-import AccountGestionnaire from "../../page/Gestionnaire/AccountGestionnaire.jsx";
 import EditOffer from "../Offer/EditOffer.jsx";
 import OfferDetails from "../Offer/OfferDetails.jsx";
 import GestionnaireCvs from "../../page/Gestionnaire/GestionnaireCvs.jsx";
@@ -70,7 +68,6 @@ export default function AppRoutes({
                 <Route path="/etudiant/contrat" element={<ContratEtudiant user={user}/>}/>
 
                 <Route path="/employeur" element={<EmployeurHome user={user}/>} />
-                <Route path="/employeur/account" element={<AccountEmployeur/>}/>
                 <Route path="/employeur/offres/nouvelle" element={<AddOffer />} />
                 <Route path="/employeur/offres/modifier" element={<EditOffer />} />
                 <Route path="/employeur/candidatures/details" element={<CandidatureDetails user={user} />} />
@@ -82,7 +79,6 @@ export default function AppRoutes({
                 <Route path="/professeur/resumeOffre" element={<OffreResumePage/>}/>
 
                 <Route path="/gestionnaire" element={<GestionnaireHome user={user}/>} />
-                <Route path="/gestionnaire/account" element={<AccountGestionnaire />}/>
                 <Route path="/gestionnaire/cvs" element={<GestionnaireCvs user={user} />} />
                 <Route path="/gestionnaire/offres/details" element={<OfferDetails/>} />
                 <Route path="/gestionnaire/cvs/details" element={<CVDetails/>} />
