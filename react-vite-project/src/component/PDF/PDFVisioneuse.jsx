@@ -13,12 +13,12 @@ export const PDFContent = ({ cvUrlAAffiche, enablePageScroll = false }) => {
     const containerRef = useRef(null);
     const [containerWidth, setContainerWidth] = useState(null);
 
-    // Mesure la largeur disponible (moins le padding p-4 = 32 px) dès que le conteneur existe,
+    // Mesure la largeur disponible dans la zone de défilement,
     // puis à chaque redimensionnement. Dépend de cvUrlAAffiche : le conteneur n'existe pas tant qu'il n'y a pas de fichier.
     useEffect(() => {
         const updateWidth = () => {
             if (containerRef.current) {
-                setContainerWidth(Math.max(containerRef.current.clientWidth - 32, 1));
+                setContainerWidth(Math.max(containerRef.current.clientWidth, 1));
             }
         };
 
@@ -49,8 +49,8 @@ export const PDFContent = ({ cvUrlAAffiche, enablePageScroll = false }) => {
     const largeurPage = containerWidth ?? 800;
 
     return (
-        <div ref={containerRef} className="app-pdf-content flex flex-col items-center border p-4 rounded-xl shadow-xs bg-base-100 w-full overflow-hidden">
-            <div className={`w-full flex justify-center max-w-full ${enablePageScroll ? 'overflow-hidden' : 'overflow-auto max-h-[70vh]'}`}>
+        <div className="app-pdf-content flex flex-col items-center border p-4 rounded-xl shadow-xs bg-base-100 w-full min-w-0 overflow-hidden">
+            <div ref={containerRef} className={`w-full min-w-0 flex justify-center max-w-full ${enablePageScroll ? 'overflow-hidden' : 'overflow-x-hidden overflow-y-auto max-h-[70vh]'}`}>
                 <Document
                     key={cvUrlAAffiche}
                     file={cvUrlAAffiche}

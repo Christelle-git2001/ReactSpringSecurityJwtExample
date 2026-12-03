@@ -112,7 +112,7 @@ describe("Consultation des nouvelles offres", () => {
     });
 
     it.each(["actions.view", "actions.download"])(
-        "enregistre la consultation via %s et la conserve à la reconnexion",
+        "conserve le label nouvelle offre après %s tant que l'étudiant reste connecté",
         async (action) => {
             const accueil = afficherAccueil();
             await screen.findByText("offre.new");
@@ -121,8 +121,8 @@ describe("Consultation des nouvelles offres", () => {
                 fireEvent.click(within(card).getByRole("button", { name: action }));
             });
 
-            await waitFor(() => expect(screen.queryByText("offre.new")).not.toBeInTheDocument());
-            expect(marquerNotificationLue).toHaveBeenCalledWith(100);
+            expect(screen.getByText("offre.new")).toBeInTheDocument();
+            expect(marquerNotificationLue).not.toHaveBeenCalled();
             expect(screen.getByText("Nouvelle offre").closest(".card")).toBe(card);
             if (action === "actions.view") {
                 await waitFor(() => expect(document.querySelector("dialog[open]")).toHaveAttribute("open"));
@@ -140,8 +140,8 @@ describe("Consultation des nouvelles offres", () => {
             accueil.unmount();
             afficherAccueil();
             await screen.findByText("Nouvelle offre");
-            await waitFor(() => expect(getNotifications).toHaveBeenCalledTimes(3));
-            expect(screen.queryByText("offre.new")).not.toBeInTheDocument();
+            await waitFor(() => expect(getNotifications).toHaveBeenCalledTimes(2));
+            expect(screen.getByText("offre.new")).toBeInTheDocument();
             expect(screen.getByText("Ancienne offre")).toBeInTheDocument();
         }
     );
@@ -165,18 +165,18 @@ describe("Consultation des nouvelles offres", () => {
         expect(screen.getByText("offre.new")).toBeInTheDocument();
     });
 
-    it("marque l'offre comme lue au clic sur la description", async () => {
+    it("conserve l'offre comme nouvelle au clic sur la description", async () => {
         afficherAccueil();
         await screen.findByText("offre.new");
         const card = screen.getByText("Nouvelle offre").closest(".card");
         await act(async () => {
             fireEvent.click(within(card).getByText("offre.description"));
         });
-        expect(marquerNotificationLue).toHaveBeenCalledWith(100);
-        expect(screen.queryByText("offre.new")).not.toBeInTheDocument();
+        expect(marquerNotificationLue).not.toHaveBeenCalled();
+        expect(screen.getByText("offre.new")).toBeInTheDocument();
     });
 
-    it("marque l'offre comme lue au clic sur Postuler avant la fin de la candidature", async () => {
+    it("conserve l'offre comme nouvelle pendant l'envoi de la candidature", async () => {
         let terminerCandidature;
         postulerOffre.mockImplementation(() => new Promise(resolve => { terminerCandidature = resolve; }));
         afficherAccueil();
@@ -186,14 +186,14 @@ describe("Consultation des nouvelles offres", () => {
             fireEvent.click(within(card).getByRole("button", { name: "offre.apply" }));
         });
 
-        await waitFor(() => expect(screen.queryByText("offre.new")).not.toBeInTheDocument());
+        expect(screen.getByText("offre.new")).toBeInTheDocument();
         expect(postulerOffre).toHaveBeenCalledWith(1);
-        expect(marquerNotificationLue).toHaveBeenCalledWith(100);
+        expect(marquerNotificationLue).not.toHaveBeenCalled();
         expect(within(card).queryByText("offre.application_received")).not.toBeInTheDocument();
 
         await act(async () => terminerCandidature({}));
         expect(within(card).getByText("offre.application_received")).toBeInTheDocument();
-        expect(marquerNotificationLue).toHaveBeenCalledTimes(1);
+        expect(marquerNotificationLue).not.toHaveBeenCalled();
     });
 
     it("ne classe pas une offre deja postulee parmi les nouvelles offres", async () => {

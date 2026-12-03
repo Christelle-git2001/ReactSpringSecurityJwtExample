@@ -214,6 +214,8 @@ public class GestionnaireService {
         offre.setRejectionComment(commentaire);
 
         OffreDeStage offreEnregistree = offreDeStageRepository.save(offre);
+        applicationEventPublisher.publishEvent(new OffreStatutModifieEvent(
+                offreEnregistree.getEmployeur(), Statut.REFUSEE, offreEnregistree));
 
         applicationEventPublisher.publishEvent(
                 new OffreSupprimerSoNotificationGestionnaireEvent(

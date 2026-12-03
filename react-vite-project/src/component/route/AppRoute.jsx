@@ -62,7 +62,7 @@ export default function AppRoutes({
             </Route>
 
             <Route element={<SideBarLayout user={user} openDrawer={openDrawer} />}>
-                <Route path="/logout" element={<Logout setUser={setUser} />} />
+                <Route path="/logout" element={<Logout user={user} setUser={setUser} />} />
                 <Route path="/etudiant" element={<EtudiantHome user={user} />} />
                 <Route path="/etudiant/cv" element={<AccountEtudiant user={user}/>}/>
                 <Route path="/etudiant/contrat" element={<ContratEtudiant user={user}/>}/>

@@ -151,12 +151,11 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
             try {
                 InscriptionEtudiantDTO etudiantBadCvDTO = new InscriptionEtudiantDTO(
                         "Marc", "Disparu", "450-999-8888", "Marc.Disparu@hotmail.com",
-                        "9999999", Departement.TRAVAIL_SOCIAL.name(), "password", "password"
+                        "9999999", Departement.INFORMATIQUE.name(), "password", "password"
                 );
                 etudiantService.creerCompteEtudiant(etudiantBadCvDTO);
             } catch (Exception ignored) {}
         }
-        Etudiant etudiantBadCv = etudiantRepository.findByMatricule("9999999").orElseThrow();
         ajouterInscriptionSecurisee("9999999", Saison.AUTOMNE, 2026);
 
         // Christelle (Inscrite Automne 2026)
@@ -286,7 +285,7 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
         CreationOffreDeStageDTO dto3 = new CreationOffreDeStageDTO(
                 "Analyste en cybersécurité",
                 "Surveillance des systèmes, analyse des vulnérabilités et participation à la mise en place de bonnes pratiques de sécurité.",
-                24.00,
+                19.00,
                 Departement.INFORMATIQUE,
                 LocalDate.now().plusDays(20),
                 LocalDate.now().plusMonths(4),
@@ -301,12 +300,6 @@ public class CurrentSessionDataInitializer implements CommandLineRunner {
             } catch (Exception e) {
                 log.warn("Offre en attente non créée", e);
             }
-        }
-
-        // CV de Marc (en attente de validation)
-        if (cvEtudiantRepository.findByEtudiant(etudiantBadCv).isEmpty()) {
-            CvEtudiant cvEtudiant = new CvEtudiant("CV_Marc_Disparu", "application/pdf", 1024L, "none", LocalDateTime.now(), etudiantBadCv);
-            cvEtudiantRepository.save(cvEtudiant);
         }
 
         try {
