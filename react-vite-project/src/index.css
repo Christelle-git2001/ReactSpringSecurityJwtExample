@@ -90,6 +90,18 @@
     --app-timeline-completed: #2dd4bf;
 }
 
+.assigned-professor-panel {
+    border-color: rgb(199 210 254 / 80%);
+    background-image: linear-gradient(to right, #eef2ff, #ffffff, #f5f3ff);
+    color: #043462;
+}
+
+[data-theme="dark"] .assigned-professor-panel {
+    border-color: var(--app-status-purple-border);
+    background-image: linear-gradient(to right, var(--app-status-info-surface), var(--app-surface), var(--app-status-purple-surface));
+    color: var(--app-text);
+}
+
 [data-theme="dark"] .app-navbar {
     background-image: linear-gradient(to left, #043462, #2F4A7A, var(--app-navbar-left));
 }
@@ -234,6 +246,17 @@ button:disabled,
     @apply flex flex-wrap items-center gap-4 rounded-md bg-purple-200 p-5 max-[480px]:p-4;
 }
 
+[data-theme="dark"] .offer-detail-field,
+[data-theme="dark"] .offer-detail-input {
+    background-color: var(--app-surface-muted);
+    border-color: var(--app-border);
+    color: var(--app-text);
+}
+
+[data-theme="dark"] .document-card {
+    background-color: var(--app-status-purple-surface);
+}
+
 .document-card-info {
     @apply min-w-0 flex-1 text-left;
 }
@@ -244,6 +267,14 @@ button:disabled,
 
 .document-card-details {
     @apply mt-1 text-sm text-gray-500;
+}
+
+[data-theme="dark"] .document-card-name {
+    color: var(--app-status-purple-text);
+}
+
+[data-theme="dark"] .document-card-details {
+    color: var(--app-text-muted);
 }
 
 .welcome-message {

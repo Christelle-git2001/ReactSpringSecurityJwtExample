@@ -16,7 +16,7 @@ function ReadOnlyField({ label, value, isMultiline = false }) {
                 {label}
             </span>
             <div
-                className={`w-full rounded-lg border border-gray-200 bg-gray-50/70 px-3.5 py-2.5 text-sm text-gray-800 font-medium ${
+                className={`offer-detail-field w-full rounded-lg border border-gray-200 bg-gray-50/70 px-3.5 py-2.5 text-sm text-gray-800 font-medium ${
                     isMultiline ? "whitespace-pre-line break-all min-h-[100px] min-w-0" : ""
                 }`}
             >
@@ -219,7 +219,7 @@ function OfferDetails({ offre: offreProp }) {
                                     value={rejectionComment}
                                     onChange={(e) => setRejectionComment(e.target.value)}
                                     placeholder={t("offre.rejection_placeholder")}
-                                    className={inputStyle(errors.rejectionComment)}
+                                    className={`offer-detail-input ${inputStyle(errors.rejectionComment)}`}
                                 />
                                 {errors.rejectionComment && (
                                     <span className="text-xs font-medium text-red-500">
