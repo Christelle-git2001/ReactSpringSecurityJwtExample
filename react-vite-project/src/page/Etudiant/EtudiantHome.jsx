@@ -9,7 +9,7 @@ import TimelineEtudiant from "../../component/Candidature/TimelineEtudiant.jsx";
 import PdfPreviewDialog from "../../component/PDF/PdfPreviewDialog.jsx";
 import { accepterConvocation, obtenirCandidaturesEtudiant, obtenirCvInfo, obtenirOffres, obtenirToutesConvocations, refuserConvocation } from "../../api/etudiant.jsx";
 import { getDepartmentKey } from "../../utils/departementConverter.js";
-import { getNotifications, marquerNotificationLue } from "../../api/notification.jsx";
+import { getNotifications } from "../../api/notification.jsx";
 import MesCandidatures from "../../component/Candidature/MesCandidatures.jsx";
 import Agenda from "../../component/Entrevue/Agenda.jsx";
 import { useNotificationTrigger } from "../../component/Notification/UtilNotification.jsx";
@@ -162,29 +162,6 @@ const EtudiantHome = ({ user }) => {
         chargerNotificationsOffres();
     }, [chargerNotificationsOffres, sessionPrete]);
 
-    const marquerNotificationOffreCommeLue = useCallback(async (offreId) => {
-        if (!user?.id) return;
-        try {
-            const notifications = await getNotifications(user.id);
-            const notification = notifications.find(
-                (item) =>
-                    item.notificationType === "NOUVELLE_OFFRE_STAGE" &&
-                    String(item.variables?.OFFRE_ID) === String(offreId) &&
-                    !item.estLu
-            );
-
-            if (notification) {
-                await marquerNotificationLue(notification.id);
-                triggerNotifications();
-            }
-            setUnreadOfferIds((prev) =>
-                prev.filter((id) => id !== String(offreId))
-            );
-        } catch (error) {
-            console.error("Erreur lors du marquage :", error);
-        }
-    }, [user?.id, triggerNotifications]);
-
     const ouvrirOffreParId = useCallback((offreId) => {
         const offre = offres.find(
             (item) => String(item.id) === String(offreId)
@@ -192,9 +169,8 @@ const EtudiantHome = ({ user }) => {
 
         if (offre) {
             document.getElementById(`offre-${offre.id}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-            marquerNotificationOffreCommeLue(offre.id);
         }
-    }, [offres, marquerNotificationOffreCommeLue]);
+    }, [offres]);
 
     useEffect(() => {
         const offreId = location.state?.offreId;
@@ -418,7 +394,6 @@ const EtudiantHome = ({ user }) => {
                                             user={{ ...user, statut: candidatures.some(c => c.statutEtudiant === "STAGE_TROUVE") ? "STAGE_TROUVE" : user?.statut }}
                                             offer={offer}
                                             onPreview={setPreviewUrl}
-                                            onRead={unreadOfferIds.includes(String(offer.id)) ? marquerNotificationOffreCommeLue : undefined}
                                             hasApplied={idsPostules.includes(offer.id)}
                                             onApplied={(id) => {
                                                 setIdsPostules((prev) =>

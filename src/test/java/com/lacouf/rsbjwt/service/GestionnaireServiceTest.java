@@ -380,6 +380,8 @@ class GestionnaireServiceTest {
 
         verify(offreDeStageRepository).findById(1L);
         verify(offreDeStageRepository).save(offre);
+        verify(applicationEventPublisher).publishEvent(new OffreStatutModifieEvent(
+                offre.getEmployeur(), Statut.REFUSEE, offre));
 
         verify(applicationEventPublisher).publishEvent(
                 new OffreSupprimerSoNotificationGestionnaireEvent(
