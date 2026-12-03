@@ -191,7 +191,7 @@ const EmployeurHome = ({ user }) => {
             ["contractsInProgress", <FaClock className="size-5" />, loadingCandidatures || loadingContrats || contratsError ? "—" : signaturesEnCours.length],
             ["contractsSigned", <FaCheckCircle className="size-5" />, loadingCandidatures || loadingContrats || contratsError ? "—" : contratsSignes.length],
         ] },
-        { key: "evaluations", tone: "green", wrapperClass: "border-emerald-200 bg-emerald-50/70", titleClass: "text-emerald-900", metrics: [
+        { key: "evaluations", tone: "green", wrapperClass: "evaluation-dashboard-section", titleClass: "evaluation-dashboard-title", metrics: [
             ["evaluationsToComplete", <FaClipboardCheck className="size-5" />, loadingOffres || loadingCandidatures || loadingContrats || loadingEvaluations || contratsError || evaluationsError ? "—" : evaluationsACompleter.length],
             ["evaluationsCompleted", <FaCheckCircle className="size-5" />, loadingCandidatures || loadingContrats || loadingEvaluations || contratsError || evaluationsError ? "—" : evaluationsCompletees.length],
         ] },

@@ -57,7 +57,15 @@ function App() {
                 openDrawer={setDrawerContent}
             />
             <Drawer id="my-drawer-5" content={drawerContent} />
-            <Toaster />
+            <Toaster
+                toastOptions={{
+                    style: {
+                        backgroundColor: "var(--app-surface)",
+                        border: "1px solid var(--app-border)",
+                        color: "var(--app-text)",
+                    },
+                }}
+            />
 
             {user?.isLoggedIn && location.pathname !== "/login" && location.pathname !== "/inscription" && (() => {
                 const roleName = user.role?.name || "GESTIONNAIRE";

@@ -218,8 +218,8 @@ function OffreStageCard({ offer, candidatures = [], entrevues = [], contrats = {
                                             statutCandidature = {
                                                 label: t(`employeur.dashboard.${statutEvaluation}`),
                                                 className: statutEvaluation === "evaluationStatusCompleted"
-                                                    ? "bg-emerald-100 text-emerald-800 border-emerald-200"
-                                                    : "bg-amber-100 text-amber-800 border-amber-200",
+                                                    ? "evaluation-status-completed"
+                                                    : "evaluation-status-to-complete",
                                             };
                                         }
                                         if (statutCandidatureEmployeur(candidature) === "OFFRE_DECLINEE") {

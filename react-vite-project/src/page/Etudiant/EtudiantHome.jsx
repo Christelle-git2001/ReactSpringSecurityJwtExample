@@ -434,7 +434,7 @@ const EtudiantHome = ({ user }) => {
                     loading={chargementCandidatures}
                 />
                 {user?.professeurNom && (
-                    <section aria-label={t("etudiant.assigned_professor")} className="flex items-center gap-3 rounded-2xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50 via-white to-violet-50 px-4 py-3 text-[#043462] shadow-sm">
+                    <section aria-label={t("etudiant.assigned_professor")} className="assigned-professor-panel flex items-center gap-3 rounded-2xl border px-4 py-3 shadow-sm">
                         <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100">
                             <HiAcademicCap className="size-5" aria-hidden="true" />
                         </div>

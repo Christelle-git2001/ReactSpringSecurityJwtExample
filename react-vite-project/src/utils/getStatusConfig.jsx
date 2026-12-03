@@ -39,7 +39,7 @@ export function getStatusConfig(statut, t, type = "offre") {
     };
 
     const candidatureClassNames = {
-        SOUMISE: "bg-sky-100 text-sky-800 border-sky-200",
+        SOUMISE: "candidature-status-new",
         RETENUE_POUR_ENTREVUE: "bg-violet-100 text-violet-800 border-violet-200",
         ENTREVUE_PLANIFIEE: "bg-amber-100 text-amber-800 border-amber-200",
         A_CONFIRMER: "bg-amber-100 text-amber-800 border-amber-200",
