@@ -39,9 +39,10 @@ function ListItem({
         : styles.border;
 
     if (isRow) {
+        const RowContainer = onClick ? "button" : "div";
         return (
-            <button
-                type="button"
+            <RowContainer
+                type={onClick ? "button" : undefined}
                 onClick={onClick}
                 className="relative w-full flex items-center justify-between rounded-lg p-3 text-left hover:bg-gray-50"
                 aria-label={ariaLabel}
@@ -79,13 +80,13 @@ function ListItem({
                         <span className={`btn btn-xs rounded-lg border-none bg-white/80 px-3 ${styles.action}`}>
                             {actionLabel}
                         </span>
-                    ) : showChevron ? (
+                    ) : showChevron && onClick ? (
                         <span className={`grid size-8 place-items-center rounded-full bg-white/80 ${styles.action}`}>
                             <FiChevronRight className="size-4" />
                         </span>
                     ) : null}
                 </div>
-            </button>
+            </RowContainer>
         );
     }
 

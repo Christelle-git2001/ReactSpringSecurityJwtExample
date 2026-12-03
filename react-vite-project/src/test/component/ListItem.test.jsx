@@ -17,6 +17,12 @@ describe("ListItem", () => {
         expect(screen.getByText("12 octobre 2026")).toBeInTheDocument();
     });
 
+    it("ne rend pas un élément de ligne sans action comme un bouton", () => {
+        render(<ListItem title="Métrique" variant="row" />);
+
+        expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    });
+
     it("appelle onClick quand on clique sur un élément", () => {
         const onClick = jest.fn();
         render(

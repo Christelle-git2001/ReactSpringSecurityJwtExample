@@ -185,7 +185,6 @@ const GestionnaireHome = ({ user }) => {
     };
 
     const handleViewCandidature = (candidature) => {
-        console.log(candidature)
         navigate(`/gestionnaire/candidatures/${candidature.id}/contrat`, {
             state: { candidature, from: "/gestionnaire" }
         });
@@ -206,7 +205,7 @@ const GestionnaireHome = ({ user }) => {
             const data = await getOffresEnAttente();
             setOffres(data || []);
         } catch (err) {
-            console.log(err);
+            console.error(err);
         }
     }, []);
 
@@ -232,7 +231,7 @@ const GestionnaireHome = ({ user }) => {
             }));
             setCandidaturesContratCree(candidaturesAvecContrat.filter(Boolean));
         } catch (err) {
-            console.log(err);
+            console.error(err);
         }
     }, []);
 
@@ -286,7 +285,6 @@ const GestionnaireHome = ({ user }) => {
                 title={titre}
                 subtitle={sousTitre}
                 meta={metaInfo}
-                onClick={() => console.log("Item sélectionné :", item)}
             />
         );
     };
