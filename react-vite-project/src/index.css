@@ -122,6 +122,28 @@ body {
     color: var(--app-text);
 }
 
+.candidature-status-new {
+    background-color: #dbeafe;
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+}
+
+.notification-tone-yellow {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+[data-theme="dark"] .candidature-status-new {
+    background-color: var(--app-status-info-surface);
+    border-color: var(--app-status-info-border);
+    color: var(--app-status-info-text);
+}
+
+[data-theme="dark"] .notification-tone-yellow {
+    background-color: var(--app-status-warning-surface);
+    color: var(--app-status-warning-text);
+}
+
 .evaluation-dashboard-section {
     background-color: #ecfdf5;
     border-color: #a7f3d0;

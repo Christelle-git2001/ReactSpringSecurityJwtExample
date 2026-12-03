@@ -126,7 +126,7 @@ const TONE_CLASSES = {
     blue: "bg-blue-100 text-blue-600",
     green: "bg-green-100 text-green-600",
     red: "bg-red-100 text-red-600",
-    yellow: "bg-yellow-100 text-yellow-600",
+    yellow: "notification-tone-yellow",
     gray: "bg-slate-100 text-slate-600",
     purple: "bg-purple-100 text-purple-600",
     fuchsia: "bg-fuchsia-100 text-fuchsia-600",
