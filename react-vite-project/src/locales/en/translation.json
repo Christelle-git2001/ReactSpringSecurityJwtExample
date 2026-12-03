@@ -719,6 +719,7 @@
       "confirmee": "Interview confirmed",
       "entrevue_refusee": "Interview declined",
       "refusee": "Application rejected",
+      "offre_acceptee": "Offer accepted",
       "signature_started": "Signing in progress",
       "contrat_cree": "Agreement created",
       "acceptee": "Application accepted"

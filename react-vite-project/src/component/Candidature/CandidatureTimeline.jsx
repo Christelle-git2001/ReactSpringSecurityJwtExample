@@ -4,7 +4,8 @@ import { FaCheck, FaTimesCircle } from "react-icons/fa";
 
 function CandidatureTimeline({ statut, statutReel, libelleStageDecline, statutEntrevue, motifRefus, afficherRetenue = true, regrouperEntrevue = false, afficherSignature = false, contratSigne = false, afficherEvaluation = false, evaluationSoumise = false, evaluationDisponible = false, fitContainer = false }) {
     const { t } = useTranslation();
-    const offreDeclinee = statut === "OFFRE_DECLINEE" || motifRefus === "stage.refused_by_student";
+    const offreAcceptee = ["STAGE_TROUVE", "CONTRAT_CREE", "CONTRAT_SIGNE"].includes(statutReel ?? statut);
+    const offreDeclinee = !offreAcceptee && (statut === "OFFRE_DECLINEE" || motifRefus === "stage.refused_by_student");
     const statutProgression = offreDeclinee && statutReel && (statutReel === "OFFRE_DECLINEE" || motifRefus === "stage.refused_by_student")
         ? "ACCEPTEE" : statutReel ?? statut;
     const estRefusee = statutProgression === "ENTREVUE_REFUSEE";
@@ -16,7 +17,9 @@ function CandidatureTimeline({ statut, statutReel, libelleStageDecline, statutEn
         { key: "ENTREVUE_PLANIFIEE", label: t(estRefusee ? "candidature.status.entrevue_refusee" : regrouperEntrevue ? "candidature.interview_step" : "candidature.status.planifiee") },
         { key: "CONFIRMEE", label: t("candidature.status.confirmee") },
         { key: "ACCEPTEE", label: t(candidatureRefusee ? "candidature.status.refusee" : "candidature.status.acceptee") },
-        { key: "OFFRE_DECLINEE", label: libelleStageDecline || t("candidature.status.offre_declinee") },
+        { key: "OFFRE_DECISION", label: offreDeclinee
+            ? libelleStageDecline || t("candidature.status.offre_declinee")
+            : t("candidature.status.offre_acceptee") },
         ...(afficherSignature ? [{ key: "SIGNATURE_DEMARREE", label: t("candidature.status.signature_started") }] : []),
         { key: "CONTRAT_CREE", label: t(afficherSignature ? "candidature.status.contrat_signe" : "candidature.status.contrat") },
         ...(afficherEvaluation ? [{ key: "EVALUATION", label: t(evaluationSoumise
@@ -27,12 +30,12 @@ function CandidatureTimeline({ statut, statutReel, libelleStageDecline, statutEn
     const order = steps.map(s => s.key);
     const etapesVisibles = steps.filter(step => (afficherRetenue || step.key !== "RETENUE_POUR_ENTREVUE")
         && (!regrouperEntrevue || step.key !== "CONFIRMEE"));
-    const statutTimeline = afficherEvaluation && evaluationSoumise ? "EVALUATION" : afficherSignature && statutProgression === "CONTRAT_CREE" && !contratSigne ? "SIGNATURE_DEMARREE" : offreDeclinee && !statutReel ? "OFFRE_DECLINEE" : candidatureRefusee ? "ACCEPTEE" : estRefusee ? "ENTREVUE_PLANIFIEE"
+    const statutTimeline = afficherEvaluation && evaluationSoumise ? "EVALUATION" : afficherSignature && statutProgression === "CONTRAT_CREE" && !contratSigne ? "SIGNATURE_DEMARREE" : offreDeclinee ? "OFFRE_DECISION" : candidatureRefusee ? "ACCEPTEE" : estRefusee ? "ENTREVUE_PLANIFIEE"
         : statutProgression === "ENTREVUE_PLANIFIEE" && ["CONFIRMEE", "TERMINEE"].includes(statutEntrevue)
-            ? "CONFIRMEE" : statutProgression === "STAGE_TROUVE" ? "ACCEPTEE" : statutProgression;
+            ? "CONFIRMEE" : statutProgression === "STAGE_TROUVE" ? "OFFRE_DECISION" : statutProgression;
 
     const isCompleted = (stepKey) => {
-        if (offreDeclinee && statutReel && stepKey === "OFFRE_DECLINEE") return true;
+        if (offreDeclinee && stepKey === "OFFRE_DECISION") return true;
         const currentIndex = order.indexOf(statutTimeline);
         const stepIndex = order.indexOf(stepKey);
         return stepIndex >= 0 && stepIndex <= currentIndex;
@@ -78,7 +81,7 @@ function CandidatureTimeline({ statut, statutReel, libelleStageDecline, statutEn
                     const apresComplete = completed && (!offreDeclinee || !statutReel || isCompleted(etapesVisibles[index + 1]?.key));
                     const refus = (estRefusee && step.key === "ENTREVUE_PLANIFIEE")
                         || (candidatureRefusee && step.key === "ACCEPTEE")
-                        || (offreDeclinee && step.key === "OFFRE_DECLINEE");
+                        || (offreDeclinee && step.key === "OFFRE_DECISION");
                     const completedClass = refus ? "text-red-800 bg-red-100 font-bold" : "text-[#043462] bg-[#99F0EF] font-bold";
 
                     return (
