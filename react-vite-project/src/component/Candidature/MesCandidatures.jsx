@@ -3,13 +3,13 @@ import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { obtenirToutesConvocations, obtenirCandidaturesEtudiant, accepterStage, refuserStage } from "../../api/etudiant.jsx";
 import { FaBriefcase, FaCalendarAlt, FaCheckCircle, FaClock, FaHourglassHalf, FaMapMarkerAlt, FaVideo, FaUsers } from "react-icons/fa";
-import Button from "../Design/Button.jsx";
+import Button from "../Design/Buttons/Button.jsx";
 import EmptyContentMessage from "../Design/EmptyContentMessage.jsx";
 import CandidatureTimeline from "./CandidatureTimeline.jsx";
 import ActionsDesactivees from "./ActionsDesactivees.jsx";
 import { actionsCandidatureDesactivees } from "../../utils/candidatureActions.js";
 import DecisionStageModal from "./DecisionStageModal.jsx";
-import Sort from "../Design/Sort.jsx";
+import Sort from "../Design/Bars/Sort.jsx";
 import { useFilters } from "../../utils/useFilters.jsx";
 import { getStatusConfig } from "../../utils/getStatusConfig.jsx";
 

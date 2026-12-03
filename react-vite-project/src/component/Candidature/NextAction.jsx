@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Role } from "../../enum/Role.jsx";
 import { useNavigate } from "react-router-dom";
-import Button from "../Design/Button.jsx";
+import Button from "../Design/Buttons/Button.jsx";
 import MotifRefus from "../Design/MotifRefus.jsx";
 import {
     retenirCandidaturePourEntrevue,

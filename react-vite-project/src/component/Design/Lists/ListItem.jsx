@@ -1,7 +1,7 @@
 import React from "react";
 import { FiChevronRight } from "react-icons/fi";
 import {useTranslation} from "react-i18next";
-import Button from "../Button.jsx";
+import Button from "../Buttons/Button.jsx";
 import {toneClasses} from "../../../utils/tones.jsx";
 
 

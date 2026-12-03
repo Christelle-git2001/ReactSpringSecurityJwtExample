@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { postulerOffre } from "../../api/etudiant.jsx";
+import { postulerOffre } from "../../../api/etudiant.jsx";
 import { useNavigate } from "react-router-dom";
 import Button from "./Button.jsx";
 

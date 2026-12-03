@@ -3,7 +3,7 @@ import ProfileField from "../../component/Design/Profile/ProfileField.jsx";
 import {getDepartmentKey} from "../../utils/departementConverter.js";
 import CurriculumVitaeZone from "../../component/CV/CurriculumVitaeZone.jsx";
 import {useEffect} from "react";
-import ProfileSection from "../../component/ProfileSection.jsx";
+import ProfileSection from "../../component/Design/Profile/ProfileSection.jsx";
 import ProfileRow1x2 from "../../component/Design/Profile/ProfileRow1x2.jsx";
 import DividerHorizontal from "../../component/Design/Profile/DividerHorizontal.jsx";
 

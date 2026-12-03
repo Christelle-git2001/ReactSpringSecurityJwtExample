@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import Entrevue from "./Entrevue";
 import { FiCalendar, FiFilter } from "react-icons/fi";
 import { FaFilter } from "react-icons/fa";
-import Button from "../Design/Button.jsx";
+import Button from "../Design/Buttons/Button.jsx";
 import { getCandidaturesEmployeur } from "../../api/employeur.jsx";
 import "./Agenda.css";
 import "cally";

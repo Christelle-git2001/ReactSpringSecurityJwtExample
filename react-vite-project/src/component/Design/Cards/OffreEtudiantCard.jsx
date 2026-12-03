@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import PdfActionButtons from "../../PDF/PdfActionButtons.jsx";
 import { usePdfDocument } from "../../../utils/filesUtils.jsx";
 import { obtenirOffrePDF } from "../../../api/employeur.jsx";
-import PostulerButton from "../PostulerButton.jsx";
+import PostulerButton from "../Buttons/PostulerButton.jsx";
 import { FiStar } from "react-icons/fi";
 
 function OffreEtudiantCard({ offer, onRead, hasApplied, onApplied, onPreview, user }) {

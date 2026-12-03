@@ -1,4 +1,4 @@
-import Button from "../Design/Button.jsx";
+import Button from "../Design/Buttons/Button.jsx";
 import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {televerserCV} from "../../api/etudiant.jsx";

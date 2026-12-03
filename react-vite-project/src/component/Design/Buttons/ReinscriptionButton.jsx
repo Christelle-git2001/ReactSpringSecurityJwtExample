@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FiRefreshCw } from "react-icons/fi";
-import Button from "../Button.jsx";
+import Button from "./Button.jsx";
 import { getSessionActuelle } from "../../../api/session.jsx";
 import { obtenirInscriptionsEtudiant, reinscrireEtudiant } from "../../../api/etudiant.jsx";
 

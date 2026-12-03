@@ -1,5 +1,5 @@
 import {toneClasses} from "../../../utils/tones.jsx";
-import Button from "../Button.jsx";
+import Button from "../Buttons/Button.jsx";
 import {t} from "i18next";
 
 const DashboardMetricSection = ({title,tabs = [], activeTabId, onTabChange,children, className= "", tone, onClick, activeMetrique}) => {

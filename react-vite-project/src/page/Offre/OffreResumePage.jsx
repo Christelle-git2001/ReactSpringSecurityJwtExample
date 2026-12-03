@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import { obtenirOffrePDF } from "../../api/employeur.jsx";
 import PDFOnPage from "../../component/PDF/PDFOnPage.jsx";
-import Button from "../../component/Design/Button.jsx";
+import Button from "../../component/Design/Buttons/Button.jsx";
 import {
     FaBriefcase, FaCalendarAlt, FaDollarSign, FaAlignLeft,
     FaUser, FaMapMarkerAlt, FaPhone, FaEnvelope, FaBuilding,

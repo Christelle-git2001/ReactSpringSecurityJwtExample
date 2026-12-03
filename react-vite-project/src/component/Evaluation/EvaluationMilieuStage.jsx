@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FaCheckCircle, FaPlus, FaTimes, FaTrash } from "react-icons/fa";
-import Button from "../Design/Button.jsx";
+import Button from "../Design/Buttons/Button.jsx";
 import { COMMON_USER_FIELDS } from "../registration/formFields.jsx";
 import {
     CRITERES, CHAMPS_SUPERVISEUR, HEURES, MAX_HEURES_SEMAINE, MAX_QUARTS, formulaireVide, quartVide,

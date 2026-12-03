@@ -13,7 +13,7 @@ import { getNotifications, marquerNotificationLue } from "../../api/notification
 import MesCandidatures from "../../component/Candidature/MesCandidatures.jsx";
 import Agenda from "../../component/Entrevue/Agenda.jsx";
 import { useNotificationTrigger } from "../../component/Notification/UtilNotification.jsx";
-import Sort from "../../component/Design/Sort.jsx";
+import Sort from "../../component/Design/Bars/Sort.jsx";
 import { actionsCandidatureDesactivees } from "../../utils/candidatureActions.js";
 import WelcomeMessage from "../../component/Design/WelcomeMessage.jsx";
 import StatutEtudiant from "../../component/Candidature/StatutEtudiant.jsx";

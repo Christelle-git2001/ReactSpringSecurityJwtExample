@@ -17,7 +17,7 @@ import { useNavigate } from "react-router-dom";
 import EmptyContentMessage from "../../component/Design/EmptyContentMessage.jsx";
 import { useFilters } from "../../utils/useFilters.jsx";
 import WelcomeMessage from "../../component/Design/WelcomeMessage.jsx";
-import Sort from "../../component/Design/Sort.jsx";
+import Sort from "../../component/Design/Bars/Sort.jsx";
 import toast from "react-hot-toast";
 import DashboardMetricSection from "../../component/Design/Dashboard/DashboardMetricSection.jsx";
 import {formatCardValue, metricConfig} from "../../config/MetricConfig.jsx";

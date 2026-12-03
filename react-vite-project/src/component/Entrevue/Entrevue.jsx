@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FiVideo, FiMapPin, FiXCircle, FiCheckCircle } from "react-icons/fi";
 import { actionsCandidatureDesactivees } from "../../utils/candidatureActions.js";
-import Button from "../Design/Button.jsx";
+import Button from "../Design/Buttons/Button.jsx";
 import ReponseConvocationModal from "./ReponseConvocationModal.jsx";
 
 function Entrevue({ entrevue, onClick, onRespondToInvitation, ouvrirModalReponse = false, onCloseResponseModal }) {

@@ -11,7 +11,7 @@ import {useNotificationTrigger} from "../../component/Notification/UtilNotificat
 import ShowEtudiantEntrevue from "./ShowEtudiantEntrevue.jsx";
 import {useFilters} from "../../utils/useFilters.jsx";
 import {getStatusConfig, STATUTS_CANDIDATURE} from "../../utils/getStatusConfig.jsx";
-import Button from "../../component/Design/Button.jsx";
+import Button from "../../component/Design/Buttons/Button.jsx";
 import LoadingSpinner from "../../component/Design/LoadingSpinner.jsx";
 import useSessionPrete from "../../utils/useSessionPrete.js";
 

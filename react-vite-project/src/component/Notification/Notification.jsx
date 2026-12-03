@@ -4,7 +4,7 @@ import { marquerNotificationLue } from "../../api/notification.jsx";
 import { formaterDate as formaterDateHeure } from "../../utils/cvFormatters.jsx";
 import {obtenirCvGestionnaire, obtenirOffreGestionnaire, getCandidaturesByStatus} from "../../api/gestionnaire.jsx";
 import { getCandidaturesEmployeur, getOffresEmployeur } from "../../api/employeur.jsx";
-import Sort from "../Design/Sort.jsx";
+import Sort from "../Design/Bars/Sort.jsx";
 
 import {
     FiBriefcase,

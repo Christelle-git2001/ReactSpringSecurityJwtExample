@@ -1,4 +1,4 @@
-import Button from "./Button.jsx";
+import Button from "./Buttons/Button.jsx";
 
 function EmptyContentMessage({ message, buttonLabel, onButtonClick, textClassName = "text-gray-500 font-medium" }) {
     return (

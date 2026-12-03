@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import EmptyContentMessage from "../EmptyContentMessage.jsx";
 import { getCandidatureParEtudidant } from "../../../api/professeur.jsx";
 import {getDepartmentKey} from "../../../utils/departementConverter.js";
-import Button from "../Button.jsx";
+import Button from "../Buttons/Button.jsx";
 
 const CardSectionHeader = ({ title }) => (
     <div className="pb-2 border-b-2  border-[#043462] mt-2 mb-2">

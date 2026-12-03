@@ -12,7 +12,7 @@ import { useNotificationTrigger } from "../../component/Notification/UtilNotific
 import WelcomeMessage from "../../component/Design/WelcomeMessage.jsx";
 import LoadingSpinner from "../../component/Design/LoadingSpinner.jsx";
 import useSessionPrete from "../../utils/useSessionPrete.js";
-import Sort from "../../component/Design/Sort.jsx";
+import Sort from "../../component/Design/Bars/Sort.jsx";
 import { statutCandidatureEmployeur } from "../../utils/candidatureActions.js";
 import DashboardSummaryCard from "../../component/Design/Dashboard/DashboardSummaryCard.jsx";
 import Agenda from "../../component/Entrevue/Agenda.jsx";

@@ -7,7 +7,7 @@ import {FaCheckCircle} from "react-icons/fa";
 import ScrollBarList from "../../component/Design/Lists/ScrollBarList.jsx";
 import ListItem from "../../component/Design/Lists/ListItem.jsx";
 import Modal from "../../component/Modal/Modal.jsx";
-import Button from "../../component/Design/Button.jsx";
+import Button from "../../component/Design/Buttons/Button.jsx";
 import {assignStudentToTeacher, getEtudiants, getProfesseurs} from "../../api/gestionnaire.jsx";
 import {getDepartmentKey} from "../../utils/departementConverter.js";
 import SearchBar from "../../component/Design/Bars/SearchBar.jsx";
